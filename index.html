@@ -265,10 +265,12 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
     // ২) পূর্ণ লিস্ট: সঙ্গে সঙ্গে শুরু (আগে ২.২ সেকেন্ড অপেক্ষা করত)
     const live=()=>{try{onValue(query(ref(db,'products'),orderByKey(),limitToLast(60)),s=>{const a=_toArr(s.val());if(a.length)cb(a,false)},e=>console.warn('products live',e&&e.code))}catch(e){}};
     (async()=>{
+      // আগের ভিজিটের পূর্ণ লিস্ট তাৎক্ষণিক দেখানো হয়, নতুন লিস্ট ব্যাকগ্রাউন্ডে এসে প্রতিস্থাপন করে
+      try{const c=JSON.parse(localStorage.getItem('dd_full_products')||'null');if(c&&Array.isArray(c.a)&&c.a.length&&!fullDone)cb(c.a,true)}catch(e){}
       let a=await _loadAllProducts();
       if(!a){await new Promise(r=>setTimeout(r,3000));a=await _loadAllProducts()}
       fullDone=true;
-      if(a){cb(a,true);live()}else cb(null,false,true);
+      if(a){try{localStorage.setItem('dd_full_products',JSON.stringify({a,t:Date.now()}))}catch(e){}cb(a,true);live()}else cb(null,false,true);
     })();
     // ৩) অ্যাপ অনেকক্ষণ ব্যাকগ্রাউন্ডে থাকলে ফিরে এলে লিস্ট রিফ্রেশ
     let last=Date.now();
