@@ -1295,6 +1295,11 @@ img.dd-ok:not(.pc-l){opacity:1!important}
 .sell-proof-ok img{width:54px;height:54px;object-fit:cover;border-radius:12px}
 .sell-proof-ok span{flex:1}
 .sell-proof-ok button{border:none;background:#fff;color:#B91C1C;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer}
+.fo-note{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:16px;background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border:1.5px solid #FDBA74;color:#7C2D12;margin-bottom:12px}
+.fo-note-ic{width:34px;height:34px;border-radius:12px;background:#EA580C;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.fo-note-t{min-width:0}.fo-note-t b{display:block;font-size:13px;font-weight:800;line-height:1.4}
+.fo-note-t p{margin:4px 0 0;font-size:12px;line-height:1.65;color:#9A3412}
+.fo-note-p{display:inline-block;margin-top:6px;font-size:11px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #FDBA74;color:#7C2D12}
 
 .kx-radio .pm-copy{width:34px;height:34px}
 .ord-total{padding:12px 14px;border-radius:16px;background:var(--accentL);border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
@@ -5516,9 +5521,10 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
             <template x-if="sellView&&sellCart.length>0&&sellStep==='order'">
               <div>
+                <div x-show="firstOrderRule" x-cloak class="fo-note"><div class="fo-note-ic"><i class="fa-solid fa-circle-info"></i></div><div class="fo-note-t"><b>প্রথম ২টি অর্ডারে ডেলিভারি চার্জ আগে দেওয়া বাধ্যতামূলক</b><p>নতুন অ্যাকাউন্ট হোক বা পুরনো, প্রথম দুইটি অর্ডারে কাস্টমারের কাছ থেকে ডেলিভারি চার্জ আগে নিতে হবে। দুইটি অর্ডার কনফার্ম হলে পরের অর্ডারে ডেলিভারি চার্জ পরেও নেওয়া যাবে।</p><span class="fo-note-p">কনফার্ম হওয়া অর্ডার: <b x-text="firstOrderConfirmedCount"></b> / 2</span></div></div>
                 <p class="pay-grp" style="margin-top:4px">অর্ডার কনফার্ম করুন</p>
                 <div class="sell-choice">
-                  <button type="button" class="sell-choice-btn" :disabled="sellPlacing" @click="sellForm.advance='no';sellForm.prepay='';sellForm.pay='';placeSellOrder()">
+                  <button type="button" class="sell-choice-btn" x-show="!firstOrderRule" :disabled="sellPlacing" @click="sellForm.advance='no';sellForm.prepay='';sellForm.pay='';placeSellOrder()">
                     <span class="sell-choice-ic" style="background:#ECFDF5;color:#047857"><i class="fa-solid fa-hand-holding-dollar"></i></span>
                     <span class="sell-choice-t"><b>ডেলিভারি চার্জ আগে নিইনি</b><small>অর্ডার সরাসরি প্লেস হবে — ডেলিভারির সময় সব টাকা নেওয়া হবে</small></span>
                     <i class="fa-solid fa-chevron-right"></i>
@@ -5551,7 +5557,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                   <div class="pay-opts">
                     <button type="button" class="pay-opt" :class="sellForm.prepay==='partial'?'on':''" @click="sellForm.prepay='partial'"><span class="pay-opt-ic"><i class="fa-solid fa-truck-fast"></i></span><span class="pay-opt-t"><b>শুধু ডেলিভারি চার্জ</b><small>প্রোডাক্টের টাকা ডেলিভারির সময়</small></span><span class="pay-opt-amt" x-text="'৳'+sellShipping.toLocaleString()"></span></button>
                     <button type="button" class="pay-opt" :class="sellForm.prepay==='full'?'on':''" @click="sellForm.prepay='full'"><span class="pay-opt-ic"><i class="fa-solid fa-circle-check"></i></span><span class="pay-opt-t"><b>ফুল পেমেন্ট</b><small>প্রোডাক্ট ও ডেলিভারি চার্জ — সব টাকা এখনই</small></span><span class="pay-opt-amt" x-text="'৳'+(sellCartTotal+sellShipping).toLocaleString()"></span></button>
-                    <button type="button" class="pay-opt" :class="sellForm.prepay==='custom'?'on':''" @click="sellForm.prepay='custom'"><span class="pay-opt-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="pay-opt-t"><b>নিজে ঠিক করুন</b><small>ডেলিভারি চার্জের মধ্যে যত টাকা চান — সর্বোচ্চ ৳<span x-text="sellShipping"></span></small></span></button>
+                    <button type="button" class="pay-opt" x-show="!firstOrderRule" :class="sellForm.prepay==='custom'?'on':''" @click="sellForm.prepay='custom'"><span class="pay-opt-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="pay-opt-t"><b>নিজে ঠিক করুন</b><small>ডেলিভারি চার্জের মধ্যে যত টাকা চান — সর্বোচ্চ ৳<span x-text="sellShipping"></span></small></span></button>
                   </div>
                   <div x-show="sellForm.prepay==='custom'" x-cloak><label class="dd-label">এখন কত টাকা দেবেন? *</label><input class="dd-input" type="number" inputmode="numeric" min="1" :max="sellShipping" x-model.number="sellForm.amt" placeholder="যেমন: 50"/></div>
                   <template x-if="sellForm.prepay">
@@ -6962,7 +6968,7 @@ function App(){return{
   resellProfileForm:{shopName:'',supportNumber:'',showSupportOnInvoice:'হ্যাঁ',email:'',district:'',address:''},
   resellApply:{name:'',shopName:'',referralCode:'',agree:false},
   resellShopNameInput:'',
-  sellCart:[],sellPlacing:false,sellAdded:false,sellLastName:'',sellStep:'order',sellProofUp:false,sellProofPct:0,
+  sellCart:[],sellPlacing:false,sellAdded:false,sellLastName:'',sellStep:'order',sellProofUp:false,sellProofPct:0,firstNoticeOpen:false,
   sellForm:{customerName:'',phone:'',division:'',district:'',address:'',advance:'',prepay:'',amt:0,pay:'',trxId:'',proof:''},
   withdrawForm:{amount:'',method:'bkash',number:''},
   refWalletOpen:false,refWalletAmt:'',refWalletBusy:false,refTab:'wd',refWd:{method:'bkash',number:'',amount:'',busy:false,warn:false},
@@ -7627,6 +7633,8 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   // ══ রেফারেল ওয়ালেট → মূল ওয়ালেট: কমপক্ষে N টি প্রোডাক্ট সেল (ডেলিভার্ড) বাধ্যতামূলক ══
   get refMinSales(){return 2},
   get refSoldCount(){return (this.fbMyResellOrders||[]).filter(o=>o.status==='ডেলিভার্ড').length},
+  get firstOrderConfirmedCount(){return (this.fbMyResellOrders||[]).filter(o=>!['পেন্ডিং','বাতিল','রিটার্ন'].includes(o.status)).length},
+  get firstOrderRule(){if(!this.resellSession)return false;if(this.reseller&&this.reseller.freeFirstOrder===true)return false;return this.firstOrderConfirmedCount<2},
   get refSalesOk(){return this.refSoldCount>=this.refMinSales},
   get refWdMethods(){const s=this.settings||{};return[{id:'bkash',label:'bKash',logo:s.bkashLogo,c:'#E2136E'},{id:'nagad',label:'Nagad',logo:s.nagadLogo,c:'#F6921E'}]},
   get refBonusTx(){return (this.myWalletTx||[]).filter(t=>t.type==='refbonus'&&Number(t.amount)>0)},
@@ -7825,6 +7833,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       this.$watch('activeSub',v=>{this.catN=6;if(v)this._fetchCat(v)});
       this.$watch('activeTab',()=>{try{window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('activeCat',v=>{if(v&&v!=='সব'&&this.activeTab==='home')this._goCatProds()});
       this.$watch('activeTab',v=>{if(v==='intl'){this._loadIntlCats();this._icRefresh()}if(v==='allproducts')this._fetchSections();if(v==='resell')this._fetchResellable();if(v==='eid')this._fetchEid()});
+      this.$watch('sellView',v=>{if(v&&this.firstOrderRule){try{if(sessionStorage.getItem('dd_fo_seen'))return}catch(e){}this.firstNoticeOpen=true}});
       this.$watch('resellSession',v=>{this.sellCart=[];if(v){this._fetchResellable();this._sellLoad()}});this.$watch('resellableProducts.length',()=>this._sellSync());this.$watch('resellSidebarOpen',v=>{document.documentElement.classList.toggle('dd-lock',!!v)});this.$watch('resellSubTab',()=>{try{window.__rsTabAt=Date.now();window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('resellOrdersSubTab',()=>{try{window.__rsTabAt=Date.now();window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('resellActiveCat',()=>{try{if(Date.now()-(window.__rsTabAt||0)>400&&this.activeTab==='resell'&&this.resellSubTab==='post')window.__ddGoAnchor('#dd-rs-anchor')}catch(e){}});
     }catch(e){}
     try{this.$watch('activeTab',v=>{if(v==='allproducts')this.allSeen=true});if(this.activeTab==='allproducts')this.allSeen=true}catch(e){}
@@ -9246,6 +9255,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   sellPickMore(){this.sellAdded=false;this.sellView=false;this.postView=null;this.resellSubTab='post'},
   sellOpenList(){this.sellAdded=false;this.postView=null;this.resellSubTab='post';this.sellView=true;this._sellSync()},
   // ধাপ ১ থেকে ধাপ ২: কাস্টমারের তথ্য আছে কিনা যাচাই করে পেমেন্ট ধাপে যাওয়া
+  dismissFirstNotice(){this.firstNoticeOpen=false;try{sessionStorage.setItem('dd_fo_seen','1')}catch(e){}},
   sellGoPay(){const f=this.sellForm;
     if(!f.customerName.trim()||!f.phone.trim()||!f.division||!f.district||!f.address.trim())return this.showToast('আগে কাস্টমারের নাম, মোবাইল, বিভাগ, জেলা ও ঠিকানা দিন','error');
     if(!this.sellShipping)return this.showToast('বিভাগ বেছে নিন!','error');
@@ -9264,6 +9274,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!this.sellForm.address.trim())return this.showToast('ঠিকানা দিন!','error');
     if(!this.sellShipping)return this.showToast('বিভাগ বেছে নিন!','error');
     if(!this.sellForm.advance)return this.showToast('পেমেন্ট অপশন বেছে নিন','error');
+    if(this.firstOrderRule){if(this.sellForm.advance!=='yes')return this.showToast('প্রথম ২টি অর্ডারে ডেলিভারি চার্জ আগে দিতে হবে — "আগে নিয়েছি" বেছে নিন','error');if(this.sellForm.prepay==='custom')return this.showToast('প্রথম ২টি অর্ডারে ডেলিভারি চার্জ বা ফুল পেমেন্ট বেছে নিন','error');}
     if(this.sellForm.advance==='yes'&&!this.sellForm.prepay)return this.showToast('কত টাকা আগে দেবেন তা বেছে নিন','error');
     if(this.sellForm.advance==='yes'&&this.sellForm.prepay==='custom'&&!(this.sellPrepayAmt>0&&this.sellPrepayAmt<=this.sellShipping))return this.showToast('আগে দেওয়ার টাকা ১ থেকে ডেলিভারি চার্জ (৳'+this.sellShipping+') এর মধ্যে হতে হবে','error');
     if(this.sellForm.advance==='yes'&&!this.sellForm.pay)return this.showToast('পেমেন্ট মেথড বেছে নিন','error');
@@ -12969,6 +12980,8 @@ header.rx-slim::after{content:"";position:absolute;left:0;right:0;bottom:-3px;he
 .yt-act button{flex:1;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;font:700 13px 'Hind Siliguri',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
 .yt-act button.yt-pri{background:linear-gradient(135deg,#EF4444,#B91C1C);border-color:transparent}
 </style>
+<!-- ══ প্রথম ২টি অর্ডারের নিয়ম (রিসেলার সেল পেজ খুললে একবার) ══ -->
+<div x-show="firstNoticeOpen&&firstOrderRule" x-cloak @click.self="dismissFirstNotice()" style="position:fixed;inset:0;z-index:605;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:20px;animation:ddBnFade .25s ease both"><div role="dialog" aria-modal="true" aria-label="প্রথম অর্ডারের নিয়ম" style="position:relative;background:#fff;color:#111;border-radius:20px;width:100%;max-width:330px;padding:22px 18px 18px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);text-align:center;animation:ddBnIn .3s ease both"><button type="button" @click="dismissFirstNotice()" aria-label="বন্ধ করুন" style="position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#475569;cursor:pointer;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-xmark" style="font-size:13px"></i></button><div style="width:52px;height:52px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px"><i class="fa-solid fa-truck-fast"></i></div><p style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#C2410C;text-transform:uppercase;margin:0">গুরুত্বপূর্ণ নিয়ম</p><p style="font-size:17px;font-weight:800;margin:4px 0 8px;line-height:1.35">প্রথম ২টি অর্ডারে ডেলিভারি চার্জ আগে নিতে হবে</p><div style="text-align:left;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#7C2D12">নতুন অ্যাকাউন্ট হোক বা পুরনো, আপনার প্রথম দুইটি অর্ডারে কাস্টমারের কাছ থেকে <b>ডেলিভারি চার্জ অবশ্যই আগে</b> নিতে হবে (অথবা ফুল পেমেন্ট করে অর্ডার দিতে হবে)।</div><p style="font-size:11.5px;color:#475569;margin:8px 0 12px;line-height:1.6">দুইটি অর্ডার কনফার্ম হওয়ার পর থেকে ডেলিভারি চার্জ পরে নিলেও সমস্যা নেই।</p><button type="button" @click="dismissFirstNotice()" style="width:100%;padding:10px;border-radius:12px;border:none;background:#EA580C;color:#fff;font-weight:700;font-size:13px;cursor:pointer">বুঝেছি</button></div></div>
 <!-- ══ রিসেলার বোনাস/নোটিশ বক্স (ছোট, মাঝখানে; সাইটের ব্যানার বন্ধ হওয়ার পরে আসে) ══ -->
 <style id="dd-bonus-css">@keyframes ddBnFade{from{opacity:0}to{opacity:1}}@keyframes ddBnIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.dd-bn-anim{animation:none!important}}</style>
 <div x-show="!!unseenBonus" x-cloak x-on:dd-banner-state.window="bonusTick++" @click.self="unseenBonus&&dismissBonus(unseenBonus)" class="dd-bn-anim" style="position:fixed;inset:0;z-index:600;background:rgba(15,23,42,.42);display:flex;align-items:center;justify-content:center;padding:20px;animation:ddBnFade .25s ease both">
