@@ -5297,7 +5297,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 </div>
 </section>
 
-<template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 12px 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
+<template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 0 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
 
 <section class="rx-al" x-show="pendingLinkOrders.length>0" x-cloak>
 <div class="rx-ai"><span><i class="fa-solid fa-bell"></i></span><div><h3 x-text="'নতুন লিংক অর্ডার ('+pendingLinkOrders.length+')'"></h3><p>আপনার লিংক থেকে অর্ডার এসেছে — এপ্রুভ করুন</p></div></div>
@@ -5446,7 +5446,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                       <div style="color:#16A34A;font-weight:700"><i class="fa-solid fa-circle-check"></i> ভেরিফাইড</div>
                       <div x-show="p.marketPrice>0">মার্কেটঃ <b x-text="'৳'+p.marketPrice"></b></div>
                     </div>
-                    <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button></div>
+                    <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button><div class="relative flex-shrink-0" style="position:relative" @click.stop><button type="button" @click.stop="descLangOpen=(descLangOpen===(p.fbKey||p.id)?null:(p.fbKey||p.id))" class="flex-shrink-0" style="background:#EEF2FF;color:#4338CA;border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="অনুবাদ করে কপি করুন" aria-label="অনুবাদ করে কপি করুন" :aria-expanded="(descLangOpen===(p.fbKey||p.id))?'true':'false'"><i class="fa-solid fa-language"></i></button><div class="dd-lang-pop" x-show="descLangOpen===(p.fbKey||p.id)" x-cloak @click.outside="descLangOpen=null"><p>কপি করার ভাষা</p><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'bn')">বাংলা <small>Bengali</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'en')">English <small>ইংরেজি</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'hi')">हिन्दी <small>Hindi</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'ar')">العربية <small>Arabic</small></button></div></div></div>
                     <p class="rgs-del" x-show="false" style="margin:0 0 8px"><i class="fa-solid fa-truck-fast"></i> <span x-text="rgDelText(p)"></span></p>
                     <div class="fb-btns"><button x-show="!p.intl" @click="openPost(p)"><i class="fa-solid fa-square-caret-down"></i> READ MORE</button><button x-show="p.intl" type="button" class="rg-ord" @click="rgGoOrder(p)"><i class="fa-solid fa-cart-plus"></i> অর্ডার করুন</button><button @click="dlAll(p)"><i class="fa-solid fa-download"></i> IMAGE</button></div>
                     <div class="fb-photos" @click="p.intl?rgGoOrder(p):openPost(p)"><template x-for="(im,ix) in rgImgs(p,6)" :key="ix"><img :src="optImg(im,300)" :data-o="im" loading="lazy" decoding="async" x-init="setTimeout(()=>{if($el.complete&&!$el.naturalWidth&&$el.dataset.o&&$el.src!==$el.dataset.o&&!$el.dataset.r){$el.dataset.r=1;$el.src=$el.dataset.o}},8000)" onerror="if(!this.dataset.r&&this.dataset.o&&this.src!==this.dataset.o){this.dataset.r=1;this.src=this.dataset.o}else{this.style.visibility='hidden'}"/></template></div>
@@ -6179,7 +6179,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                       <div style="color:#16A34A;font-weight:700"><i class="fa-solid fa-circle-check"></i> ভেরিফাইড</div>
                       <div x-show="rgMkt(p)>0">মার্কেটঃ <b x-text="'৳'+rgMkt(p).toLocaleString()"></b></div>
                     </div>
-                    <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button></div>
+                    <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button><div class="relative flex-shrink-0" style="position:relative" @click.stop><button type="button" @click.stop="descLangOpen=(descLangOpen===(p.fbKey||p.id)?null:(p.fbKey||p.id))" class="flex-shrink-0" style="background:#EEF2FF;color:#4338CA;border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="অনুবাদ করে কপি করুন" aria-label="অনুবাদ করে কপি করুন" :aria-expanded="(descLangOpen===(p.fbKey||p.id))?'true':'false'"><i class="fa-solid fa-language"></i></button><div class="dd-lang-pop" x-show="descLangOpen===(p.fbKey||p.id)" x-cloak @click.outside="descLangOpen=null"><p>কপি করার ভাষা</p><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'bn')">বাংলা <small>Bengali</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'en')">English <small>ইংরেজি</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'hi')">हिन्दी <small>Hindi</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'ar')">العربية <small>Arabic</small></button></div></div></div>
                     <button type="button" class="yt-btn" x-show="ytId(p.videoUrl)" @click="ytOpen(p)" aria-label="প্রোডাক্ট ভিডিও দেখুন"><span class="yt-ic"><i class="fa-brands fa-youtube"></i></span><span>ভিডিও দেখুন</span></button>
                     <p class="rgs-del" x-show="false" style="margin:0 0 8px"><i class="fa-solid fa-truck-fast"></i> <span x-text="rgDelText(p)"></span></p>
                     <div class="fb-btns"><button type="button" class="rg-ord" @click="rgOpenSel(p)"><i class="fa-solid fa-cart-plus"></i> অর্ডার করুন</button><button type="button" @click="dlAll(p)"><i class="fa-solid fa-download"></i> IMAGE</button></div>
@@ -6933,7 +6933,7 @@ function App(){return{
   // ══ RESELLER / MLM (NEW) ══
   reseller:null,fbMyOrders:[],fbMyResellOrders:[],rsRefreshing:false,fbWithdrawals:[],custReportData:null,
   resellSubTab:'home',rgCart:[],rgCat:'সব',rgMode:'photo',rgImg:{busy:false,done:false,pct:0,ids:[],preview:''},dc:{pid:'',country:''},rgSubCat:'',rgLimit:20,rgQ:'',rgSel:null,rgSelSize:'',rgSelColor:'',rgSelImg:0,rgSelQty:1,rgSelSell:'',rgSelCountry:'',rgCartOpen:false,rgPlacing:false,rgForm:{customerName:'',phone:'',country:'',city:'',address:''},resellApplyError:'',resellReapplying:false,resellActiveCat:'সব',
-  resellPostFilter:'all',resellSearchQuery:'',fbResellerMessages:[],resellMsgOpen:null,bonusTick:0,balPop:{open:false,need:0,have:0,short:0},
+  resellPostFilter:'all',resellSearchQuery:'',fbResellerMessages:[],resellMsgOpen:null,bonusTick:0,descLangOpen:null,balPop:{open:false,need:0,have:0,short:0},
   resellSidebarOpen:false,rxTab:'tools',
   resellOrdersSubTab:'list',rsTeam:{loading:false,err:'',gens:[[],[],[]],at:0,upd:0,has:false},rsTeamGen:0,rsTeamSel:'',rsTeamQ:'',resellOrderStatusF:'সব',resellOrderSearch:'',
   supportForm:{orderId:'',message:''},fbSupportTickets:[],
@@ -7587,13 +7587,11 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
     void this.bonusTick;
     if(window.__ddBannerOpen)return null;
     if(!this.resellSession)return null;
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_bonus_seen')||'[]')||[]}catch(e){}
-    return (this.fbResellerMessages||[]).filter(m=>(m.kind==='bonus'||m.kind==='deduct')&&m.resellerPhone===this.resellSession&&!seen.includes(m.fbKey)).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))[0]||null;
+    const cut=Date.now()-24*60*60*1000;const hid=this._bonusHidden||[];
+    return (this.fbResellerMessages||[]).filter(m=>(m.kind==='bonus'||m.kind==='deduct')&&m.resellerPhone===this.resellSession&&(Number(m.timestamp)||Date.parse(m.timestamp)||0)>=cut&&!hid.includes(m.fbKey)).sort((a,b)=>(Number(b.timestamp)||Date.parse(b.timestamp)||0)-(Number(a.timestamp)||Date.parse(a.timestamp)||0))[0]||null;
   },
   dismissBonus(m){
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_bonus_seen')||'[]')||[]}catch(e){}
-    if(m&&m.fbKey&&!seen.includes(m.fbKey))seen.push(m.fbKey);
-    try{localStorage.setItem('dd_bonus_seen',JSON.stringify(seen.slice(-200)))}catch(e){}
+    if(m&&m.fbKey)this._bonusHidden=[...(this._bonusHidden||[]),m.fbKey];
     this.bonusTick++;
   },
   get myResellerMessages(){return this.fbResellerMessages.filter(m=>m.resellerPhone===this.resellSession).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
@@ -9906,6 +9904,32 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       if(mine){this.sellLinkModal.saving=false;this.sellLinkModal.ready=true}return}
     if(v){if(mine){this.sellLinkModal.saving=false;this.sellLinkModal.verified=true;this.sellLinkModal.ready=true}}
     else fail('লিংক সেভ হয়েছে বলা হলেও কাস্টমারের দিক থেকে পড়া যাচ্ছে না ('+st+')। Firebase Rules-এ sharedLinks → $id → ".read": true আছে কিনা এবং Rules Publish করা হয়েছে কিনা দেখুন।');
+  },
+  async translateDesc(text,lang){
+    this._trCache=this._trCache||{};
+    const key=lang+'|'+text;
+    if(this._trCache[key])return this._trCache[key];
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),9000);
+    try{
+      const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl='+encodeURIComponent(lang),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'q='+encodeURIComponent(text),signal:ctrl.signal});
+      if(!r.ok)throw new Error('translate '+r.status);
+      const j=await r.json();
+      const out=((j&&j[0])||[]).map(s=>(s&&s[0])||'').join('').trim();
+      if(!out)throw new Error('empty translation');
+      this._trCache[key]=out;
+      return out;
+    }finally{clearTimeout(to)}
+  },
+  async copyPostDescLang(p,lang){
+    this.descLangOpen=null;
+    const src=String((p&&(p.desc||p.description))||(p&&p.name)||'').trim();
+    if(!src)return this.showToast('কপি করার মতো বিবরণ নেই','error');
+    let out=src,ok=true;
+    try{out=await this.translateDesc(src,lang)}catch(e){ok=false}
+    const names={bn:'বাংলা',en:'English',hi:'हिन्दी',ar:'العربية'};
+    if(!(await this.copyText(out)))return this.showToast('কপি হয়নি — বিবরণে চেপে ধরে কপি করুন','error');
+    if(ok)this.showToast((names[lang]||'অনুবাদ')+' বিবরণ কপি হয়েছে ✅','success');
+    else this.showToast('অনুবাদ সার্ভিস সাড়া দেয়নি — মূল বিবরণ কপি হয়েছে','error');
   },
   async copyPostDesc(p){const t=String((p&&(p.desc||p.description))||(p&&p.name)||'').trim();if(!t)return this.showToast('কপি করার মতো বিবরণ নেই','error');if(await this.copyText(t))this.showToast('বিবরণ কপি হয়েছে ✅','success');else this.showToast('কপি হয়নি — বিবরণে চেপে ধরে কপি করুন','error')},
   async shareSellLink(){const m=this.sellLinkModal;if(m.p)await this._shareWithImage(m.p,m.url,m.p.name+' — ৳'+m.price)},
@@ -12523,6 +12547,11 @@ body .dd-gl-btn{display:flex;width:100%;min-width:0;padding:7px 14px;font-size:1
 .rx-out{width:32px;height:32px;border-radius:50%;background:#27272A!important;color:#D1D5DB!important;display:flex;align-items:center;justify-content:center;font-size:13px}
 /* cards */
 .rx-card{background:#fff;border:1px solid #F3F4F6;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dd-lang-pop{position:absolute;right:0;top:38px;z-index:60;min-width:188px;padding:6px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 28px -10px rgba(15,23,42,.3)}
+.dd-lang-pop p{font:700 11px 'Hind Siliguri',sans-serif;color:#6B7280;padding:4px 10px 6px;margin:0}
+.dd-lang-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;font:700 13px 'Hind Siliguri',sans-serif;color:#111827;cursor:pointer}
+.dd-lang-opt:hover{background:#F3F4F6}
+.dd-lang-opt small{font-size:11px;color:#6B7280;font-weight:600}
 .rx-pr{display:flex;align-items:center;justify-content:space-between;gap:8px}.rx-pl{display:flex;align-items:center;gap:12px;min-width:0}
 .rx-mb{width:36px;height:36px;border-radius:12px;background:#F3F4F6!important;color:#374151!important;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
 .rx-pl h2{font-size:16px;font-weight:700;line-height:1.25;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
