@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://connect.facebook.net; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-<meta name="dd-build" content="20261206-2"/>
+<meta name="dd-build" content="20261206-4"/>
 <script id="dd-selfupdate">(function(){try{
 /* অ্যাপ/ব্রাউজারে পুরনো ক্যাশ হওয়া পেজ ধরা: সার্ভারের নতুন ভার্সন থাকলে একবার নিজে রিফ্রেশ হয় (প্রতি নতুন ভার্সনে সর্বোচ্চ ১ বার) */
 var m=document.querySelector('meta[name="dd-build"]');if(!m)return;var B=m.content;
@@ -211,6 +211,14 @@ const _loadAllProducts=(force)=>{if(_allP&&!force)return _allP;
     try{const s=await get(ref(db,'products'));return _toArr(s.val())}catch(e){console.warn('allProducts',e&&e.code);return null}
   })().then(a=>{if(!a&&_allP===p)_allP=null;return a});
   _allP=p;return p};
+/* ══ কনফিগ নোড (ক্যাটাগরি/সেকশন/সেটিংস/রিসেলার কনফিগ): SDK লিসেনার ২.৫ সেকেন্ডে সাড়া না দিলে (অ্যাপ WebView-এ ওয়েবসকেট আটকালে) REST দিয়ে আনা ══ */
+const _cfgRest=async(path)=>{let tok=null;for(let i=0;i<2;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(DB_URL+'/'+path+'.json'+(tok?'?auth='+encodeURIComponent(tok):''),{signal:c.signal});if(r.ok)return{v:await r.json()};if((r.status===401||r.status===403)&&!tok){try{await authReady;tok=auth.currentUser?await auth.currentUser.getIdToken():null}catch(e){}if(tok)continue}return null}catch(e){return null}finally{clearTimeout(t)}}return null};
+const _onV=(path,map,cb)=>{let got=false,dead=false,last='';
+  const give=v=>{try{const m=map(v),j=JSON.stringify(m);if(j===last)return;last=j;cb(m)}catch(e){console.warn('onV',path,e)}};
+  const un=onValue(ref(db,path),s=>{got=true;give(s.val())},e=>{try{console.warn(path,e&&e.code)}catch(_){}});
+  const pull=async()=>{if(got||dead)return;const r=await _cfgRest(path);if(r&&!got&&!dead)give(r.v)};
+  setTimeout(pull,2500);const iv=setInterval(pull,40000);
+  return ()=>{dead=true;clearInterval(iv);try{un()}catch(e){}}};
 window.$db={pushReview:async(d)=>{await authReady;const cu=auth.currentUser;const r=push(ref(db,'reviews'));await set(r,{...d,...(cu?{uid:cu.uid}:{})});return r.key},
   newKey:(path)=>push(ref(db,path)).key,
   setOrderRate:async(d)=>{await authReady;const cu=auth.currentUser;if(!cu)return;return _putFast('orderRate/'+cu.uid,d)},
@@ -294,18 +302,18 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
     return url.replace('/upload/','/upload/w_'+(width||400)+',q_auto,f_auto,c_limit/');
   },
   listenOrders:(cb)=>onValue(ref(db,'orders'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
-  listenSettings:(cb)=>onValue(ref(db,'settings'),s=>cb(s.val()||{}),{onlyOnce:false}),
+  listenSettings:(cb)=>_onV('settings',v=>v||{},cb),
   getIntlCatsOnce:async()=>{try{const s=await get(ref(db,'intlCategories'));const v=s.val();return v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[]}catch(e){try{console.warn('intlCategories get failed:',e&&e.message)}catch(_){}return null}},
   listenIntlConfig:(cb)=>onValue(ref(db,'intlConfig'),s=>cb(s.val()||{}),{onlyOnce:false}),
   listenIntlCats:(cb,onErr)=>onValue(ref(db,'intlCategories'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},e=>{try{console.warn('intlCategories read failed:',e&&e.message)}catch(_){}if(onErr)onErr(e)}),
-  listenCategories:(cb)=>onValue(ref(db,'categories'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
-  listenSections:(cb)=>onValue(ref(db,'sections'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
+  listenCategories:(cb)=>_onV('categories',_toArr,cb),
+  listenSections:(cb)=>_onV('sections',_toArr,cb),
   listenOrderKey:(k,cb)=>_live(()=>ref(db,'orders/'+k),s=>{const v=s.val();cb(v?{fbKey:k,...v}:null)},'orderKey'),
   getOrderById:(id)=>new Promise(res=>{const q=x=>new Promise(r=>{let done=false;const f=a=>{if(!done){done=true;r(a)}};setTimeout(()=>f([]),8000);try{onValue(query(ref(db,'orders'),orderByChild('id'),equalTo(x)),s=>{const v=s.val();f(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},()=>f([]),{onlyOnce:true})}catch(e){f([])}});q(id).then(a=>{if(a.length)return res(a[0]);const alt=isNaN(id)?String(id):(typeof id==='number'?String(id):Number(id));q(alt).then(b=>res(b[0]||null))})}),
   getOrderOnce:(k)=>new Promise(res=>{try{onValue(ref(db,'orders/'+k),s=>res(s.val()),()=>res(null),{onlyOnce:true})}catch(e){res(null)}}),
   listenUserNotifs:(u,cb)=>{if(!u)return cb([]);return onValue(ref(db,'userNotifs/'+u),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},e=>{console.warn('userNotifs',e&&e.code)})},
   listenNotifications:(cb)=>onValue(ref(db,'notifications'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
-  listenCustomButtons:(cb)=>onValue(ref(db,'customButtons'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
+  listenCustomButtons:(cb)=>_onV('customButtons',_toArr,cb),
   listenPinnedProducts:(cb)=>onValue(ref(db,'pinnedProducts'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   listenHangerProducts:(cb)=>onValue(ref(db,'hangerProducts'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({k,n:Number(d&&d.n)||0})).sort((x,y)=>x.n-y.n):[])},e=>{console.warn('hangerProducts',e&&e.code)}),
   registerUser:async()=>{await authReady;const cu=auth.currentUser;const id=uid();await set(ref(db,'users/'+id),{lastSeen:new Date().toISOString(),uid:id,...(cu?{ownerUid:cu.uid}:{})});},
@@ -334,6 +342,8 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   pushWithdrawal:async(data,key)=>{const r=key?ref(db,'withdrawals/'+key):push(ref(db,'withdrawals'));await set(r,data);return r.key},
   listenAllWithdrawals:(cb)=>onValue(ref(db,'withdrawals'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   // ══ Reseller Inbox — admin → reseller messages (NEW) ══
+  pushMyBooking:async(d)=>{await authReady;const r=push(ref(db,'resellerMessages'));await set(r,d);return r.key},
+  delMyMsg:async(k)=>{await authReady;await set(ref(db,'resellerMessages/'+k),null)},
   listenResellerMessages:(cb)=>onValue(ref(db,'resellerMessages'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   // ══ Wallet ledger — for notifications (NEW) ══
   listenWalletTx:(cb)=>onValue(ref(db,'walletTx'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
@@ -369,7 +379,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   listenMyKyc:(uid,cb)=>{ if(!uid){cb(null);return;} return _live(()=>ref(db,'kyc/'+uid),s=>{const d=s.val();cb(d?{uid,...d}:null)},'myKyc'); },
 };
 Object.assign(window.$db,{
-  listenResellerConfig:(cb)=>onValue(ref(db,'resellerConfig'),s=>cb(s.val()||{})),
+  listenResellerConfig:(cb)=>_onV('resellerConfig',v=>v||{},cb),
   listenServices:(cb)=>onValue(ref(db,'freelanceServices'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])}),
   pushSharedLink:async(d)=>{const r=push(ref(db,'sharedLinks'));await set(r,d);return r.key},
   setSharedLink:async(id,d)=>{try{await authReady}catch(e){}if(!auth.currentUser)await new Promise(r=>setTimeout(r,1000));try{await auth.currentUser.getIdToken()}catch(e){}await set(ref(db,'sharedLinks/'+id),d);return id},
@@ -5549,7 +5559,13 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 <div class="rx">
 <div class="rx-mr rx-glow"><button type="button" class="rx-mb rx-tap rx-menu" @click="resellSidebarOpen=true" aria-label="মেনু" title="মেনু"><i class="fa-solid fa-ellipsis-vertical"></i></button><button type="button" class="rx-mb rx-tap rx-bell" @click="notifOpen=true;unreadNotifs=0" aria-label="নোটিফিকেশন" title="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span x-show="unreadNotifs>0" class="rx-bdot"></span></button><div x-show="rhMarquee" class="rh-marq"><i class="fa-solid fa-bullhorn"></i><div class="rh-clip"><span class="rh-run" x-text="emoTx(rhMarquee)"></span></div></div>
 </div>
-            <div x-show="resellWeakPin" x-cloak class="p-3 rounded-2xl flex items-start gap-2.5 mb-3" style="background:#FEF3C7;border:1px solid #FDE68A"><i class="fa-solid fa-shield-halved mt-0.5" style="color:#B45309"></i><div class="flex-1"><p class="text-xs font-bold" style="color:#92400E">আপনার পিন দুর্বল (৬ ডিজিটের কম বা সহজ পিন)</p><p class="text-xs mt-0.5" style="color:#92400E">নিরাপত্তার জন্য কমপক্ষে ৬ ডিজিটের নতুন পিন সেট করুন। আগের পিন দিয়ে এখনো লগইন করতে পারবেন।</p><button type="button" class="rx-pinbtn rx-tap" @click="resellSubTab='shop';setTimeout(()=>{const e=document.getElementById('rs-pin-form');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},150)"><i class="fa-solid fa-key"></i> নতুন শক্ত পিন দিন</button></div></div>
+            <!-- ══ ছোট মেসেজ আইকন: সর্বশেষ আপডেট (বুকিং / প্রসেসিং / পাঠানো / বাতিল / রেফার) ══ -->
+<div x-show="rhPill" x-cloak style="display:flex;align-items:center;gap:9px;margin:2px 0 10px;padding:7px 8px 7px 8px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:0 2px 10px var(--shadow)">
+  <span :style="'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:13px;background:'+msgColor(rhPill&&rhPill.kind)"><i class="fa-solid" :class="msgIcon(rhPill&&rhPill.kind)"></i></span>
+  <button type="button" @click="resellSubTab='inbox'" style="flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;padding:0"><b style="display:block;font-size:12.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" x-text="rhPill&&rhPill.title"></b><small style="font-size:10.5px;color:var(--fg3)">ইনবক্সে দেখুন ›</small></button>
+  <button type="button" @click="dismissPill(rhPill)" aria-label="বন্ধ করুন" style="background:none;border:0;cursor:pointer;color:var(--fg3);padding:4px 6px"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<div x-show="resellWeakPin" x-cloak class="p-3 rounded-2xl flex items-start gap-2.5 mb-3" style="background:#FEF3C7;border:1px solid #FDE68A"><i class="fa-solid fa-shield-halved mt-0.5" style="color:#B45309"></i><div class="flex-1"><p class="text-xs font-bold" style="color:#92400E">আপনার পিন দুর্বল (৬ ডিজিটের কম বা সহজ পিন)</p><p class="text-xs mt-0.5" style="color:#92400E">নিরাপত্তার জন্য কমপক্ষে ৬ ডিজিটের নতুন পিন সেট করুন। আগের পিন দিয়ে এখনো লগইন করতে পারবেন।</p><button type="button" class="rx-pinbtn rx-tap" @click="resellSubTab='shop';setTimeout(()=>{const e=document.getElementById('rs-pin-form');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},150)"><i class="fa-solid fa-key"></i> নতুন শক্ত পিন দিন</button></div></div>
 
             
 <section class="rx-card rx-prof rx-glow">
@@ -5575,35 +5591,6 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 </div>
 </section>
 
-<!-- ══ রিসেলার ব্যানার স্লাইডার (অ্যাডমিন > ব্যানার থেকে আসে) ══ -->
-<section class="rh-banner" style="margin:12px 0 0;position:relative" x-show="rxSlides.length>0" x-cloak
-  x-data="{bi:0}"
-  x-init="const _t=setInterval(()=>{const n=rxSlides.length,el=$refs.sl;if(n>1&&el&&!document.hidden){bi=(bi+1)%n;el.scrollTo({left:el.clientWidth*bi,behavior:'smooth'})}},4500);$cleanup(()=>clearInterval(_t))">
-  <div x-ref="sl" @scroll.passive="bi=Math.round($el.scrollLeft/Math.max(1,$el.clientWidth))" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch">
-    <template x-for="(sl,i) in rxSlides" :key="'rxs'+i+(sl.img||sl.t||'')">
-      <div style="flex:0 0 100%;scroll-snap-align:center;min-width:100%">
-        <template x-if="sl.k==='img'"><div class="rh-ban-img"><img :src="optImg(sl.img,900)" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.getAttribute('data-o')||this.src}" :data-o="sl.img"/></div></template>
-        <template x-if="sl.k!=='img'"><div class="rh-ban-def" :style="'background:'+({amber:'linear-gradient(120deg,#B45309,#F59E0B)',red:'linear-gradient(120deg,#991B1B,#EF4444)',purple:'linear-gradient(120deg,#5B21B6,#8B5CF6)',dark:'linear-gradient(120deg,#0F172A,#334155)'}[sl.c]||'')" :role="sl.act?'button':null" @click="sl.act==='video'&&openWorkVideo()"><div style="min-width:0"><small style="font-size:10.5px;font-weight:700;opacity:.85" x-text="sl.ey"></small><div class="rh-ban-t" x-text="sl.t"></div><div class="rh-ban-s" x-text="sl.s"></div><span x-show="sl.btn" style="display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.22);font-size:11.5px;font-weight:800" x-text="sl.btn"></span></div><span><i class="fa-solid" :class="sl.ic||'fa-bag-shopping'"></i></span></div></template>
-      </div>
-    </template>
-  </div>
-  <div class="rh-dots" x-show="rxSlides.length>1"><template x-for="(sl,i) in rxSlides" :key="'rxd'+i"><i :class="bi===i?'on':''"></i></template></div>
-</section>
-
-<!-- ══ রিসেলার ক্যাটাগরি (পণ্যের সংখ্যাসহ) ══ -->
-<section style="margin:14px 0 0" x-show="resellCategoryCounts.length>0" x-cloak>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p class="section-title" style="margin:0"><i class="fa-solid fa-layer-group mr-1" style="color:var(--accent)"></i>ক্যাটাগরি</p><button type="button" class="rx-lk rx-tap" @click="resellSubTab='products'">সব দেখুন →</button></div>
-  <div class="rs-grid">
-    <template x-for="c in resellCategoryCounts.filter(x=>!x.parent).slice(0,8)" :key="'rhc'+(c.fbKey||c.name)">
-      <div class="rs-card" role="button" @click="resellActiveCat=c.name;resellActiveSec='';resellSubTab='post'">
-        <span class="rs-cnt" x-text="Number(c.count||0).toLocaleString('bn-BD')"></span>
-        <div class="rs-img"><img x-show="c.img" :src="c.img" :alt="c.name" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="rs-ic" :style="c.img?'display:none':''"><i :class="emoFa(c.emoji,'fa-box-open')"></i></div></div>
-        <span class="rs-name" x-text="c.name"></span>
-      </div>
-    </template>
-  </div>
-</section>
-
 <template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 0 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
 
 <section class="rx-al" x-show="pendingLinkOrders.length>0" x-cloak>
@@ -5620,6 +5607,25 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
             </template>
 
 <div class="sc-home" x-show="sellCart.length>0" x-cloak role="button" tabindex="0" @click="resellSubTab='post';sellView=true" @keydown.enter="resellSubTab='post';sellView=true"><span class="ic"><i class="fa-solid fa-basket-shopping"></i></span><div class="tx"><b>অর্ডার তালিকায় <span x-text="sellCart.length"></span>টি প্রোডাক্ট আছে</b><small><span x-text="sellCartCount"></span> পিস • প্রফিট ৳<span x-text="sellCartProfit.toLocaleString()"></span></small></div><span class="go">সম্পূর্ণ করুন <i class="fa-solid fa-arrow-right"></i></span></div>
+
+<!-- ══ রিসেলার ক্যাটাগরি (অ্যাডমিন থেকে সাজানো; না সাজালে প্রথম ৮টি) ══ -->
+<section style="margin:14px 0 0" x-show="rhHomeCatGroups.some(g=>g.cats.length)" x-cloak>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p class="section-title" style="margin:0"><i class="fa-solid fa-layer-group mr-1" style="color:var(--accent)"></i>ক্যাটাগরি</p><button type="button" class="rx-lk rx-tap" @click="resellSubTab='products'">সব দেখুন →</button></div>
+  <template x-for="(g,gi) in rhHomeCatGroups" :key="'rhg'+gi">
+    <div :style="gi?'margin-top:14px':''">
+      <p x-show="g.title" class="text-xs font-bold" style="color:var(--fg2);margin:0 0 8px 2px" x-text="g.title"></p>
+      <div class="rs-grid">
+        <template x-for="c in g.cats" :key="'rhc'+gi+(c.fbKey||c.name)">
+          <div class="rs-card" role="button" @click="resellActiveCat=c.name;resellActiveSec='';resellSubTab='post'">
+            <span class="rs-cnt" x-text="Number(c.count||0).toLocaleString('bn-BD')"></span>
+            <div class="rs-img"><img x-show="c.img" :src="c.img" :alt="c.name" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="rs-ic" :style="c.img?'display:none':''"><i :class="emoFa(c.emoji,'fa-box-open')"></i></div></div>
+            <span class="rs-name" x-text="c.name"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+</section>
 
 <section class="rx-card rx-rs" x-init="_rsLoadIncome()">
 <div class="rx-hd"><h3><i class="fa-solid fa-arrow-trend-up"></i> আমার রিসেলিং</h3><button type="button" class="rx-lk rx-tap" @click="rsOpenDash('dashboard')">বিস্তারিত →</button></div>
@@ -6919,7 +6925,8 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
               <template x-for="m in myResellerMessages" :key="m.fbKey">
                 <div class="dd-card p-4">
                   <div class="flex items-center gap-2 mb-1.5"><i class="fa-solid fa-envelope text-xs" style="color:var(--accent)"></i><p class="text-xs font-bold" style="color:var(--fg)">Admin</p><p class="text-xs ml-auto" style="color:var(--fg3)" x-text="new Date(m.timestamp).toLocaleString('bn-BD')"></p></div>
-                  <p x-show="m.kind==='bonus'||m.kind==='deduct'" class="text-sm font-bold mb-1" :style="m.kind==='deduct'?'color:#B91C1C':'color:#15803D'" x-text="(m.kind==='deduct'?'⚠️ ':'🎁 ')+(m.title||'বার্তা')"></p>
+                  <p x-show="['bonus','deduct'].includes(m.kind)" class="text-sm font-bold mb-1" :style="m.kind==='deduct'?'color:#B91C1C':'color:#15803D'" x-text="(m.kind==='deduct'?'⚠️ ':'🎁 ')+(m.title||'বার্তা')"></p>
+                  <p x-show="['booking','processing','shipped','cancel','referral'].includes(m.kind)" class="text-sm font-bold mb-1" :style="'color:'+msgColor(m.kind)"><i class="fa-solid mr-1" :class="msgIcon(m.kind)"></i><span x-text="m.title||'বার্তা'"></span></p>
                   <p class="text-sm" style="color:var(--fg2);white-space:pre-wrap" x-text="m.text"></p>
                 </div>
               </template>
@@ -7414,7 +7421,12 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
   _rxGrp(b){const a=b&&b.action;if(['freelance','recharge','ecom','referral','walletstatement'].includes(a))return 'wallet';if(['orders','activeorders','dashboard','faq','youtube','telegram','support'].includes(a))return 'support';return 'tools'},
   get rxHomeTabs(){const H=this.resellHomeButtons,Q=this.rhQuick.filter(q=>!['q_call','q_yt','q_tg'].includes(q._id));return{tools:H.filter(b=>this._rxGrp(b)==='tools'),wallet:H.filter(b=>this._rxGrp(b)==='wallet'),support:H.filter(b=>this._rxGrp(b)==='support').concat(Q)}},
   get resellSidebarMenu(){return this._ovList(this.resellSidebarMenuBase,(b,i)=>'s'+i,'sidebar')},
-  get rxSlides(){
+  get rhHomeCatGroups(){
+  const all=this.resellCategoryCounts,hc=(this.rcfg&&this.rcfg.homeCats)||{},A=x=>Array.isArray(x)?x:Object.values(x||{});
+  if(hc.on){const by=new Map(all.map(c=>[c.name,c])),L=A(hc.groups).map(g=>({title:String((g&&g.title)||'').trim(),cats:A(g&&g.cats).map(n=>by.get(this._cn(n))).filter(Boolean)})).filter(g=>g.cats.length);if(L.length)return L}
+  return [{title:'',cats:all.filter(c=>!c.parent).slice(0,8)}]
+},
+get rxSlides(){
 const imgs=(this.banners||[]).filter(b=>b&&b.img).map(b=>({k:'img',img:b.img})),sn=(this.settings&&this.settings.siteName)||'Daily Deal';
 const txt=imgs.length?[]:[{k:'t',c:'amber',ey:'রিসেলিং সুবিধা',t:sn+' রিসেলিং',s:'কম দামে পণ্য নিন · নিজের দামে বিক্রি করুন · লাভ সরাসরি ওয়ালেটে',ic:'fa-bag-shopping'},{k:'t',c:'red',ey:'নিজের দামে বিক্রি',t:'নিজের দামে বিক্রি করুন',s:'পণ্যের দাম নিজে ঠিক করুন, লাভ জমুক আপনার ওয়ালেটে',ic:'fa-coins'},{k:'t',c:'purple',ey:'বাড়তি আয়',t:'রেফার করে বাড়তি আয়',s:'বন্ধুদের জয়েন করালে ৩ লেভেলে কমিশন পান',ic:'fa-user-plus'}];
 const L=imgs.concat(txt);
@@ -7929,7 +7941,15 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
     if(m&&m.fbKey)this._bonusHidden=[...(this._bonusHidden||[]),m.fbKey];
     this.bonusTick++;
   },
-  get myResellerMessages(){return this.fbResellerMessages.filter(m=>m.resellerPhone===this.resellSession).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
+  get myResellerMessages(){const cut=Date.now()-7*864e5;return this.fbResellerMessages.filter(m=>m.resellerPhone===this.resellSession&&(Number(m.timestamp)||Date.parse(m.timestamp)||Date.now())>=cut).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
+  /* ৭ দিনের পুরনো নিজের মেসেজ ফায়ারবেস থেকে মুছে ফেলা (স্টোরেজ বাঁচাতে) */
+  _rmPurge(ms){const now=Date.now();if(this._rmAt&&now-this._rmAt<600000)return;this._rmAt=now;const cut=now-7*864e5;(ms||[]).filter(m=>m&&m.fbKey&&m.resellerPhone===this.resellSession&&(Number(m.timestamp)||0)>0&&Number(m.timestamp)<cut).slice(0,25).forEach(m=>{try{window.$db.delMyMsg(m.fbKey).catch(()=>{})}catch(e){}})},
+  /* অর্ডার বুকিং সফল হলে নিজের ইনবক্সে মেসেজ */
+  _bookMsg(o){try{if(!o||!this.resellSession||o.resellerPhone!==this.resellSession)return;window.$db.pushMyBooking({resellerPhone:this.resellSession,kind:'booking',orderId:o.id,title:'Daily Deal: অর্ডার বুকিং সফল ✅',text:'আপনার অর্ডার #'+o.id+' সফলভাবে বুক হয়েছে।\nকাস্টমার: '+(o.customerName||'')+(o.phone?' ('+o.phone+')':'')+'\nমোট: ৳'+(Number(o.total)||0)+'\n\nআমরা যাচাই শুরু করছি — প্রসেসিং ও পাঠানোর আপডেট এখানেই পাবেন।',timestamp:Date.now()}).catch(()=>{})}catch(e){}},
+  msgIcon(k){return ({booking:'fa-circle-check',processing:'fa-gears',shipped:'fa-truck-fast',cancel:'fa-circle-xmark',referral:'fa-user-plus',deduct:'fa-triangle-exclamation',bonus:'fa-gift'})[k]||'fa-envelope'},
+  msgColor(k){return ({booking:'#16A34A',processing:'#D97706',shipped:'#2563EB',cancel:'#DC2626',referral:'#7C3AED',deduct:'#B91C1C',bonus:'#15803D'})[k]||'#0F8F7A'},
+  get rhPill(){void this.bonusTick;if(!this.resellSession)return null;const K=['booking','processing','shipped','cancel','referral'],cut=Date.now()-864e5;let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_pill_seen')||'[]')}catch(e){}return (this.fbResellerMessages||[]).filter(m=>m&&m.resellerPhone===this.resellSession&&K.includes(m.kind)&&(Number(m.timestamp)||0)>=cut&&!seen.includes(m.fbKey)).sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0))[0]||null},
+  dismissPill(m){try{if(!m||!m.fbKey)return;let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_pill_seen')||'[]')}catch(e){}seen.push(m.fbKey);localStorage.setItem('dd_pill_seen',JSON.stringify(seen.slice(-60)))}catch(e){}this.bonusTick++},
   get myWalletTx(){return this.fbWalletTx.filter(t=>t.resellerPhone===this.resellSession).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
   get unseenTxCount(){return Math.max(0,this.myWalletTx.filter(t=>t.type!=='withdrawal'&&t.wallet!=='referral').length-this.lastSeenTxCount)},
   get resellOrdersFiltered(){
@@ -8244,12 +8264,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0))});
       window.$db.listenCategories(cats=>{this._stage('cat',()=>{this.fbCategories=cats;try{localStorage.setItem('dd_c_cats',JSON.stringify(cats))}catch(e){}})});window.$db.listenIntlConfig(c=>{this.intlCfg=c||{}});window.$db.listenReviews(r=>{this.fbReviews=r});
       window.$db.listenSections(sections=>{this._stage('sec',()=>{this.fbSections=sections.filter(s=>s.active!==false);this.secLoaded=true;try{localStorage.setItem('dd_c_secs',JSON.stringify(this.fbSections))}catch(e){}})});
-      setTimeout(()=>{this.prodsFull=true;this.secLoaded=true;try{this._flushHome(true)}catch(e){}},9000);
-      /* অ্যাপ/WebView-এ লাইভ লিসেনার চুপ থাকলে: ক্যাটাগরি ও ব্যানার একবার সরাসরি আনা (ফলব্যাক) */
-      setTimeout(async()=>{try{
-        if(!(this.fbCategories||[]).length){const v=await window.$db.getOnce('categories');if(v&&!(this.fbCategories||[]).length){this.fbCategories=Object.entries(v).map(([k,d])=>({fbKey:k,...d}))}}
-        if(!(this.banners||[]).some(b=>b&&b.img)){const st=await window.$db.getOnce('settings');if(st&&Array.isArray(st.banners)&&st.banners.length)this.banners=st.banners}
-      }catch(e){}},6000);
+      setTimeout(()=>{this.prodsFull=true;this.secLoaded=true},9000);
       window.$db.listenCustomButtons(btns=>{this.customButtons=btns.filter(b=>b.active!==false);try{localStorage.setItem('dd_c_btns',JSON.stringify(this.customButtons))}catch(e){}});
       window.$db.listenPinnedProducts(pins=>{const ks=pins.map(p=>p.productKey||p.fbKey).filter(Boolean);this.pinnedProductKeys=ks;try{localStorage.setItem('dd_pin_keys',JSON.stringify(ks))}catch(e){}this._homePins(ks)});
       try{window.$db.listenHangerProducts&&window.$db.listenHangerProducts(l=>{const ks=l.map(x=>x.k);this.hangerKeys=ks;try{localStorage.setItem('dd_hanger_keys',JSON.stringify(ks))}catch(e){}this._hangerLoad(ks)})}catch(e){}
@@ -9346,7 +9361,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     clearTimeout(this._rlT);this._rlT=setTimeout(()=>{
       if(this.resellSession!==phone)return;
       window.$db.listenMyWithdrawals(phone,ws=>this.fbWithdrawals=ws);
-      window.$db.listenMyResellerMessages(phone,ms=>this.fbResellerMessages=ms);
+      window.$db.listenMyResellerMessages(phone,ms=>{this.fbResellerMessages=ms;try{this._rmPurge(ms)}catch(e){}});
       window.$db.listenMyWalletTx(phone,txs=>this.fbWalletTx=txs);
       window.$db.listenMySupportTickets(phone,ts=>this.fbSupportTickets=ts);
       window.$db.listenMyDeposits(phone,ds=>this.fbDeposits=ds);
@@ -9596,7 +9611,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       items:this.rgCart.map(i=>({id:i.id,name:i.name,price:i.price,resellerPrice:i.resellerPrice||0,resellerSellPrice:Number(i.sell)||i.price,genCommission1:i.genCommission1||0,genCommission2:i.genCommission2||0,genCommission3:i.genCommission3||0,qty:i.qty,size:i.size||'',color:i.color||'',variantImg:i.variantImg||'',variantNo:i.variantNo||1,productId:i.productId||'',img:i.img||'',images:i.images||[]})),
       subtotal:sub,shipping:ship,total:sub+ship,trackingLink:null
     };
-    try{await window.$db.saveOrder(order,null);this.rgCart=[];this.rgCartOpen=false;this.rgForm={customerName:'',phone:'',country:'',city:'',address:''};this.showInvoice(order);this.showToast('গ্লোবাল অর্ডার সফল! ✅','success')}
+    try{await window.$db.saveOrder(order,null);this._bookMsg(order);this.rgCart=[];this.rgCartOpen=false;this.rgForm={customerName:'',phone:'',country:'',city:'',address:''};this.showInvoice(order);this.showToast('গ্লোবাল অর্ডার সফল! ✅','success')}
     catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন। '+((e&&e.code)||''),'error')}
     this.rgPlacing=false;
   },
@@ -9670,7 +9685,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
         if(!c.ok){this.sellPlacing=false;return this.showToast(c.msg,'error')}
         order.trxId=c.trx;
       }
-      await window.$db.saveOrder(order,sKey);
+      await window.$db.saveOrder(order,sKey);this._bookMsg(order);
       this.sellCart=[];this._sellSave();
       this.sellStep='order';this.sellForm={customerName:'',phone:'',division:'',district:'',address:'',advance:'',prepay:'',amt:0,pay:'',trxId:'',proof:''};
       this.showOrderSuccess(order);
