@@ -7,10 +7,12 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://connect.facebook.net; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-<meta name="dd-build" content="20261123-2"/>
+<meta name="dd-build" content="20261206-1"/>
 <script id="dd-selfupdate">(function(){try{
 /* অ্যাপ/ব্রাউজারে পুরনো ক্যাশ হওয়া পেজ ধরা: সার্ভারের নতুন ভার্সন থাকলে একবার নিজে রিফ্রেশ হয় (প্রতি নতুন ভার্সনে সর্বোচ্চ ১ বার) */
 var m=document.querySelector('meta[name="dd-build"]');if(!m)return;var B=m.content;
+/* নতুন ভার্সনে প্রথম খোলায় পুরনো সেভ-করা ব্যানার/সেটিংস/ক্যাটাগরি ক্যাশ মুছে ফেলা — যাতে অ্যাপে সবকিছু নতুন করে লোড হয় (লগইন/কার্ট/প্রোফাইল ছোঁয়া হয় না) */
+try{if(localStorage.getItem('dd_build_seen')!==B){['dd_c_set','dd_c_rcfg','dd_c_btns','dd_c_cats','dd_c_secs','dd_cache_products','dd_pin_keys','dd_hanger_keys'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem('dd_build_seen',B)}}catch(e){}
 function chk(){try{
   var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
   var u=new URL(location.href);u.searchParams.set('__b',Date.now());u.hash='';
@@ -30,7 +32,11 @@ function chk(){try{
     var n=new URL(location.href);n.searchParams.set('__v',x[1]);location.replace(n.toString());
   }).catch(function(){});
 }catch(e){}}
-if(document.readyState==='complete')setTimeout(chk,3000);else window.addEventListener('load',function(){setTimeout(chk,3000)});
+var _lc=0;function run(){var n=Date.now();if(n-_lc<60000)return;_lc=n;chk()}
+if(document.readyState==='complete')setTimeout(run,3000);else window.addEventListener('load',function(){setTimeout(run,3000)});
+/* অ্যাপ ব্যাকগ্রাউন্ড থেকে ফিরলে + প্রতি ১০ মিনিটে নতুন ভার্সন আছে কিনা দেখা */
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(run,1200)});
+setInterval(function(){if(!document.hidden)run()},600000);
 }catch(e){}})();</script>
 <script id="dd-app-early">(function(){try{if(/DailyDealApp\//.test(navigator.userAgent||"")){document.documentElement.setAttribute("data-dd-app","1")}}catch(e){}})();</script>
 
@@ -4149,7 +4155,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 .dd-gl-btn:active{transform:scale(.97)}
 </style>
 <style id="dd-topnav-v1">@media(min-width:768px){.dd-hdr-mob{display:none!important}}</style>
-<header class="sticky top-0 z-50" :class="activeTab==='resell'?'rx-slim':''" style="background:var(--header);box-shadow:0 4px 24px rgba(0,0,0,.36)">
+<header class="sticky top-0 z-50" x-show="!(activeTab==='resell'&&resellSubTab==='post'&&sellView)" :class="activeTab==='resell'?'rx-slim':''" style="background:var(--header);box-shadow:0 4px 24px rgba(0,0,0,.36)">
   <div class="flex items-center justify-between px-4 py-3.5">
     <div class="flex items-center gap-2.5" @click="activeTab='home'" style="cursor:pointer" role="link" aria-label="হোম">
       <span class="brand-mark"><img class="rx-logo-img" x-show="activeTab==='resell'&&window.DD_LOGO" :src="window.DD_LOGO||''" alt=""/><i class="fa-solid fa-bag-shopping" x-show="!(activeTab==='resell'&&window.DD_LOGO)"></i></span>
@@ -5376,7 +5382,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 </div>
 
 <!-- ─── RESELLER FACE (NEW) ─── -->
-<section x-show="activeTab==='resell'" x-cloak class="px-4 pt-4 animate-fade-in">
+<section x-show="activeTab==='resell'" x-cloak class="px-4 pt-4 animate-fade-in" :style="(resellSubTab==='post'&&sellView)?'padding:calc(env(safe-area-inset-top,0px) + 2px) 10px 0':''">
 
   <template x-if="!resellSession">
     <div class="rl-wrap">
@@ -5525,7 +5531,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
     <template x-if="resellStatus==='approved'">
       <div>
-        <div x-show="resellSubTab!=='home'" class="flex items-center justify-between mb-4">
+        <div x-show="resellSubTab!=='home'&&!(resellSubTab==='post'&&sellView)" class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5 min-w-0">
             <button @click="resellSidebarOpen=true" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-bars text-xs" style="color:var(--fg2)"></i></button>
             <div class="min-w-0"><p class="font-display text-lg truncate" style="color:var(--fg)" x-text="reseller?.shopName||reseller?.name"></p><p class="text-xs" style="color:var(--fg3)">রিসেলার প্যানেল</p></div>
@@ -5672,7 +5678,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
         </template>
 
         <template x-if="((resellSubTab==='post'&&(_rsk.post=1)),!!_rsk.post)">
-          <div class="space-y-5" x-show="resellSubTab==='post'">
+          <div class="space-y-5" :class="sellView?'dd-ov-tight':''" x-show="resellSubTab==='post'">
 
 <div x-show="!sellView" class="space-y-5">
             <!-- BACK + SEARCH (ট্যাপ করলে শুধু সার্চ পেজ খুলবে) -->
@@ -5793,19 +5799,19 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
             </template>
 
             <template x-if="sellView&&sellCart.length>0&&sellStep==='order'">
-              <div class="rd rd-col" style="margin-top:14px">
+              <div class="rd rd-col rd-advcard" style="margin-top:14px">
                 <template x-if="firstOrderRule">
                   <button type="button" class="rd-cta" :disabled="sellPlacing" @click="sellGoPay()"><span x-text="'পেমেন্টে যান • ৳'+sellFullTotal.toLocaleString()"></span> <i class="fa-solid fa-arrow-right"></i></button>
                 </template>
                 <template x-if="!firstOrderRule">
                   <div style="display:flex;flex-direction:column;gap:10px">
-                    <p class="rd-h">চার্জ অগ্রিম নিয়েছেন? <i style="color:var(--rd-or2);font-style:normal">*</i></p>
+                    <p class="rd-h">ডেলিভারি চার্জ অগ্রিম নেওয়া হয়েছে কি? <i style="color:var(--rd-or2);font-style:normal">*</i></p>
                     <div class="rd-adv" role="radiogroup">
-                      <label class="rd-opt" :class="sellForm.advance==='yes'?'on':''"><input type="radio" value="yes" x-model="sellForm.advance"/><span class="dot"></span>হ্যাঁ</label>
-                      <label class="rd-opt" :class="sellForm.advance==='no'?'on':''"><input type="radio" value="no" x-model="sellForm.advance"/><span class="dot"></span>না</label>
+                      <label class="rd-opt" :class="sellForm.advance==='yes'?'on':''"><input type="radio" value="yes" x-model="sellForm.advance"/><span class="dot"></span>হ্যাঁ, নেওয়া হয়েছে</label>
+                      <label class="rd-opt" :class="sellForm.advance==='no'?'on':''"><input type="radio" value="no" x-model="sellForm.advance"/><span class="dot"></span>না, নেওয়া হয়নি</label>
                     </div>
                     <p class="rd-hint" x-show="sellForm.advance" x-text="sellForm.advance==='yes'?'অগ্রিম নিয়ে থাকলে পরের ধাপে সেই টাকা পেমেন্ট করে TrxID দিতে হবে।':'চার্জ না নিলে ডেলিভারির সময় কাস্টমারের কাছ থেকে চার্জসহ পুরো টাকা নেওয়া হবে।'"></p>
-                    <button type="button" class="rd-cta" :class="sellForm.advance?'':'dim'" :disabled="sellPlacing" @click="rdOrderNext()"><span x-text="sellForm.advance==='yes'?'পেমেন্টে যান':'অর্ডার কনফার্ম করুন'"></span> <i class="fa-solid fa-arrow-right"></i></button>
+                    <button type="button" class="rd-cta" :class="sellForm.advance?'':'dim'" :disabled="sellPlacing" @click="rdOrderNext()"><i class="fa-solid" :class="sellForm.advance==='yes'?'fa-wallet':'fa-circle-check'"></i> <span x-text="sellForm.advance==='yes'?'পেমেন্টে যান':'অর্ডার কনফার্ম করুন'"></span> <i class="fa-solid fa-arrow-right"></i></button>
                   </div>
                 </template>
               </div>
@@ -5813,24 +5819,23 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
             <template x-if="sellView&&sellCart.length>0&&sellStep==='pay'">
               <div class="rd rd-card" x-data="{grp: sellForm.pay==='balance'?'balance':(bankPms.some(p=>p.id===sellForm.pay)?'bank':'mfs')}">
-                <div class="rd-top"><button type="button" class="rd-back" @click="sellStep='order'" aria-label="পিছনে"><i class="fa-solid fa-arrow-left"></i></button><h3>পেমেন্ট</h3><span style="font-size:11px;opacity:.8"><i class="fa-solid fa-shield-halved"></i> নিরাপদ</span></div>
+                <div class="rd-top"><button type="button" class="rd-back" @click="sellStep='order'" aria-label="পিছনে"><i class="fa-solid fa-arrow-left"></i></button><h3>পেমেন্ট করুন</h3><span style="font-size:11px;opacity:.85;display:flex;align-items:center;gap:5px"><i class="fa-solid fa-shield-halved" style="color:#4ADE80"></i> নিরাপদ</span></div>
                 <div class="rd-body">
-                  <div class="rd-mini" x-show="firstOrderRule" x-cloak><i class="fa-solid fa-lock"></i><span x-text="'প্রথম '+advLimitBn+'টি অর্ডারে ডেলিভারি চার্জ (৳'+sellShipping.toLocaleString()+') কাস্টমারের কাছ থেকে আগে নিতে হবে'"></span></div>
+                  <div class="rd-mini" x-show="advLocked" x-cloak><i class="fa-solid fa-lock"></i><span x-text="'ডেলিভারি চার্জ ৳'+sellShipping.toLocaleString()+' অগ্রিম নেওয়া হয়েছে — তাই এই অংশ লক করা, অবশ্যই পরিশোধ করতে হবে'"></span></div>
 
-                  <div class="rd-gw"><b>DAILY DEAL WORLD</b><small><i class="fa-solid fa-shield-halved"></i> নিরাপদ পেমেন্ট গেটওয়ে</small></div>
-
-                  <p class="rd-h">কত টাকা এখন দেবেন?</p>
+                                    <div><p class="rd-h">কত টাকা এখন দেবেন?</p><p class="rd-sub">নিচের যেকোনো একটি বেছে নিন</p></div>
                   <div class="rd-amt3" role="radiogroup">
-                    <button type="button" class="rd-at" :class="sellForm.prepay==='partial'?'on':''" role="radio" :aria-checked="sellForm.prepay==='partial'" @click="sellForm.prepay='partial'"><i class="fa-solid" :class="firstOrderRule?'fa-lock':'fa-truck-fast'"></i><b>ডেলিভারি চার্জ</b><span x-text="'৳'+sellShipping.toLocaleString()"></span><em x-show="firstOrderRule">বাধ্যতামূলক</em></button>
+                    <button type="button" class="rd-at" :class="sellForm.prepay==='partial'?'on':''" role="radio" :aria-checked="sellForm.prepay==='partial'" @click="sellForm.prepay='partial'"><i class="fa-solid fa-lock"></i><b>ডেলিভারি চার্জ</b><span x-text="'৳'+sellShipping.toLocaleString()"></span><em>লক করা</em></button>
                     <button type="button" class="rd-at" :class="sellForm.prepay==='full'?'on':''" role="radio" :aria-checked="sellForm.prepay==='full'" @click="sellForm.prepay='full'"><i class="fa-solid fa-circle-check"></i><b>ফুল পেমেন্ট</b><span x-text="'৳'+sellFullTotal.toLocaleString()"></span></button>
                     <button type="button" class="rd-at" :class="sellForm.prepay==='custom'?'on':''" role="radio" :aria-checked="sellForm.prepay==='custom'" @click="rdPickCustom()"><i class="fa-solid fa-pen-to-square"></i><b>আংশিক পেমেন্ট</b><span>নিজে লিখুন</span></button>
                   </div>
                   <div x-show="sellForm.prepay==='custom'" x-cloak class="rd-custom rd-col" style="gap:10px">
-                    <label class="rd-l" style="margin:0" x-text="firstOrderRule?('কত টাকা দেবেন? (কমপক্ষে ৳'+sellShipping.toLocaleString()+', সর্বোচ্চ ৳'+sellFullTotal.toLocaleString()+')'):('কত টাকা দেবেন? (সর্বোচ্চ ৳'+sellFullTotal.toLocaleString()+')')"></label>
-                    <div class="rd-amtin"><span>৳</span><input class="dd-input" type="number" inputmode="numeric" :min="rdMinPay" :max="sellFullTotal" x-model.number="sellForm.amt" @blur="rdClampAmt()" placeholder="পরিমাণ লিখুন"/></div>
+                    <div class="rd-lockrow"><span><i class="fa-solid fa-lock"></i> ডেলিভারি চার্জ (লক)</span><b x-text="'৳'+sellShipping.toLocaleString()"></b></div>
+                    <label class="rd-l" style="margin:0" x-text="'এর সাথে আরও কত টাকা নিয়েছেন? (পণ্যের দাম থেকে, সর্বোচ্চ ৳'+sellCartTotal.toLocaleString()+')'"></label>
+                    <div class="rd-amtin"><span>+ ৳</span><input class="dd-input" type="number" inputmode="numeric" min="0" :max="sellCartTotal" :value="Math.max(0,(Number(sellForm.amt)||0)-sellShipping)||''" @input="sellForm.amt=sellShipping+Math.max(0,Math.min(sellCartTotal,Number($event.target.value)||0))" placeholder="আংশিক পরিমাণ লিখুন"/></div>
                     <div class="rd-chips">
-                      <button type="button" @click="sellForm.amt=rdMinPay" x-text="firstOrderRule?('ডেলিভারি চার্জ ৳'+sellShipping.toLocaleString()):('৳'+rdMinPay)"></button>
-                      <button type="button" @click="sellForm.amt=Math.max(rdMinPay,Math.round(sellFullTotal/2))">অর্ধেক</button>
+                      <button type="button" @click="sellForm.amt=sellShipping" x-text="'শুধু চার্জ ৳'+sellShipping.toLocaleString()"></button>
+                      <button type="button" @click="sellForm.amt=Math.max(sellShipping,Math.round(sellFullTotal/2))">অর্ধেক</button>
                       <button type="button" @click="sellForm.amt=sellFullTotal" x-text="'ফুল ৳'+sellFullTotal.toLocaleString()"></button>
                     </div>
                     <p class="rd-err" x-show="rdAmtErr" x-text="rdAmtErr"></p>
@@ -5838,7 +5843,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
                   <div class="rd-amtbar" x-effect="rdBump($el,sellPrepayAmt)"><div><small>এখন পরিশোধযোগ্য</small><b x-text="'৳'+sellPrepayAmt.toLocaleString()"></b></div><span x-text="sellCollect>0?('বাকি ৳'+sellCollect.toLocaleString()+' ডেলিভারির সময়'):'সম্পূর্ণ পরিশোধ'"></span></div>
 
-                  <p class="rd-h">পেমেন্ট মাধ্যম বেছে নিন</p>
+                  <div class="rd-gw2"><span class="ic"><i class="fa-solid fa-shield-halved"></i></span><div><b>Daily Deal World অনলাইন পেমেন্ট</b><small>নিরাপদ ও যাচাইকৃত পেমেন্ট মাধ্যম</small></div></div>
                   <div class="rd-tabs" role="tablist">
                     <button type="button" :class="grp==='mfs'?'on':''" @click="grp='mfs';if(sellForm.pay==='balance'||bankPms.some(p=>p.id===sellForm.pay))sellForm.pay=''"><i class="fa-solid fa-mobile-screen-button"></i> মোবাইল ব্যাংকিং</button>
                     <button type="button" x-show="bankPms.length" :class="grp==='bank'?'on':''" @click="grp='bank';if(sellForm.pay==='balance'||mobilePms.some(p=>p.id===sellForm.pay))sellForm.pay=''"><i class="fa-solid fa-building-columns"></i> ব্যাংক</button>
@@ -5877,7 +5882,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                   <div class="rd-note"><i class="fa-solid fa-circle-info"></i><span>পেমেন্ট জমা দিলে অ্যাডমিন যাচাই করবেন; যাচাই শেষ হলে অর্ডার কনফার্ম হবে।</span></div>
                   <button type="button" class="rd-cta" :class="sellPayReady?'':'dim'" @click="placeSellOrder()" :disabled="sellPlacing||sellProofUp">
                     <span x-show="sellPlacing"><i class="fa-solid fa-spinner fa-spin"></i> প্রসেস হচ্ছে...</span>
-                    <span x-show="!sellPlacing"><i class="fa-solid fa-lock"></i> <span x-text="'অর্ডার কনফার্ম করুন • ৳'+sellPrepayAmt.toLocaleString()"></span></span>
+                    <span x-show="!sellPlacing"><i class="fa-solid fa-lock"></i> <span x-text="'পেমেন্ট করুন • ৳'+sellPrepayAmt.toLocaleString()"></span></span>
                   </button>
                   <a class="rd-sup" :href="'tel:'+helpPhone"><i class="fa-solid fa-headset"></i> সমস্যা হলে সাপোর্টে যোগাযোগ করুন</a>
                 </div>
@@ -7076,14 +7081,15 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
   <div class="flex gap-2 mt-4"><button @click="pvPopup=''" class="dlg-b2">সংশোধন করি</button><button x-show="pvPopup==='high'" @click="addFromPost(true)" class="dlg-b1">হ্যাঁ, অ্যাড করুন</button></div>
 </div></div>
 <!-- অর্ডার তালিকায় যোগ হওয়ার পর: অন্য প্রোডাক্ট বেছে নিন / অর্ডার সম্পূর্ণ করুন -->
-<div x-show="sellAdded" x-cloak class="dlg-back" style="z-index:130" @click.self="sellAdded=false"><div class="dlg sc-dlg">
-  <div class="dlg-ic" style="background:#DCFCE7;color:#16A34A"><i class="fa-solid fa-circle-check"></i></div>
-  <p class="dlg-t">অর্ডার তালিকায় যোগ হয়েছে</p>
-  <p class="dlg-p sc-dn" x-text="sellLastName"></p>
-  <div class="sc-dsum"><div><b x-text="sellCart.length"></b><span>প্রোডাক্ট</span></div><div><b x-text="sellCartCount"></b><span>পিস</span></div><div class="g"><b x-text="'৳'+sellCartProfit.toLocaleString()"></b><span>মোট প্রফিট</span></div></div>
-  <button type="button" class="sc-more sc-wide" @click="sellPickMore()"><i class="fa-solid fa-plus"></i> অন্য প্রোডাক্ট বেছে নিন</button>
-  <button type="button" class="dlg-b1 sc-go" @click="sellOpenList()"><i class="fa-solid fa-circle-check"></i> অর্ডার সম্পূর্ণ করুন</button>
-  <p class="sc-sv" style="margin-top:10px"><i class="fa-solid fa-cloud-arrow-down"></i> তালিকা সেভ থাকবে</p>
+<div x-show="sellAdded" x-cloak class="dlg-back" style="z-index:130" @click.self="sellAdded=false"><div class="dlg sc-dlg sc2">
+  <div class="sc2-hd"><span class="ck"><i class="fa-solid fa-check"></i></span><div><h3>তালিকায় যোগ হয়েছে</h3><p>ধাপ ১ সম্পন্ন • এবার কাস্টমারের তথ্য দিন</p></div></div>
+  <div class="sc2-bd">
+    <div class="sc2-item"><img class="th" alt="" :src="(sellCart[sellCart.length-1]||{}).variantImg||((sellCart[sellCart.length-1]||{}).images||[])[0]||(sellCart[sellCart.length-1]||{}).img||DD_PH" onerror="this.onerror=null;this.src=DD_PH"/><p x-text="sellLastName"></p><em><i class="fa-solid fa-check"></i> যোগ</em></div>
+    <div class="sc2-row"><div><i class="fa-solid fa-box-open"></i><span><b x-text="sellCart.length"></b> প্রোডাক্ট • <b x-text="sellCartCount"></b> পিস</span></div><div class="pf"><i class="fa-solid fa-arrow-trend-up"></i><span x-text="'৳'+sellCartProfit.toLocaleString()+' লাভ'"></span></div></div>
+    <div class="sc2-tip"><i class="fa-regular fa-lightbulb"></i><span>কাস্টমার অন্য পণ্যও নিতে চাইলে যোগ করুন। একসাথে অর্ডার দিলে ডেলিভারি চার্জ <b>একবারই</b> লাগবে।</span></div>
+    <div class="sc2-acts"><button type="button" class="sc2-b2" @click="sellPickMore()"><i class="fa-solid fa-plus"></i> আরও যোগ</button><button type="button" class="sc2-b1" @click="sellOpenList()"><span>অর্ডার সম্পূর্ণ করুন</span><i class="fa-solid fa-arrow-right"></i></button></div>
+    <p class="sc2-ft"><i class="fa-solid fa-cloud-arrow-down"></i> তালিকা অটো সেভ থাকবে</p>
+  </div>
 </div></div>
 <!-- TERMS POPUP -->
 <div x-show="sellTermsOpen" x-cloak class="dlg-back" @click.self="sellTermsOpen=false"><div class="dlg" style="max-width:380px;text-align:left">
@@ -7706,7 +7712,8 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get newestProducts(){const pin=new Set(this.pinnedProducts.map(p=>p.fbKey));return this.allProducts.filter(p=>!pin.has(p.fbKey)).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)||String(b.fbKey).localeCompare(String(a.fbKey)))},
   get displayedHomeProducts(){return this.newestProducts.slice(10,10+this.homeShown)},
   shipRate(div){const s=(this.settings&&this.settings.shipping)||{};const pick=(v,d)=>(v!==undefined&&v!==null&&v!==''&&!isNaN(Number(v))&&Number(v)>=0)?Number(v):d;return div==='ঢাকা'?pick(s.dhaka,80):pick(s.outside,150)},
-  get sellShipping(){if(!this.sellForm.division)return 0;return this.shipRate(this.sellForm.division)},
+  get sellShipping(){if(!this.sellForm.division)return 0;return this.sellForm.division==='ঢাকা'?80:120},
+  get advLocked(){return this.sellForm.advance==='yes'},
   get cartCount(){return this.cart.reduce((s,i)=>s+i.qty,0)},
   get cartSubtotal(){return this.cart.reduce((s,i)=>s+i.price*i.qty,0)},
   get cartNeedsConfirm(){return this.cart.some(i=>i&&i.deliveryConfirm)},
@@ -7933,11 +7940,11 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get firstOrderConfirmedCount(){return (this.fbMyResellOrders||[]).filter(o=>!['পেন্ডিং','বাতিল','রিটার্ন'].includes(o.status)).length},
   get advLimit(){const n=Number(this.settings&&this.settings.advanceOrderLimit);return(Number.isFinite(n)&&n>=0&&n<=50)?Math.floor(n):2},
   get advLimitBn(){return String(this.advLimit).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])},
-  get firstOrderRule(){if(!this.resellSession)return false;if(this.reseller&&this.reseller.freeFirstOrder===true)return false;return this.firstOrderConfirmedCount<this.advLimit},
+  get firstOrderRule(){return false;if(!this.resellSession)return false;if(this.reseller&&this.reseller.freeFirstOrder===true)return false;return this.firstOrderConfirmedCount<this.advLimit},
   get sellFullTotal(){return this.sellCartTotal+this.sellShipping},
-  get rdMinPay(){return this.firstOrderRule?this.sellShipping:1},
-  get rdAmtErr(){const f=this.sellForm;if(f.prepay!=='custom')return'';const a=Number(f.amt)||0;if(!(a>0))return'কত টাকা দেবেন তা লিখুন';if(this.firstOrderRule&&a<this.sellShipping)return'ডেলিভারি চার্জ ৳'+this.sellShipping+'-এর কম দেওয়া যাবে না — এটি লক করা';if(a>this.sellFullTotal)return'সর্বোচ্চ ৳'+this.sellFullTotal+' (ফুল পেমেন্ট) দেওয়া যাবে';return''},
-  get sellPayReady(){const f=this.sellForm;if(!f.prepay||!(this.sellPrepayAmt>0))return false;if(f.prepay==='custom'&&this.rdAmtErr)return false;if(this.firstOrderRule&&this.sellPrepayAmt<this.sellShipping)return false;if(!f.pay)return false;if(f.pay==='balance')return this.walletAvail>=this.sellPrepayAmt;return !!((f.trxId||'').trim()&&f.proof)},
+  get rdMinPay(){return this.advLocked?this.sellShipping:1},
+  get rdAmtErr(){const f=this.sellForm;if(f.prepay!=='custom')return'';const a=Number(f.amt)||0;if(!(a>0))return'কত টাকা দেবেন তা লিখুন';if(this.advLocked&&a<this.sellShipping)return'ডেলিভারি চার্জ ৳'+this.sellShipping+'-এর কম দেওয়া যাবে না — এটি লক করা';if(a>this.sellFullTotal)return'সর্বোচ্চ ৳'+this.sellFullTotal+' (ফুল পেমেন্ট) দেওয়া যাবে';return''},
+  get sellPayReady(){const f=this.sellForm;if(!f.prepay||!(this.sellPrepayAmt>0))return false;if(f.prepay==='custom'&&this.rdAmtErr)return false;if(this.advLocked&&this.sellPrepayAmt<this.sellShipping)return false;if(!f.pay)return false;if(f.pay==='balance')return this.walletAvail>=this.sellPrepayAmt;return !!((f.trxId||'').trim()&&f.proof)},
   rdOrderNext(){const f=this.sellForm;if(!f.advance)return this.showToast('চার্জ অগ্রিম নিয়েছেন কিনা বেছে নিন','error');if(f.advance==='yes')return this.sellGoPay();f.prepay='';f.pay='';f.amt=0;f.trxId='';f.proof='';this.placeSellOrder()},
   rdPickCustom(){const f=this.sellForm;f.prepay='custom';if(!(Number(f.amt)>0)||Number(f.amt)<this.rdMinPay)f.amt=this.rdMinPay},
   rdClampAmt(){const f=this.sellForm;let a=Math.round((Number(f.amt)||0)*100)/100;if(a>this.sellFullTotal)a=this.sellFullTotal;if(a>0&&a<this.rdMinPay)a=this.rdMinPay;f.amt=a},
@@ -8229,7 +8236,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       });
       window.$db.listenSettings(s=>{this._stage('set',()=>{
         Object.assign(this.settings,s.settings||{},this._bannerDefaults(s.settings));
-        if(s.banners&&s.banners.length)this.banners=s.banners;
+        if(s.banners&&s.banners.length)this.banners=s.banners;else this.banners=[];
         if(s.theme){this.activeTheme=s.theme;localStorage.setItem('dd_theme',s.theme)}
         if(s.homepageLimit)this.homepageLimit=s.homepageLimit;
         if(s.gridCols)this.gridCols=s.gridCols;
@@ -9591,7 +9598,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!this.sellForm.address.trim())return this.showToast('ঠিকানা দিন!','error');
     if(!this.sellShipping)return this.showToast('বিভাগ বেছে নিন!','error');
     if(!this.sellForm.advance)return this.showToast('পেমেন্ট অপশন বেছে নিন','error');
-    if(this.firstOrderRule){if(this.sellForm.advance!=='yes')return this.showToast('প্রথম '+this.advLimitBn+'টি অর্ডারে ডেলিভারি চার্জ আগে দিতে হবে — "আগে নিয়েছি" বেছে নিন','error');if(this.sellPrepayAmt<this.sellShipping)return this.showToast('ডেলিভারি চার্জ ৳'+this.sellShipping+'-এর কম দেওয়া যাবে না — এটি লক করা','error');}
+    if(this.sellForm.advance==='yes'&&this.sellPrepayAmt<this.sellShipping)return this.showToast('ডেলিভারি চার্জ ৳'+this.sellShipping+'-এর কম দেওয়া যাবে না — এটি লক করা','error');
     if(this.sellForm.advance==='yes'&&!this.sellForm.prepay)return this.showToast('কত টাকা আগে দেবেন তা বেছে নিন','error');
     if(this.sellForm.advance==='yes'&&this.sellForm.prepay==='custom'&&this.rdAmtErr)return this.showToast(this.rdAmtErr,'error');
     if(this.sellForm.advance==='yes'&&!this.sellForm.pay)return this.showToast('পেমেন্ট মেথড বেছে নিন','error');
@@ -13186,6 +13193,87 @@ nav.bottom-nav .nav-btn.active span{color:var(--accent)}
 .gx-feats{gap:7px;margin-top:10px}.gx-feat{border-radius:13px;padding:7px 4px;box-shadow:0 2px 8px rgba(0,0,0,.04)}.gx-feat i{width:26px;height:26px;line-height:26px;border-radius:9px;font-size:12px}.gx-feat b{font-size:10.5px;margin-top:4px;line-height:1.25}.gx-feat small{font-size:8.5px;line-height:1.3;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rgs-del{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:8px;padding:3px 9px;align-self:flex-start}
 .rgs-ttl{display:flex;align-items:center;gap:8px}.rgs-ti{width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6);flex:none}.rgs-ti.new{background:linear-gradient(135deg,#F97316,#EF4444);box-shadow:0 3px 10px rgba(239,68,68,.35);animation:rgsPulse 2.2s ease-in-out infinite}@keyframes rgsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ── কম্প্যাক্ট অর্ডার তালিকা + লম্বাটে গোছানো কাস্টমার সেকশন ── */
+.sc-card{border-radius:16px}
+.sc-hd{padding:9px 13px}.sc-ht{font-size:13.5px}.sc-hs{font-size:11px;margin-top:1px}.sc-clr{padding:4px 10px;font-size:11px}
+.sc-list{padding:7px 9px;gap:7px}
+.sc-row{padding:7px;gap:9px;border-radius:12px;align-items:center}
+.sc-im{width:44px;height:44px;border-radius:9px}
+.sc-nm{font-size:12.5px;-webkit-line-clamp:1}
+.sc-mt{font-size:10px;margin-top:1px;gap:2px 8px}
+.sc-ln{margin-top:4px;gap:6px;flex-wrap:nowrap}
+.sc-pr{font-size:10px;gap:4px}.sc-pr input{width:62px;padding:3px 6px;font-size:12px;border-radius:8px}
+.sc-qt button{width:24px;height:24px;font-size:10px}.sc-qt b{min-width:20px;font-size:12px}
+.sc-pf{font-size:10.5px;margin-top:3px}
+.sc-rm{width:26px;height:26px;border-radius:8px;font-size:11px;align-self:flex-start}
+.sc-more{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.sc-wide{width:calc(100% - 18px);margin:0 9px 8px}
+.rd-tot{padding:8px 12px;gap:4px;margin:2px 9px 9px}.rd-tot div{font-size:12px}.rd-tot b{font-size:13.5px}
+.rd-card .rd-body{gap:18px;padding:20px 16px 22px}
+.rd-card .rd-l{margin-bottom:8px;font-size:12.5px}
+.rd-card .rd-in .dd-input{min-height:50px}
+.rd-card .rd-in.ta .dd-input{min-height:96px;padding-top:14px}
+.rd-card .rd-ship{padding:14px 15px;margin-top:2px}
+.rd-card .rd-top{padding:15px 16px}
+.rd-advcard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;gap:12px;box-shadow:0 8px 22px -16px var(--shadow)}
+.rd-advcard .rd-opt{padding:13px 12px;font-size:13px;justify-content:flex-start}
+.rd-advcard .rd-cta{margin-top:4px}
+
+/* ── পেমেন্ট সেকশন নতুন ডিজাইন + অর্ডার-যোগ ডায়ালগ ── */
+.rd-sub{margin:2px 2px 0;font-size:11.5px;color:var(--fg3)}
+.rd-card .rd-top{background:linear-gradient(135deg,#18140F,#3B2A10)}
+.rd-card .rd-body{gap:18px}
+.rd-amt3 .rd-at{padding:11px 4px 9px;gap:3px}
+.rd-at em{background:#18140F;color:#FDBA74}
+.rd-lockrow{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:13px;background:var(--bg2);border:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--fg2)}
+.rd-lockrow i{color:var(--rd-or2);margin-right:5px}.rd-lockrow b{color:var(--rd-or2);font-size:14px}
+.rd-amtbar{border:1px solid #4A3516;background:linear-gradient(135deg,#18140F,#3B2A10)}
+.rd-gw2{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);margin-top:4px}
+.rd-gw2 .ic{width:34px;height:34px;border-radius:10px;background:var(--rd-or);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.rd-gw2 b{display:block;font-size:13px;color:var(--fg)}.rd-gw2 small{font-size:10.5px;color:var(--fg3)}
+.rd .rd-tabs{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px;overflow:visible}
+.rd .rd-tabs button{border-radius:10px;border:0!important;padding:9px 4px;font-size:12px}
+.rd .rd-tabs button.on{background:linear-gradient(180deg,var(--rd-or),var(--rd-or2));box-shadow:0 6px 12px -8px var(--rd-or2)}
+.rd .rd-grid3{grid-template-columns:repeat(2,1fr);gap:9px}
+.rd .rd-tile{flex-direction:row;justify-content:flex-start;gap:10px;min-height:0;padding:10px 12px;border-radius:14px;border-color:var(--border);background:var(--card)}
+.rd .rd-tile-lg{width:30px;height:30px;flex:none}.rd .rd-tile-lg img{max-width:30px;max-height:30px;border-radius:8px}
+.rd .rd-tile-lg b{width:30px;height:30px;border-radius:9px;font-size:13px}
+.rd .rd-tile-nm{font-size:13px;text-align:left}
+.rd .rd-tile.on{background:var(--rd-cream)}
+.rd-cta{border-radius:16px}
+.sc2{padding:0!important;overflow:hidden;text-align:left;max-width:360px}
+.sc2-hd{background:linear-gradient(135deg,#18140F,#3B2A10);color:#fff;padding:18px 18px 42px;display:flex;align-items:center;gap:12px}
+.sc2-hd .ck{width:42px;height:42px;border-radius:13px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.5);color:#4ADE80;display:grid;place-items:center;font-size:18px;flex:none}
+.sc2-hd h3{margin:0;font-size:16px;font-weight:800;color:#fff}.sc2-hd p{margin:1px 0 0;font-size:11.5px;color:#D6CFC2}
+.sc2-bd{padding:0 16px 16px;margin-top:-28px}
+.sc2-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 22px -16px rgba(0,0,0,.5)}
+.sc2-item .th{width:44px;height:44px;border-radius:11px;object-fit:cover;background:var(--bg2);flex:none}
+.sc2-item p{margin:0;font-size:12.5px;font-weight:700;flex:1;line-height:1.35;color:var(--fg);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sc2-item em{font-style:normal;font-size:10.5px;font-weight:800;color:#15803D;background:#DCFCE7;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.sc2-row{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 12px;gap:8px}
+.sc2-row>div{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--fg2)}.sc2-row b{color:var(--fg)}.sc2-row i{color:var(--rd-or2,#E5560B);font-size:14px}
+.sc2-row .pf{font-weight:800;color:#16A34A;font-size:13.5px}.sc2-row .pf i{color:#16A34A}
+.sc2-tip{display:flex;gap:9px;align-items:flex-start;background:#FFF4E8;border:1px solid #FBD5B0;color:#7C3A0E;border-radius:13px;padding:10px 12px;font-size:12px;line-height:1.55;margin-bottom:12px}
+.sc2-tip i{color:#E5560B;font-size:15px;margin-top:2px}
+.sc2-acts{display:grid;grid-template-columns:1fr 1.3fr;gap:9px}
+.sc2-acts button{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:14px;font:800 13px 'Hind Siliguri',sans-serif;cursor:pointer}
+.sc2-b2{background:transparent;border:1.5px solid var(--border)!important;color:var(--fg)}
+.sc2-b1{border:0;color:#fff;background:linear-gradient(180deg,#F26B1D,#E5560B);box-shadow:0 10px 18px -10px #E5560B}
+.sc2-ft{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--fg3);margin:11px 0 0}.sc2-ft i{color:#16A34A}
+
+/* ── অর্ডার পেজ: পুরো-প্রস্থ স্টেপার ও কমপ্যাক্ট স্পেসিং ── */
+.rd-steps{margin:0 2px 2px;position:relative}
+.rd-stp{gap:3px}
+.rd-stp-n{width:24px;height:24px;font-size:10.5px;border-width:1.5px}
+.rd-stp::before{top:11px;height:2px}
+.rd-stp.cur .rd-stp-n{box-shadow:0 0 0 3px rgba(242,107,29,.16)}
+.rd-stp em{font-size:10.5px}
+.space-y-5.dd-ov-tight>:not([hidden])~:not([hidden]){margin-top:10px!important}
+.rd-stp:first-child{align-items:flex-start;text-align:left}
+.rd-stp:last-child{align-items:flex-end;text-align:right}
+.rd-stp:nth-child(2)::before{display:block;left:calc(-100% + 12px);right:auto;width:calc(150% - 12px);top:11px}
+.rd-stp:nth-child(3)::before{left:-50%;right:auto;width:calc(150% - 12px);top:11px}
 </style>
 <style id="dd-ui3-css">
 /* গ্লোবাল (নরমাল): সাব-ক্যাটাগরি কমপ্যাক্ট সারি — শুধু নরমাল সাইটের গ্লোবাল অংশ */
