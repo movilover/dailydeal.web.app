@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://connect.facebook.net; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-<meta name="dd-build" content="20261206-1"/>
+<meta name="dd-build" content="20261206-2"/>
 <script id="dd-selfupdate">(function(){try{
 /* অ্যাপ/ব্রাউজারে পুরনো ক্যাশ হওয়া পেজ ধরা: সার্ভারের নতুন ভার্সন থাকলে একবার নিজে রিফ্রেশ হয় (প্রতি নতুন ভার্সনে সর্বোচ্চ ১ বার) */
 var m=document.querySelector('meta[name="dd-build"]');if(!m)return;var B=m.content;
@@ -5575,6 +5575,35 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 </div>
 </section>
 
+<!-- ══ রিসেলার ব্যানার স্লাইডার (অ্যাডমিন > ব্যানার থেকে আসে) ══ -->
+<section class="rh-banner" style="margin:12px 0 0;position:relative" x-show="rxSlides.length>0" x-cloak
+  x-data="{bi:0}"
+  x-init="const _t=setInterval(()=>{const n=rxSlides.length,el=$refs.sl;if(n>1&&el&&!document.hidden){bi=(bi+1)%n;el.scrollTo({left:el.clientWidth*bi,behavior:'smooth'})}},4500);$cleanup(()=>clearInterval(_t))">
+  <div x-ref="sl" @scroll.passive="bi=Math.round($el.scrollLeft/Math.max(1,$el.clientWidth))" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch">
+    <template x-for="(sl,i) in rxSlides" :key="'rxs'+i+(sl.img||sl.t||'')">
+      <div style="flex:0 0 100%;scroll-snap-align:center;min-width:100%">
+        <template x-if="sl.k==='img'"><div class="rh-ban-img"><img :src="optImg(sl.img,900)" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.getAttribute('data-o')||this.src}" :data-o="sl.img"/></div></template>
+        <template x-if="sl.k!=='img'"><div class="rh-ban-def" :style="'background:'+({amber:'linear-gradient(120deg,#B45309,#F59E0B)',red:'linear-gradient(120deg,#991B1B,#EF4444)',purple:'linear-gradient(120deg,#5B21B6,#8B5CF6)',dark:'linear-gradient(120deg,#0F172A,#334155)'}[sl.c]||'')" :role="sl.act?'button':null" @click="sl.act==='video'&&openWorkVideo()"><div style="min-width:0"><small style="font-size:10.5px;font-weight:700;opacity:.85" x-text="sl.ey"></small><div class="rh-ban-t" x-text="sl.t"></div><div class="rh-ban-s" x-text="sl.s"></div><span x-show="sl.btn" style="display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.22);font-size:11.5px;font-weight:800" x-text="sl.btn"></span></div><span><i class="fa-solid" :class="sl.ic||'fa-bag-shopping'"></i></span></div></template>
+      </div>
+    </template>
+  </div>
+  <div class="rh-dots" x-show="rxSlides.length>1"><template x-for="(sl,i) in rxSlides" :key="'rxd'+i"><i :class="bi===i?'on':''"></i></template></div>
+</section>
+
+<!-- ══ রিসেলার ক্যাটাগরি (পণ্যের সংখ্যাসহ) ══ -->
+<section style="margin:14px 0 0" x-show="resellCategoryCounts.length>0" x-cloak>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p class="section-title" style="margin:0"><i class="fa-solid fa-layer-group mr-1" style="color:var(--accent)"></i>ক্যাটাগরি</p><button type="button" class="rx-lk rx-tap" @click="resellSubTab='products'">সব দেখুন →</button></div>
+  <div class="rs-grid">
+    <template x-for="c in resellCategoryCounts.filter(x=>!x.parent).slice(0,8)" :key="'rhc'+(c.fbKey||c.name)">
+      <div class="rs-card" role="button" @click="resellActiveCat=c.name;resellActiveSec='';resellSubTab='post'">
+        <span class="rs-cnt" x-text="Number(c.count||0).toLocaleString('bn-BD')"></span>
+        <div class="rs-img"><img x-show="c.img" :src="c.img" :alt="c.name" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="rs-ic" :style="c.img?'display:none':''"><i :class="emoFa(c.emoji,'fa-box-open')"></i></div></div>
+        <span class="rs-name" x-text="c.name"></span>
+      </div>
+    </template>
+  </div>
+</section>
+
 <template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 0 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
 
 <section class="rx-al" x-show="pendingLinkOrders.length>0" x-cloak>
@@ -8215,7 +8244,12 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0))});
       window.$db.listenCategories(cats=>{this._stage('cat',()=>{this.fbCategories=cats;try{localStorage.setItem('dd_c_cats',JSON.stringify(cats))}catch(e){}})});window.$db.listenIntlConfig(c=>{this.intlCfg=c||{}});window.$db.listenReviews(r=>{this.fbReviews=r});
       window.$db.listenSections(sections=>{this._stage('sec',()=>{this.fbSections=sections.filter(s=>s.active!==false);this.secLoaded=true;try{localStorage.setItem('dd_c_secs',JSON.stringify(this.fbSections))}catch(e){}})});
-      setTimeout(()=>{this.prodsFull=true;this.secLoaded=true},9000);
+      setTimeout(()=>{this.prodsFull=true;this.secLoaded=true;try{this._flushHome(true)}catch(e){}},9000);
+      /* অ্যাপ/WebView-এ লাইভ লিসেনার চুপ থাকলে: ক্যাটাগরি ও ব্যানার একবার সরাসরি আনা (ফলব্যাক) */
+      setTimeout(async()=>{try{
+        if(!(this.fbCategories||[]).length){const v=await window.$db.getOnce('categories');if(v&&!(this.fbCategories||[]).length){this.fbCategories=Object.entries(v).map(([k,d])=>({fbKey:k,...d}))}}
+        if(!(this.banners||[]).some(b=>b&&b.img)){const st=await window.$db.getOnce('settings');if(st&&Array.isArray(st.banners)&&st.banners.length)this.banners=st.banners}
+      }catch(e){}},6000);
       window.$db.listenCustomButtons(btns=>{this.customButtons=btns.filter(b=>b.active!==false);try{localStorage.setItem('dd_c_btns',JSON.stringify(this.customButtons))}catch(e){}});
       window.$db.listenPinnedProducts(pins=>{const ks=pins.map(p=>p.productKey||p.fbKey).filter(Boolean);this.pinnedProductKeys=ks;try{localStorage.setItem('dd_pin_keys',JSON.stringify(ks))}catch(e){}this._homePins(ks)});
       try{window.$db.listenHangerProducts&&window.$db.listenHangerProducts(l=>{const ks=l.map(x=>x.k);this.hangerKeys=ks;try{localStorage.setItem('dd_hanger_keys',JSON.stringify(ks))}catch(e){}this._hangerLoad(ks)})}catch(e){}
