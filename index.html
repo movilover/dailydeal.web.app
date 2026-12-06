@@ -3933,7 +3933,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 </header>
 
 <!-- ════════ MAIN ════════ -->
-<main class="pb-28" :style="(activeTab==='resell'&&resellStatus==='approved')?'':'padding-bottom:28px'" :class="(activeTab==='home'&&activeCat==='সব'&&q==='')?'dd-nopad':''">
+<main class="pb-28" :style="(activeTab==='resell'&&resellStatus==='approved')?'':((activeTab==='resell'&&resellStatus==='none')?'padding-bottom:84px':'padding-bottom:28px')" :class="(activeTab==='home'&&activeCat==='সব'&&q==='')?'dd-nopad':''">
 
 <!-- ─── HOME ─── -->
 <section x-show="activeTab==='home'" x-cloak>
@@ -6806,6 +6806,13 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
       </button>
     </template>
   </template>
+</nav>
+
+<!-- রিসেলার লগইন/রেজিস্ট্রেশন স্ক্রিনের নিচের নেভ: রেজিস্ট্রেশন · লগইন · যোগাযোগ -->
+<nav class="bottom-nav" x-show="activeTab==='resell'&&resellStatus==='none'&&resellRecLoaded" x-cloak>
+  <button type="button" class="nav-btn" :class="resellAuthMode==='signup'?'active':''" @click="resellAuthMode='signup';resellAuthError=''" :aria-current="resellAuthMode==='signup'?'page':null"><div class="nav-icon-wrap"><i class="fa-solid fa-user-plus"></i></div><span>রেজিস্ট্রেশন</span></button>
+  <button type="button" class="nav-btn" :class="resellAuthMode==='login'?'active':''" @click="resellAuthMode='login';resellAuthError=''" :aria-current="resellAuthMode==='login'?'page':null"><div class="nav-icon-wrap"><i class="fa-solid fa-right-to-bracket"></i></div><span>লগইন</span></button>
+  <button type="button" class="nav-btn" @click="helplineOpen=true"><div class="nav-icon-wrap"><i class="fa-solid fa-headset"></i></div><span>যোগাযোগ</span></button>
 </nav>
 
 <!-- Toast -->
