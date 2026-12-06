@@ -5350,11 +5350,12 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                 <button type="button" role="tab" class="ss-tab rx-tap" :class="resellSearchMode==='name'?'on':''" @click="resellSearchMode='name';clearImgSearch()"><i class="fa-solid fa-font"></i><span>প্রোডাক্ট নাম</span></button>
                 <button type="button" role="tab" class="ss-tab rx-tap" :class="resellSearchMode==='id'?'on':''" @click="resellSearchMode='id';clearImgSearch()"><i class="fa-solid fa-hashtag"></i><span>প্রোডাক্ট আইডি</span></button>
                 <button type="button" role="tab" class="ss-tab rx-tap" :class="resellSearchMode==='image'?'on':''" @click="resellSearchMode='image';resellSearchQuery=''"><i class="fa-solid fa-camera"></i><span>ছবি দিয়ে</span></button>
+                <button type="button" role="tab" class="ss-tab rx-tap" :class="resellSearchMode==='video'?'on':''" @click="resellSearchMode='video';clearImgSearch()"><i class="fa-solid fa-circle-play"></i><span>ভিডিও সার্চ</span></button>
               </div>
 
               <div x-show="resellSearchMode!=='image'" class="ss-inp">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input id="rs-search-input" type="search" x-model="resellSearchQuery" :placeholder="resellSearchMode==='id'?'প্রোডাক্ট আইডি লিখুন (যেমন: 1024)':'প্রোডাক্টের নাম লিখুন...'" autocomplete="off"/>
+                <input id="rs-search-input" type="search" x-model="resellSearchQuery" :placeholder="resellSearchMode==='id'?'প্রোডাক্ট আইডি লিখুন (যেমন: 1024)':(resellSearchMode==='video'?'ভিডিওওয়ালা প্রোডাক্টের নাম লিখুন (খালি রাখলে সব ভিডিও)':'প্রোডাক্টের নাম লিখুন...')" autocomplete="off"/>
                 <button type="button" x-show="resellSearchQuery" @click="resellSearchQuery=''" aria-label="মুছুন"><i class="fa-solid fa-xmark"></i></button>
               </div>
 
@@ -5376,13 +5377,13 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
               <div class="ss-empty"><span><i class="fa-solid fa-magnifying-glass"></i></span><b>প্রোডাক্ট খুঁজুন</b><p>নাম বা আইডি লিখুন, অথবা ছবি আপলোড করুন — মিল থাকা প্রোডাক্ট এখানে দেখাবে।</p></div>
             </template>
             <template x-if="rsSrch.on&&rsSrch.list.length===0">
-              <div class="ss-empty nf"><span><i class="fa-solid fa-box-open"></i></span><b x-text="resellSearchMode==='image'?'এই ধরনের কোনো প্রোডাক্ট পাওয়া যায়নি':(resellSearchMode==='id'?'এই আইডিতে কোনো প্রোডাক্ট নেই':'এই নামে কোনো প্রোডাক্ট নেই')"></b><p x-text="resellSearchMode==='image'?'আরও স্পষ্ট ছবি দিয়ে আবার চেষ্টা করুন, অথবা নাম/আইডি দিয়ে খুঁজুন।':'বানান ঠিক আছে কিনা দেখুন অথবা অন্য নাম/আইডি দিয়ে আবার চেষ্টা করুন।'"></p></div>
+              <div class="ss-empty nf"><span><i class="fa-solid fa-box-open"></i></span><b x-text="resellSearchMode==='image'?'এই ধরনের কোনো প্রোডাক্ট পাওয়া যায়নি':(resellSearchMode==='video'?'এখনো কোনো ভিডিওওয়ালা প্রোডাক্ট নেই':(resellSearchMode==='id'?'এই আইডিতে কোনো প্রোডাক্ট নেই':'এই নামে কোনো প্রোডাক্ট নেই'))"></b><p x-text="resellSearchMode==='image'?'আরও স্পষ্ট ছবি দিয়ে আবার চেষ্টা করুন, অথবা নাম/আইডি দিয়ে খুঁজুন।':'বানান ঠিক আছে কিনা দেখুন অথবা অন্য নাম/আইডি দিয়ে আবার চেষ্টা করুন।'"></p></div>
             </template>
             <div x-show="rsSrch.on&&rsSrch.list.length>0" x-data="{n:20}">
               <p class="ss-cnt"><i class="fa-solid fa-circle-check"></i> <span x-text="rsSrch.list.length+'টি প্রোডাক্ট পাওয়া গেছে'"></span></p>
               <div class="space-y-2">
                 <template x-for="p in rsSrch.list.slice(0,n)" :key="p.fbKey||p.id">
-                  <div class="ss-item rx-tap" role="button" tabindex="0" @click="openPost(p)" @keydown.enter="openPost(p)">
+                  <div class="ss-item rx-tap" role="button" tabindex="0" @click="resellSearchMode==='video'?ytOpen(p):openPost(p)" @keydown.enter="resellSearchMode==='video'?ytOpen(p):openPost(p)">
                     <img class="ss-th" :src="optImg((p.images&&p.images[0])||p.img||'',200)" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
                     <div class="ss-bd">
                       <p class="ss-nm" x-text="p.name"></p>
@@ -7563,10 +7564,11 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get resellOfferProducts(){return this.resellableProducts.filter(p=>p.oldPrice&&p.oldPrice>p.price)},
   get resellNewProducts(){return [...this.resellableProducts].reverse().slice(0,10)},
   get resellFilteredProducts(){if(this.resellActiveCat==='সব'){if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec)return this.resellSecProds(sec)}return this.resellableProducts}const t=this._catTree(this._cn(this.resellActiveCat));let base=this.resellableProducts;if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec){const sp=new Set(this.getSectionProducts(sec).map(p=>p.fbKey||p.id));base=base.filter(p=>sp.has(p.fbKey||p.id))}}return base.filter(p=>t.has(p.cat))},
-  get rsSrch(){const m=this.resellSearchMode;return{on:m==='image'?!!this.imgSearch.done:!!(this.resellSearchQuery||'').trim(),list:this.resellSearchResults}},
+  get rsSrch(){const m=this.resellSearchMode;return{on:m==='image'?!!this.imgSearch.done:(m==='video'||!!(this.resellSearchQuery||'').trim()),list:this.resellSearchResults}},
   get resellSearchResults(){
     const q=(this.resellSearchQuery||'').trim().toLowerCase(),m=this.resellSearchMode;
     if(m==='image')return this.imgSearch.done?this.imgSearch.ids.map(k=>this.resellableProducts.find(p=>(p.fbKey||p.id)===k)).filter(Boolean):[];
+    if(m==='video'){const v=this.resellableProducts.filter(p=>p&&this.ytId(p.videoUrl));if(!q)return v;return v.filter(p=>[p.name,p.productId,p.sku,p.designSKU,p.cat].some(x=>x!=null&&String(x).toLowerCase().includes(q)))}
     if(!q)return [];
     if(m==='id'){const n=q.replace(/^#/,'');return this.resellableProducts.filter(p=>[p.productId,p.sku,p.fbKey,p.id].some(v=>v!=null&&v!==''&&String(v).toLowerCase().replace(/^#/,'').includes(n)))}
     return this.resellableProducts.filter(p=>[p.name,p.productId,p.sku,p.designSKU,p.cat].some(v=>v!=null&&String(v).toLowerCase().includes(q)));
@@ -12906,7 +12908,7 @@ header.rx-slim .brand-mark:has(.rx-logo-img){background:transparent!important;bo
 .rx-mr .rh-marq{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:12px;background:#FFF5F5!important;border:1px solid #FECACA;color:#7F1D1D!important;box-shadow:0 3px 8px -6px rgba(127,29,29,.35);gap:8px;overflow:hidden}
 .rx-mr .rh-marq>i{color:#DC2626;font-size:12px;flex:none}
 .rh-clip{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-.rh-run{display:inline-block;padding-left:100%;font-size:13px;font-weight:800;line-height:36px;animation:rhRun 18s linear infinite}
+.rh-run{display:inline-block;padding-left:100%;font-size:13px;font-weight:800;line-height:36px;animation:rhRun 36s linear infinite}
 @keyframes rhRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.rh-run{animation:none;padding-left:0}}
 /* রিসেলার উপরের বার: ⋮ ও 🔔 একই লম্বা বক্সের ভিতরে, মাঝে ধীরে চলা নোটিস */
@@ -13037,5 +13039,25 @@ header.rx-slim::after{content:"";position:absolute;left:0;right:0;bottom:-3px;he
     <button type="button" @click="balPop.open=false" style="width:100%;padding:12px;border-radius:14px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-weight:700;font-size:14px;cursor:pointer">ঠিক আছে</button>
   </div>
 </div>
+<style id="dd-shop-nav-polish">
+/* ── রিসেলার নিচের নেভ: শপবেস-স্টাইল — সাদা পাটি, আইকনের নিচে লেবেল, সক্রিয় = অ্যাকসেন্ট রঙ ── */
+nav.bottom-nav{background:var(--card)!important;border-radius:0!important;border-top:1px solid var(--border)!important;box-shadow:0 -6px 20px -14px var(--shadow)!important;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))!important;gap:0!important;align-items:stretch!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+nav.bottom-nav .nav-btn{flex:1;min-width:0;gap:4px;padding:0 2px!important;background:none!important;border:0!important;color:var(--fg3)!important;justify-content:center;transform:none!important}
+nav.bottom-nav .nav-btn .nav-icon-wrap{background:none!important;box-shadow:none!important;border-radius:0!important;width:auto!important;height:auto!important;font-size:20px!important;line-height:1;display:flex;align-items:center;justify-content:center;animation:none!important;transform:none!important}
+nav.bottom-nav .nav-btn .nav-icon-wrap i{color:inherit!important}
+nav.bottom-nav .nav-btn:active .nav-icon-wrap{transform:scale(.9)!important}
+nav.bottom-nav .nav-btn.active{color:var(--accent)!important}
+nav.bottom-nav .nav-btn.active .nav-icon-wrap{background:none!important;box-shadow:none!important;color:var(--accent)!important;animation:none!important}
+nav.bottom-nav .nav-btn.active .nav-icon-wrap i{color:var(--accent)!important}
+nav.bottom-nav .nav-btn span{font-size:11px!important;font-weight:600!important;color:inherit!important;line-height:1.2}
+nav.bottom-nav .nav-btn.active span{color:var(--accent)!important;font-weight:800!important}
+/* ── উপরের নোটিস: নরম কাচের মতো বক্স, দুই প্রান্তে ফেড, চেনা গতিতে চলবে ── */
+.rx-mr .rh-marq{background:rgba(255,255,255,.78)!important;border:1px solid rgba(220,38,38,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px -6px rgba(127,29,29,.3)!important;border-radius:12px!important}
+.rx-mr .rh-clip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.rx-mr .rh-run{font-size:13px;font-weight:700;letter-spacing:.15px;color:#9F1239}
+/* ── সাইটের নাম: আরও গাঢ় ও স্পষ্ট ── */
+.brand-name{font-size:21px;font-weight:800;letter-spacing:.4px;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.22)}
+.brand-name>span:first-child{color:#fff}
+</style>
 </body>
 </html>
