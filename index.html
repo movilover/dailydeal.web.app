@@ -6866,11 +6866,11 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 <div x-show="resellCategoryCounts.length===0" class="text-center py-16" style="color:var(--fg3)"><i class="fa-solid fa-folder-open text-5xl mb-4 opacity-25"></i><p class="text-sm font-semibold">এখনো কোনো ক্যাটাগরি নেই</p></div>
             <template x-for="section in allSections" :key="section.fbKey||section.id">
               <div class="rs-sec">
-                <div class="rs-head" :style="'--c1:'+resellHeadColor"><span x-text="section.name+' ('+Number(resellSecProds(section).length).toLocaleString('bn-BD')+')'"></span></div>
+                <div class="rs-head" :style="'--c1:'+resellHeadColor"><span x-text="section.name+' ('+Number(resellSecPhotos(section)).toLocaleString('bn-BD')+')'"></span></div>
                 <p class="text-xs text-center py-3" style="color:var(--fg3)" x-show="resellSecCats(section).length===0&&resellSecProds(section).length===0">এই সেকশনে এখনো ক্যাটাগরি যোগ হয়নি</p>
                 <div class="rs-grid">
                 <div class="rs-card" x-show="resellSecProds(section).length>0" @click="resellActiveCat='সব';resellActiveSec=(section.fbKey||section.id);resellSubTab='post'">
-                  <span class="rs-cnt" x-text="Number(resellSecProds(section).length).toLocaleString('bn-BD')"></span>
+                  <span class="rs-cnt" x-text="Number(resellSecPhotos(section)).toLocaleString('bn-BD')"></span>
                   <div class="rs-img"><div class="rs-ic"><i class="fa-solid fa-border-all"></i></div></div>
                   <span class="rs-name">সব পণ্য</span>
                 </div>
@@ -8178,7 +8178,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   },
   get resellFeedTitle(){return {boost:'বুস্টিং প্রোডাক্টস',top:'টপ সেলিং প্রোডাক্টস',new:'নতুন প্রোডাক্টস'}[this.resellFeedMode]||''},
   get myActiveResellOrders(){return this.myResellOrders.filter(o=>o.status==='পেন্ডিং'||o.status==='প্রসেসিং')},
-  get resellCategoryCounts(){const rp=this.resellableProducts;return this.resellCategories.map(c=>{const t=this._catTree(c.name);return {...c,count:rp.filter(p=>t.has(p.cat)).length}})},
+  get resellCategoryCounts(){const rp=this.resellableProducts;return this.resellCategories.map(c=>{const t=this._catTree(c.name);return {...c,count:rp.filter(p=>t.has(p.cat)).reduce((n,p)=>n+this._ph(p),0)}})},
   // আনপড়া বোনাস মেসেজ (প্রতি ব্রাউজারে একবার দেখাবে; মেসেজটি ইনবক্সে থেকেই যাবে)
   get unseenBonus(){
     void this.bonusTick;
@@ -8364,8 +8364,10 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get resellHeadColor(){const w=this._realSecs.find(s=>this._secGender(s)==='women')||this._realSecs.find(s=>/মেয়ে|মহিলা|লেডিস|women|girl|ladies/i.test(s.name||''));return (w&&w.color)||'#6B7280'},
   get resellFeedCats(){return _ddMemo('rfc',[this.resellableProducts,this.allCategories,this.fbSections,this.resellActiveSec],()=>this._rfc0())},
   _rfc0(){if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec)return this.resellSecCats(sec)}return this.resellCategories},
+  _ph(p){const n=Array.isArray(p&&p.images)?p.images.filter(Boolean).length:0;return Math.max(1,n)},
+  resellSecPhotos(section){return this.resellSecProds(section).reduce((n,p)=>n+this._ph(p),0)},
   resellSecProds(section){const ids=new Set(this.getSectionProducts(section).map(p=>p.fbKey||p.id));return this.resellableProducts.filter(p=>ids.has(p.fbKey||p.id))},
-  resellSecCats(section){/* ক্যাটাগরি রেকর্ড (fbKey) ধরে মিল — নাম নয়; গণনা শুধু এই সেকশনের পণ্যে */const ids=new Set(this.getSectionCategories(section).map(c=>c.fbKey||c.name));const sp=this.resellSecProds(section);return this.resellCategories.filter(c=>ids.has(c.fbKey||c.name)).map(c=>{const t=this._catTree(c.name);return {...c,count:sp.filter(p=>t.has(p.cat)).length}})},
+  resellSecCats(section){/* ক্যাটাগরি রেকর্ড (fbKey) ধরে মিল — নাম নয়; গণনা শুধু এই সেকশনের পণ্যে */const ids=new Set(this.getSectionCategories(section).map(c=>c.fbKey||c.name));const sp=this.resellSecProds(section);return this.resellCategories.filter(c=>ids.has(c.fbKey||c.name)).map(c=>{const t=this._catTree(c.name);return {...c,count:sp.filter(p=>t.has(p.cat)).reduce((n,p)=>n+this._ph(p),0)}})},
   resellOtherCats(){const u=new Set();this.allSections.forEach(s=>this.getSectionCategories(s).forEach(c=>u.add(c.fbKey||c.name)));return this.resellCategoryCounts.filter(c=>!u.has(c.fbKey||c.name))},
   getSectionCategories(section){
     const sid=section.fbKey||section.id;
