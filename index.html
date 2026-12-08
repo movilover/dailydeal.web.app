@@ -3609,7 +3609,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
 </script>
 
 <!-- ════════ TOP MARQUEE ════════ -->
-<div x-show="marqueeText&&marqueeEnabled&&activeTab!=='cart'" x-cloak class="sticky top-0 z-[60] py-1.5 px-3 flex items-center gap-2" style="background:var(--accent)">
+<div x-show="marqueeText&&marqueeEnabled&&activeTab!=='cart'&&activeTab!=='gorder'" x-cloak class="sticky top-0 z-[60] py-1.5 px-3 flex items-center gap-2" style="background:var(--accent)">
   <i class="fa-solid fa-bullhorn text-white text-xs flex-shrink-0"></i>
   <div class="marquee-outer flex-1">
     <span class="marquee-track text-white text-xs font-bold" x-text="marqueeText"></span>
@@ -4319,7 +4319,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 .dd-gl-btn:active{transform:scale(.97)}
 </style>
 <style id="dd-topnav-v1">@media(min-width:768px){.dd-hdr-mob{display:none!important}}</style>
-<header class="sticky top-0 z-50" x-show="!(activeTab==='resell'&&resellSubTab==='post'&&sellView)" :class="[activeTab==='resell'?'rx-slim':'',activeTab==='cart'?'ck-hide':'']" style="background:var(--header);box-shadow:0 4px 24px rgba(0,0,0,.36)">
+<header class="sticky top-0 z-50" x-show="!(activeTab==='resell'&&resellSubTab==='post'&&sellView)" :class="[activeTab==='resell'?'rx-slim':'',(activeTab==='cart'||activeTab==='gorder')?'ck-hide':'']" style="background:var(--header);box-shadow:0 4px 24px rgba(0,0,0,.36)">
   <div class="flex items-center justify-between px-4 py-3.5">
     <div class="flex items-center gap-2.5" @click="activeTab='home'" style="cursor:pointer" role="link" aria-label="হোম">
       <span class="brand-mark"><img class="rx-logo-img" x-show="activeTab==='resell'&&window.DD_LOGO" :src="window.DD_LOGO||''" alt=""/><i class="fa-solid fa-bag-shopping" x-show="!(activeTab==='resell'&&window.DD_LOGO)"></i></span>
@@ -4833,6 +4833,62 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
   </div>
 </section>
 
+<!-- ═══ গ্লোবাল অর্ডার পেজ (নরমাল সাইট) ═══ -->
+<section x-show="activeTab==='gorder'" x-cloak class="ck-scope px-4 pt-4 animate-fade-in">
+  <div>
+  <div class="ck-top">
+    <button type="button" class="ck-tb" @click="activeTab='intl'" aria-label="পিছনে"><i class="fa-solid fa-arrow-left"></i></button>
+    <p class="ck-tt">গ্লোবাল অর্ডার</p>
+    <span class="text-sm font-semibold" style="color:var(--fg3)"><i class="fa-solid fa-earth-asia" style="color:var(--accent)"></i> Global Store</span>
+  </div>
+  <template x-if="gSel">
+    <div class="space-y-3 rgs">
+      <div>
+        <div class="rgs-main"><img :src="optImg(gSelImgs[gSelImg]||'',700)" :data-o="gSelImgs[gSelImg]||''" alt="" decoding="async" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o}else{this.style.visibility='hidden'}"/><span class="rgs-tag"><i class="fa-solid fa-earth-asia"></i> Global</span></div>
+        <div class="rgs-thumbs" x-show="gSelImgs.length>1"><template x-for="(im,ix) in gSelImgs" :key="'gth'+ix"><button type="button" :class="gSelImg===ix?'on':''" @click="gSelImg=ix"><img :src="optImg(im,160)" :data-o="im" alt="" loading="lazy" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o}"/></button></template></div>
+        <p class="text-xs mt-1" x-show="gSelImgs.length>1" style="color:var(--fg3)"><i class="fa-regular fa-hand-pointer"></i> ছবিতে ট্যাপ করে ডিজাইন/কালার দেখুন</p>
+      </div>
+      <div class="rgp-sec">
+        <p class="rgs-name" x-text="gSel.name"></p>
+        <div class="gpr"><div><small><i class="fa-solid fa-tag"></i> বর্তমান প্রাইস</small><b x-text="'৳'+gSel.price.toLocaleString()"></b></div><div class="mk" x-show="gSel.oldPrice>gSel.price"><small>মার্কেট প্রাইস ছিল</small><s x-text="'৳'+(gSel.oldPrice||0).toLocaleString()"></s><em x-text="Math.round((gSel.oldPrice-gSel.price)/gSel.oldPrice*100)+'% ছাড়'"></em></div></div>
+        <p class="rgs-del" x-show="intlDelText(gSel)"><i class="fa-solid fa-truck-fast"></i> <span x-text="intlDelText(gSel)"></span></p>
+      </div>
+      <div class="rgp-sec">
+        <h4><i class="fa-solid fa-truck-fast"></i> ডেলিভারি দেশ বেছে নিন *</h4>
+        <p class="rgs-del" x-show="gSelCountryObj" style="margin:0 0 8px"><span x-text="gSelCountryObj?('ডেলিভারি চার্জ '+gFeeTxt(gSelCountryObj,gSel)+(gSelCountryObj.days?' · '+gSelCountryObj.days:'')):''"></span></p>
+        <div class="rgp-ct">
+          <template x-for="c in rgCountries.filter(x=>rgOk(x.code))" :key="'gsc'+c.code">
+            <button type="button" :class="gSelCountry===c.code?'on':''" @click="gSelCountry=c.code">
+              <b x-text="(c.flag||'🌍')+' '+c.name"></b>
+              <small x-text="'🚚 '+gFeeTxt(c,gSel)+(c.days?' · 🕒 '+c.days:'')"></small>
+            </button>
+          </template>
+        </div>
+      </div>
+      <div class="rgp-sec" x-show="gSel.sizes&&gSel.sizes.length>0">
+        <h4><i class="fa-solid fa-ruler-horizontal"></i> সাইজ বেছে নিন *</h4>
+        <div class="rgs-chips"><template x-for="z in (gSel.sizes||[])" :key="'gz'+z"><button type="button" :class="gSelSize===z?'on':''" @click="gSelSize=z" x-text="z"></button></template></div>
+      </div>
+      <div class="rgp-sec" x-show="gSel.colors&&gSel.colors.length>0">
+        <h4><i class="fa-solid fa-palette"></i> কালার বেছে নিন *</h4>
+        <div class="rgs-chips"><template x-for="z in (gSel.colors||[])" :key="'gk'+z"><button type="button" :class="gSelColor===z?'on':''" @click="gSelColor=z" x-text="z"></button></template></div>
+      </div>
+      <div class="rgp-sec">
+        <div class="rgs-qty"><h4><i class="fa-solid fa-boxes-stacked"></i> পরিমাণ</h4><div><button type="button" @click="gQty(-1)"><i class="fa-solid fa-minus"></i></button><b x-text="gSelQty"></b><button type="button" @click="gQty(1)"><i class="fa-solid fa-plus"></i></button></div></div>
+        <div class="rgp-sum">
+          <div><span>পণ্যের দাম × <b x-text="gSelQty"></b></span><b x-text="'৳'+(gSel.price*gSelQty).toLocaleString()"></b></div>
+          <div x-show="gSelCountryObj"><span>ডেলিভারি চার্জ</span><b x-text="gSelCountryObj?gFeeTxt(gSelCountryObj,gSel):''"></b></div>
+        </div>
+      </div>
+      <div class="dp-bar">
+        <div class="flex-1 flex flex-col justify-center"><span class="text-xs" style="color:var(--fg3)">পণ্যের দাম</span><span class="font-display text-lg" style="color:var(--accent)" x-text="'৳'+(gSel.price*gSelQty).toLocaleString()"></span></div>
+        <button type="button" class="btn-primary" style="flex:1.6" @click="gConfirm()"><i class="fa-solid fa-cart-plus mr-1"></i> অর্ডার তালিকায় যোগ করুন</button>
+      </div>
+    </div>
+  </template>
+  </div>
+</section>
+
 <section x-show="activeTab==='allproducts'" x-cloak class="animate-fade-in">
   <div class="px-4 pt-4 pb-3 flex items-center gap-3" style="background:var(--header)">
     <button @click="activeTab='home'" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer"><i class="fa-solid fa-arrow-left"></i></button>
@@ -5084,6 +5140,10 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
       <button type="button" class="ck-add" @click="activeTab='home'"><i class="fa-solid fa-plus"></i> অন্য প্রোডাক্ট বেছে নিন</button>
       <div class="ck-tot"><span>সর্বমোট পণ্যের দাম</span><span x-text="'৳'+cartSubtotal.toLocaleString()"></span></div>
       </div></div>
+      <div class="ck-card" x-show="ckStep===1&&cartAllGlobal" x-cloak>
+        <div class="ck-hd"><i class="fa-solid fa-earth-asia"></i><div class="ck-grow"><b>ডেলিভারি দেশ বেছে নিন</b><small>যে দেশে পাঠাবেন সেটি সিলেক্ট করুন</small></div></div>
+        <div class="ck-body"><div class="rgp-ct"><template x-for="c in rgCountries.filter(x=>rgOk(x.code))" :key="'cc'+c.code"><button type="button" :class="(c.code==='BD'?!form.country:form.country===c.code)?'on':''" @click="setDest(c.code==='BD'?'':c.code)"><b x-text="(c.flag||'🌍')+' '+c.name"></b><small x-text="'🚚 '+gcFee(c)+(c.days?' · 🕒 '+c.days:'')"></small></button></template></div></div>
+      </div>
       <!-- DELIVERY FORM -->
       <div class="dd-card overflow-hidden" x-show="ckStep===2" x-cloak>
         <div class="ck-hd"><i class="fa-solid fa-location-dot"></i><div class="ck-grow"><b>কাস্টমারের তথ্য</b><small>নাম, মোবাইল ও ডেলিভারি ঠিকানা দিন</small></div></div>
@@ -5092,6 +5152,21 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
           <div><label class="dd-label" x-text="destAbroad?'বাংলাদেশি মোবাইল নম্বর (অর্ডার ভেরিফিকেশন) *':'মোবাইল নম্বর *'"></label><div class="ck-f"><i class="fa-solid fa-phone"></i><input class="dd-input" type="tel" x-model="form.phone" placeholder="০১XXXXXXXXX"/></div></div>
           
           
+          <div x-show="destAbroad" x-cloak class="gx-box">
+<div class="gx-bh"><i class="fa-solid fa-earth-asia"></i><div><b x-text="'গ্লোবাল ডেলিভারি — '+(destCountry?((destCountry.flag||'')+' '+destCountry.name):'')"></b><small x-text="intlLater?'ডেলিভারি চার্জ অর্ডারের পর এই অ্যাপেই জানানো হবে':('ডেলিভারি চার্জ ৳'+Number((intlFeeOf(form.country)||0)+cartDelSur()).toLocaleString('bn-BD'))"></small></div><button type="button" class="ck-clr" style="margin-left:auto" @click="ckStep=1">দেশ বদলান</button></div>
+<div class="gx-sec"><span class="gx-sn">১</span>আপনার পরিচয় ও যোগাযোগ</div>
+<div><label class="dd-label">প্রাপকের নাম <span style="font-weight:500;color:var(--fg3)">(ঐচ্ছিক — খালি রাখলে উপরের নামই যাবে)</span></label><input class="dd-input" x-model="form.recvName" placeholder="যিনি পণ্য রিসিভ করবেন"/></div>
+<div><label class="dd-label">আপনার ব্যক্তিগত নম্বর *</label>
+<div class="gx-ph"><select x-model="form.dial" class="dd-input"><option value="" x-text="'অটো: '+(destCountry?(destCountry.flag||'')+' +'+destCountry.phone:'')"></option><template x-for="d in gxDials" :key="'dl'+d.code"><option :value="d.code" x-text="d.flag+' +'+d.code+' · '+d.name"></option></template></select>
+<input class="dd-input" type="tel" inputmode="tel" x-model="form.recvNum" :placeholder="gxDial==='880'?'1XXXXXXXXX':'XXXXXXXX'"/></div>
+<p class="gx-hint"><i class="fa-solid fa-circle-info"></i> দেশের কোড <b x-text="'+'+gxDial"></b> অটো বসেছে।<span x-show="form.recvNum"> · পূর্ণ নম্বর: <b x-text="gxRecvFull()"></b></span></p></div>
+<div class="gx-sec"><span class="gx-sn">২</span>ঠিকানা</div>
+<div><label class="dd-label">শহর / এলাকা *</label>
+<div class="relative"><select class="dd-input pr-10 cursor-pointer" x-model="form.city"><option value="">— বেছে নিন —</option><template x-for="r in (destCountry?destCountry.regions:[])" :key="r"><option :value="r" x-text="r"></option></template><option value="__other">অন্য শহর/এলাকা (লিখুন)</option></select><i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style="color:var(--fg3)"></i></div>
+<input x-show="form.city==='__other'" x-cloak class="dd-input mt-2" x-model="form.cityOther" placeholder="শহর/এলাকার নাম"/></div>
+<div><label class="dd-label">বিস্তারিত ঠিকানা *</label><textarea class="dd-input resize-none" rows="3" x-model="form.address" placeholder="বিল্ডিং/ফ্ল্যাট নং, রাস্তা, এলাকা, শহর, পোস্টাল কোড"></textarea></div>
+<div class="gx-note2"><i class="fa-solid fa-shield-halved"></i><span>অর্ডার সাবমিট করলেই কনফার্ম। পণ্যের মূল্য এখন প্রি-পেমেন্ট; ডেলিভারি চার্জ নির্ধারণ হলে <b>আমার অর্ডার</b> পেজ থেকে দিতে পারবেন। উপরের বাংলাদেশি নম্বরটি শুধু অর্ডার ভেরিফিকেশনের জন্য।</span></div>
+</div>
           <div class="ck-g2" x-show="!destAbroad">
           <div>
             <label class="dd-label">বিভাগ *</label>
@@ -6679,10 +6754,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
                 <div class="rgp-sec">
                   <p class="rgs-name" x-text="rgSel.name"></p>
-                  <div class="rgs-prices">
-                    <div class="lock"><small><i class="fa-solid fa-lock"></i> রিসেলার প্রাইস (লক করা)</small><b x-text="'৳'+rgUnit(rgSel).toLocaleString()"></b></div>
-                    <div x-show="rgMkt(rgSel)>0"><small>মার্কেট প্রাইস</small><b x-text="'৳'+rgMkt(rgSel).toLocaleString()"></b></div>
-                  </div>
+                  <div class="gpr"><div><small><i class="fa-solid fa-lock"></i> রিসেলার প্রাইস (লক)</small><b x-text="'৳'+rgUnit(rgSel).toLocaleString()"></b></div><div class="mk" x-show="rgMkt(rgSel)>rgUnit(rgSel)"><small>মার্কেট প্রাইস ছিল</small><s x-text="'৳'+rgMkt(rgSel).toLocaleString()"></s><em x-text="Math.round((rgMkt(rgSel)-rgUnit(rgSel))/rgMkt(rgSel)*100)+'% ছাড়'"></em></div></div>
                   <p class="rgs-del" x-show="rgDelText(rgSel)"><i class="fa-solid fa-truck-fast"></i> <span x-text="rgDelText(rgSel)"></span></p>
                 </div>
 
@@ -6719,10 +6791,10 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 
                 <div class="rgp-sec">
                   <div class="rgs-qty"><h4><i class="fa-solid fa-boxes-stacked"></i> পরিমাণ</h4><div><button type="button" @click="rgSelQtyAdd(-1)"><i class="fa-solid fa-minus"></i></button><b x-text="rgSelQty"></b><button type="button" @click="rgSelQtyAdd(1)"><i class="fa-solid fa-plus"></i></button></div></div>
-                  <div class="rgp-sum">
-                    <div><span>রিসেলার প্রাইস × <b x-text="rgSelQty"></b></span><b x-text="'৳'+(rgUnit(rgSel)*rgSelQty).toLocaleString()"></b></div>
-                    <div><span>আপনার সেল প্রাইস × <b x-text="rgSelQty"></b></span><b x-text="'৳'+(rgSelSellN*rgSelQty).toLocaleString()"></b></div>
-                    <div class="tot"><span>আপনার প্রফিট</span><b :style="rgSelProfit<0?'color:#DC2626':'color:#15803D'" x-text="'৳'+rgSelProfit.toLocaleString()"></b></div>
+                  <div class="rgp-pf">
+                    <div><small>রিসেলার প্রাইস × <span x-text="rgSelQty"></span></small><b x-text="'৳'+(rgUnit(rgSel)*rgSelQty).toLocaleString()"></b></div>
+                    <div><small>আপনার সেল প্রাইস × <span x-text="rgSelQty"></span></small><b x-text="'৳'+(rgSelSellN*rgSelQty).toLocaleString()"></b></div>
+                    <div class="pf" :class="rgSelProfit<0?'neg':''"><small><i class="fa-solid fa-chart-line"></i> আপনার মোট প্রফিট</small><b x-text="'৳'+rgSelProfit.toLocaleString()"></b></div>
                   </div>
                   <button type="button" class="btn-primary w-full" style="justify-content:center" @click="rgConfirmSel()"><i class="fa-solid fa-cart-plus mr-2"></i>অর্ডার তালিকায় যোগ করুন</button>
                 </div>
@@ -7480,7 +7552,7 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
     supportPhone:'',telegramLink:'',
   },
   banners:[{title:'',sub:'সেরা পণ্য · সেরা দাম · দ্রুত ডেলিভারি',img:'',badge:'হট ডিল'}],
-  gxPay:{},form:{name:'',phone:'',division:'',district:'',address:'',pay:'cod',trxId:'',promoCode:'',country:'',city:'',cityOther:'',dial:'',recvNum:'',recvPhone:'',recvName:'',loc:null,upazila:''},locBusy:false,locMsg:'',iloc:null,ilocBusy:false,ilocMsg:'',intlShowAll:false,intlNewN:20,cardDest:(()=>{try{return localStorage.getItem('dd_card_dest')||''}catch(e){return ''}})(),locStep:0,locFlash:false,locRes:null,intlCfg:{},intlSub:'',intlQ:'',_icErr:'',homeSec:'',resellActiveSec:'',
+  gSel:null,gSelImg:0,gSelQty:1,gSelCountry:'',gSelSize:'',gSelColor:'',gxPay:{},form:{name:'',phone:'',division:'',district:'',address:'',pay:'cod',trxId:'',promoCode:'',country:'',city:'',cityOther:'',dial:'',recvNum:'',recvPhone:'',recvName:'',loc:null,upazila:''},locBusy:false,locMsg:'',iloc:null,ilocBusy:false,ilocMsg:'',intlShowAll:false,intlNewN:20,cardDest:(()=>{try{return localStorage.getItem('dd_card_dest')||''}catch(e){return ''}})(),locStep:0,locFlash:false,locRes:null,intlCfg:{},intlSub:'',intlQ:'',_icErr:'',homeSec:'',resellActiveSec:'',
   appliedPromo:null,
   toast:{show:false,msg:'',type:'success'},
   ytV:null,ytCopied:false,
@@ -7827,7 +7899,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   intlFeeOf(code){const f=this.intlCfg&&this.intlCfg.fees,v=f&&f[code];if(v!==undefined&&v!==null&&v!==''&&!isNaN(Number(v)))return Number(v);
   if(!this.intlCfgSaved){const d=DD_INTL_COUNTRIES.find(x=>x.code===code);if(d&&d.fee!==undefined&&d.fee!==null&&!isNaN(Number(d.fee)))return Number(d.fee)}return null},
   get destCountry(){return this.form.country?(this.intlCountries.find(c=>c.code===this.form.country)||null):null},
-  get destAbroad(){return false},
+  get destAbroad(){return this.cartAllGlobal&&!!this.destCountry&&this.intlOk(this.form.country)},
   setDest(code){
     this.form.country=code||'';this.form.dial='';this.form.city='';this.form.cityOther='';
     if(code){try{localStorage.setItem('dd_intl_dest',code)}catch(e){}if(this.form.pay==='cod'){const m=this.payMethods[0];if(m)this.form.pay=m.id}}
@@ -8530,6 +8602,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   syncCart(){localStorage.setItem('dd_cart',JSON.stringify(this.cart))},
 
   quickAdd(p,ev){
+    if(p&&p.intl&&this.activeTab!=='resell'){this.gOpen(p);return}
     if((p.sizes&&p.sizes.length>0)||(p.colors&&p.colors.length>0)){this.openDetailSheet(p);this.showToast('সাইজ/কালার বেছে নিন!','error');return;}
     this.addToCart(p,1,{btn:ev&&ev.currentTarget});
   },
@@ -8716,6 +8789,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
     catch(e){this.showToast('কপি ব্যর্থ হয়েছে','error')}
   },
   detailAdd(buy,ev){const p=this.detailSheet.prod,k=p.fbKey||p.id;
+    if(p&&p.intl&&this.activeTab!=='resell'){this.gOpen(p);return}
     if(p.sizes&&p.sizes.length&&!this.selectedSizes[k])return this.showToast('সাইজ বেছে নিন!','error');
     if(p.colors&&p.colors.length&&!(this.selectedColors&&this.selectedColors[k]))return this.showToast('কালার বেছে নিন!','error');
     if(buy){this.addToCart(p,this.detailQty);this.detailSheet.open=false;this.activeTab='cart';return}
@@ -9753,6 +9827,23 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   rgCatImg(c){if(!c)return '';const d=String(c.img||c.image||c.photo||c.imgUrl||c.imageUrl||'').trim();if(d&&/^(https?:|data:|\/|\.\/)/i.test(d))return d;const names=new Set([c.name,...this.intlSubsOf(c).map(x=>x.name)].map(x=>this._icn(x)));const p=this.intlProducts.find(p=>(names.has(this._icn(p.intlCat))||names.has(this._icn(p.intlSub)))&&(p.img||(p.images&&p.images[0])));return p?(p.img||p.images[0]):''},
   rgImgs(p,n){const a=((p&&p.images&&p.images.length)?p.images:[p&&p.img]).filter(Boolean);return a.slice(0,n||6)},
   rgMkt(p){const m=Number(p&&p.marketPrice)||Number(p&&p.price)||0;return m>this.rgUnit(p)?m:0},
+  gOpen(p){if(!p)return;this.gSel=p;this.gSelImg=0;this.gSelQty=1;this.gSelCountry=this.form.country||'';this.gSelSize=(p.sizes&&p.sizes.length===1)?p.sizes[0]:'';this.gSelColor=(p.colors&&p.colors.length===1)?p.colors[0]:'';this.detailSheet.open=false;this.activeTab='gorder';try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}},
+  get gSelImgs(){return this.gSel?this.rgImgs(this.gSel,12):[]},
+  gQty(d){const n=(Number(this.gSelQty)||1)+d;if(n<1||n>99)return;this.gSelQty=n},
+  gFeeTxt(c,p){if(!c)return'';if(c.code==='BD')return'৳'+this.shipRate('ঢাকা')+'–৳'+this.shipRate('চট্টগ্রাম');const r=p?this.dcCalc(p,c.code):null;if(!r||r.none)return this.intlLater?'পরে জানানো হবে':'—';if(r.free)return'ফ্রি';if(r.confirm)return'নিশ্চিত হবে';return'৳'+Number(r.total).toLocaleString()},
+  gcFee(c){if(!c)return'';if(c.code==='BD')return'৳'+this.shipRate('ঢাকা')+'–৳'+this.shipRate('চট্টগ্রাম');const f=this.intlFeeOf(c.code);return f!=null?'৳'+(f+this.cartDelSur()).toLocaleString():(this.intlLater?'পরে জানানো হবে':'—')},
+  get gSelCountryObj(){return this.rgCountries.find(x=>x.code===this.gSelCountry)||null},
+  gConfirm(){const p=this.gSel;if(!p)return;const k=p.fbKey||p.id;
+    if(!this.gSelCountry)return this.showToast('ডেলিভারি দেশ বেছে নিন!','error');
+    if(p.sizes&&p.sizes.length&&!this.gSelSize)return this.showToast('সাইজ বেছে নিন!','error');
+    if(p.colors&&p.colors.length&&!this.gSelColor)return this.showToast('কালার বেছে নিন!','error');
+    if(this.gSelCountry!=='BD'&&this.cart.some(i=>i&&!i.intl))return this.showToast('কার্টে দেশীয় পণ্য আছে — বিদেশে পাঠাতে আলাদা অর্ডার করুন','error');
+    this.selectedSizes={...this.selectedSizes,[k]:this.gSelSize||null};
+    this.selectedColors={...(this.selectedColors||{}),[k]:this.gSelColor||null};
+    this.setVar(p,this.gSelImg);
+    this.addToCart(p,this.gSelQty);
+    this.setDest(this.gSelCountry==='BD'?'':this.gSelCountry);
+    this.gSel=null;this.ckStep=1;this.activeTab='cart'},
   rgAdd(p){this.rgOpenSel(p)},
   rgOpenSel(p){if(!p)return;this.rgSel=p;this.rgSelImg=0;this.rgSelQty=1;this.rgSelSell='';this.rgSelCountry=this.rgForm.country||'';this.rgSelSize=(p.sizes&&p.sizes.length===1)?p.sizes[0]:'';this.rgSelColor=(p.colors&&p.colors.length===1)?p.colors[0]:'';this.rgCartOpen=false;try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}},
   get rgSelImgs(){return this.rgImgs(this.rgSel,12)},
@@ -13438,6 +13529,29 @@ nav.bottom-nav .nav-btn.active span{color:var(--accent)}
 .rgs-subs.sub-cat-scroll{grid-template-columns:repeat(4,1fr)!important;gap:10px 8px!important}.rgs-subs .sub-cat-item{width:auto;gap:6px}.rgs-subs .sub-cat-img-wrap{width:100%;max-width:76px;height:auto;aspect-ratio:1/1;font-size:24px}.rgs-subs .sub-cat-name{font-size:11px;max-width:100%;line-height:1.3;font-weight:700}
 .rgp-ct{grid-template-columns:1fr 1fr;gap:7px}.rgp-ct button{flex-direction:row;flex-wrap:wrap;align-items:center;gap:1px 8px;padding:7px 10px;border-radius:12px;min-width:0}.rgp-ct b{flex:0 0 100%;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rgp-ct small{font-size:10px;line-height:1.3}
 .rgp-ct{gap:6px}.rgp-ct button{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:1px;padding:5px 9px;border-radius:10px}.rgp-ct b{flex:none;max-width:100%;font-size:11.5px;line-height:1.35}.rgp-ct small{flex:none;max-width:100%;font-size:9.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpr{display:flex;align-items:stretch;background:var(--accent);color:#fff;border-radius:14px;overflow:hidden}
+.gpr>div{flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gpr small{font-size:10.5px;font-weight:700;opacity:.92;display:flex;align-items:center;gap:4px}
+.gpr small i{font-size:9px}
+.gpr b{font-size:22px;font-weight:800;line-height:1.2;color:#fff}
+.gpr .mk{background:rgba(0,0,0,.16)}
+.gpr s{font-size:17px;font-weight:700;color:#fff;opacity:.95;text-decoration:line-through;text-decoration-thickness:2px}
+.gpr em{font-style:normal;align-self:flex-start;font-size:10px;font-weight:800;background:#fff;color:var(--accent);border-radius:99px;padding:1px 8px;margin-top:3px}
+.rgp-ct{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.rgp-ct button{flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;padding:8px 4px!important;gap:3px!important;border-radius:12px!important}
+.rgp-ct b{flex:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important;font-size:11.5px!important;line-height:1.3!important;text-align:center!important}
+.rgp-ct small{flex:none!important;white-space:normal!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;text-align:center!important}
+.rgp-pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rgp-pf>div{background:var(--bg2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rgp-pf small{font-size:11px;font-weight:700;color:var(--fg3)}
+.rgp-pf b{font-size:16px;font-weight:800;color:var(--fg)}
+.rgp-pf .pf{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:#ECFDF3;border:1.5px solid #86EFAC;padding:12px 14px}
+.rgp-pf .pf small{color:#15803D;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.rgp-pf .pf b{font-size:24px;color:#15803D}
+.rgp-pf .pf.neg{background:#FEF2F2;border-color:#FCA5A5}
+.rgp-pf .pf.neg small,.rgp-pf .pf.neg b{color:#DC2626}
+.rgs-in{min-height:54px;border-width:2px!important;border-radius:14px!important}
+.rgs-in input{font-size:18px!important;font-weight:800!important}
 .gx-feats{gap:7px;margin-top:10px}.gx-feat{border-radius:13px;padding:7px 4px;box-shadow:0 2px 8px rgba(0,0,0,.04)}.gx-feat i{width:26px;height:26px;line-height:26px;border-radius:9px;font-size:12px}.gx-feat b{font-size:10.5px;margin-top:4px;line-height:1.25}.gx-feat small{font-size:8.5px;line-height:1.3;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rgs-del{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:8px;padding:3px 9px;align-self:flex-start}
 .rgs-ttl{display:flex;align-items:center;gap:8px}.rgs-ti{width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:linear-gradient(135deg,#6366F1,#8B5CF6);flex:none}.rgs-ti.new{background:linear-gradient(135deg,#F97316,#EF4444);box-shadow:0 3px 10px rgba(239,68,68,.35);animation:rgsPulse 2.2s ease-in-out infinite}@keyframes rgsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
