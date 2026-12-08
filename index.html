@@ -7207,7 +7207,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
       <div class="pvx-mk" x-show="postView.marketPrice>0"><span class="pvx-mi"><i class="fa-solid fa-store"></i></span><div><p class="pvx-mt">মার্কেট প্রাইসঃ <b x-text="'৳'+postView.marketPrice"></b></p><p class="pvx-ms">সাজেস্টেড বিক্রয়মূল্য সর্বোচ্চ <b x-text="'৳'+postView.marketPrice"></b> টাকা</p></div></div>
       <p class="text-xs mt-2" style="color:var(--fg3)">SKU: <span x-text="postView.sku||String(postView.id||'').slice(-6)"></span></p>
       <div class="mt-3"><p class="text-sm font-bold mb-1.5"><i class="fa-regular fa-clock mr-1" style="color:var(--accent)"></i>লিংক কতক্ষণ সক্রিয় থাকবে?</p>
-        <div class="flex flex-wrap gap-2"><template x-for="m in [15,30,60,1440]" :key="m"><button type="button" @click="linkMin=m" class="pv-size" :class="linkMin===m?'on':''" x-text="m>=1440?'১ দিন':(m>=60?(m/60).toLocaleString('bn-BD')+' ঘণ্টা':m.toLocaleString('bn-BD')+' মিনিট')"></button></template></div>
+        <div class="flex flex-wrap gap-2"><template x-for="m in linkDurOpts" :key="m"><button type="button" @click="linkMin=m" class="pv-size" :class="linkMin===m?'on':''" x-text="m>=1440?'১ দিন':(m>=60&&m%60===0?(m/60).toLocaleString('bn-BD')+' ঘণ্টা':m.toLocaleString('bn-BD')+' মিনিট')"></button></template></div>
         <p class="text-xs mt-1.5" style="color:#B45309" x-show="linkCool>0"><i class="fa-solid fa-hourglass-half"></i> আরেকটি লিংক বানাতে <b x-text="fmtLeft(linkCool)"></b> অপেক্ষা করুন (১ মিনিট পর পর বানানো যায়)। আগের লিংক তার নিজের মেয়াদ পর্যন্ত চালু থাকবে।</p></div>
       <button type="button" @click="genSellLink()" :disabled="sellLinkModal.busy||linkCool>0" class="pv-dl mt-3" :style="linkCool>0?'opacity:.5':''" style="border-color:var(--accent);color:var(--accent)"><i class="fa-solid fa-link"></i> <span x-text="sellLinkModal.busy?'লিংক তৈরি হচ্ছে...':'আমার দামে লিংক জেনারেট করুন'"></span></button>
       <p class="text-xs mt-1.5" style="color:var(--fg3)">নিচে আপনার বিক্রয়মূল্য লিখে এই বাটন চাপুন — লিংক খুললে কাস্টমার আপনার দেওয়া দামেই প্রোডাক্ট দেখবে ও সরাসরি অর্ডার করতে পারবে। অর্ডার আপনি এপ্রুভ করলে আমাদের কাছে যাবে।</p>
@@ -7837,7 +7837,8 @@ get wdMethods(){const m=this._arr((this.rcfg.withdraw||{}).methods).map(x=>Strin
   get allCategories(){return _ddMemo('ac',[this.fbCategories],()=>this.fbCategories.filter(c=>c&&c.name&&this._cn(c.name)).map(c=>({...c,name:this._cn(c.name),parent:c.parent?this._cn(c.parent):c.parent})).sort((a,b)=>(a.order??99)-(b.order??99)))},
   get menCategories(){return this.allCategories.filter(c=>c.gender==='men')},
   get womenCategories(){return this.allCategories.filter(c=>c.gender==='women')},
-  get allProducts(){return _ddMemo('ap',[this.fbProducts],()=>this.fbProducts.filter(p=>p&&p.name&&p.price>0&&!p.intl))},
+  get allProductsAll(){return _ddMemo('apa',[this.fbProducts],()=>this.fbProducts.filter(p=>p&&p.name&&p.price>0&&!p.intl))},
+get allProducts(){return _ddMemo('ap',[this.allProductsAll],()=>this.allProductsAll.filter(p=>!p.resellOnly))},
   get intlProducts(){return this.fbProducts.filter(p=>p&&p.name&&p.price>0&&p.intl)},
   get intlCatsActive(){
     const byOrder=(a,b)=>(a.order??99)-(b.order??99);
@@ -8046,12 +8047,13 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get displayedHomeProducts(){return this.newestProducts.slice(10,10+this.homeShown)},
   shipRate(div){const s=(this.settings&&this.settings.shipping)||{};const pick=(v,d)=>(v!==undefined&&v!==null&&v!==''&&!isNaN(Number(v))&&Number(v)>=0)?Number(v):d;return div==='ঢাকা'?pick(s.dhaka,80):pick(s.outside,150)},
   get sellShipping(){if(!this.sellForm.division)return 0;return this.sellForm.division==='ঢাকা'?80:120},
+get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDurations))?this.settings.linkDurations:[];const v=[...new Set(raw.map(x=>Math.round(Number(x))).filter(n=>Number.isFinite(n)&&n>=1&&n<=1440))].sort((a,b)=>a-b).slice(0,6);return v.length?v:[15,30,60,1440]},
   get advLocked(){return this.sellForm.advance==='yes'},
   get cartCount(){return this.cart.reduce((s,i)=>s+i.qty,0)},
   get cartSubtotal(){return this.cart.reduce((s,i)=>s+i.price*i.qty,0)},
   get cartNeedsConfirm(){return this.cart.some(i=>i&&i.deliveryConfirm)},
   cjIntlShipping(base){const m=this.cart.map(i=>(i&&i.delivery&&i.delivery.mode)||'default');if(m.every(x=>x==='free'))return 0;const fx=this.cart.filter(i=>i&&i.delivery&&i.delivery.mode==='fixed').map(i=>Number(i.delivery.fee)||0);return fx.length?Math.max(...fx):base},
-  get shipping(){if(this.cartNeedsConfirm)return 0;if(this.destAbroad){if(this.intlLater)return 0;const b=this.cjIntlShipping(this.intlFeeOf(this.form.country));return b==null?b:b+this.cartDelSur()}if(!this.form.division)return 0;return this.shipRate(this.form.division)+this.cartDelSur()},
+  get shipping(){if(this.cartNeedsConfirm)return 0;if(this.destAbroad){if(this.intlLater)return 0;const b=this.cjIntlShipping(this.intlFeeOf(this.form.country));return b==null?b:b+this.cartDelSur()}if(!this.form.division)return 0;return this.localShipBase()+this.cartDelSur()},
   get grandTotal(){return Math.max(0,this.cartSubtotal+this.shipping+this.codExtraCharge-this.prepaidDiscountAmount-this.advanceShipDiscount-this.promoDiscountAmount)},
   get promoDiscountAmount(){
     if(!this.appliedPromo)return 0;
@@ -8204,12 +8206,12 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   cancelReasonOf(o){return String(o.cancelReason||o.rejectReason||o.cancelNote||'').trim()},
   loMsgs(o){return (this.notifications||[]).filter(n=>String(n.orderId||'')===String(o.id))},
   _mergeNotifs(){const lim=Date.now()-Math.min(5,this.notifDays)*864e5;const _un=this._userNotifs||[];const _placed=new Set(_un.filter(n=>n.kind==='placed'&&n.orderId).map(n=>String(n.orderId)));const all=[...(this._gN||[]),..._un.map(n=>({...n,fbKey:'u'+n.fbKey,icon:n.icon||(n.kind?'':'fa-solid fa-envelope')})),...this._ordN.filter(n=>{if(n.orderId&&_placed.has(String(n.orderId))&&/^st.+_পেন্ডিং$/.test(n.fbKey))return false;if(n.orderId&&/^(st|trk)/.test(n.fbKey)){const t=new Date(n.date||0).getTime();if(t&&_un.some(u=>u.kind!=='placed'&&String(u.orderId||'')===String(n.orderId)&&Math.abs((Number(u.createdAt)||new Date(u.date||0).getTime())-t)<120000))return false}return true})].filter(n=>{const d=new Date(n.date||0).getTime();return !n.date||isNaN(d)||d>=lim}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));this.notifications=all;let seen=0;try{seen=Number(localStorage.getItem('dd_notif_seen')||0)}catch(e){}if(!seen){seen=Date.now();try{localStorage.setItem('dd_notif_seen',String(seen))}catch(e){}}this.unreadNotifs=this.notifOpen?0:all.filter(n=>{const d=new Date(n.date||0).getTime();return d>seen}).length},
-  openOrderItem(it){const p=(this.allProducts||[]).find(x=>String(x.fbKey||x.id)===String(it.id)||String(x.id)===String(it.id));if(!p)return this.showToast('পণ্যটি আর পাওয়া যাচ্ছে না','error');this.inv.open=false;this.detailSheet={open:true,prod:p}},
+  openOrderItem(it){const p=(this.allProductsAll||[]).find(x=>String(x.fbKey||x.id)===String(it.id)||String(x.id)===String(it.id));if(!p)return this.showToast('পণ্যটি আর পাওয়া যাচ্ছে না','error');this.inv.open=false;this.detailSheet={open:true,prod:p}},
   get filteredMyOrders(){const l=this.myOrders.filter(o=>!this._hid.includes(String(o.id))&&!this._rsOwn(o));if(this.oFilt==='সব')return l;if(this.oFilt==='চলমান')return l.filter(o=>!['ডেলিভার্ড','বাতিল'].includes(this.normSt(o.status)));if(this.oFilt==='সম্পন্ন')return l.filter(o=>this.normSt(o.status)==='ডেলিভার্ড');return l.filter(o=>this.normSt(o.status)===this.oFilt)},
 
   // ══ AUTH / RESELLER COMPUTED (NEW) ══
   get resellStatus(){return this.reseller?this.reseller.status||'none':'none'},
-  get resellableProducts(){return _ddMemo('rp',[this.allProducts],()=>this.allProducts.filter(p=>p.resellEnabled&&p.resellerPrice>0))},
+  get resellableProducts(){return _ddMemo('rp',[this.allProductsAll],()=>this.allProductsAll.filter(p=>p.resellEnabled&&p.resellerPrice>0))},
   get resellCategories(){return this.allCategories},
   get resellOfferProducts(){return this.resellableProducts.filter(p=>p.oldPrice&&p.oldPrice>p.price)},
   get resellNewProducts(){return [...this.resellableProducts].reverse().slice(0,10)},
@@ -8633,7 +8635,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       const st=e.state||{tab:'home',cat:'সব',detail:false,prodKey:null};
       if(typeof st.i==='number')this._hi=st.i;
       if(st.detail&&st.prodKey){
-        const p=this.allProducts.find(x=>(x.fbKey||x.id)===st.prodKey);
+        const p=this.allProductsAll.find(x=>(x.fbKey||x.id)===st.prodKey);
         if(p)this.detailSheet={open:true,prod:p};else this.detailSheet.open=false;
       }else{
         this.detailSheet.open=false;
@@ -8643,7 +8645,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
       if(st.rs!==undefined){
         this.resellSubTab=st.rs||'home';this.sellView=!!st.sv;
         if(st.pk!=null){
-          const p=this._pvMap[st.pk]||(this.allProducts||[]).find(x=>(x.fbKey||x.id)===st.pk);
+          const p=this._pvMap[st.pk]||(this.allProductsAll||[]).find(x=>(x.fbKey||x.id)===st.pk);
           this.postView=p||null;
         }else this.postView=null;
       }
@@ -8942,7 +8944,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
     let added=0,missing=0;
     o.items.forEach(it=>{
       const key=it.fbKey||it.id;
-      const live=this.allProducts.find(p=>(p.fbKey||p.id)===key);
+      const live=this.allProductsAll.find(p=>(p.fbKey||p.id)===key);
       if(live){
         const size=it.size||null;
         const _vimg=it.variantImg||live.images?.[0]||live.img,_vx=(live.images||[]).indexOf(_vimg),_vno=_vx>=0?_vx+1:(it.variantNo||1);
@@ -9231,7 +9233,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(st.phoneVerify===true&&st.verifyAtOrder===true)r.push('অ্যাডমিন সেটিংসে অর্ডারে ফোন যাচাই (phoneVerify+verifyAtOrder) চালু — রুলস OTP টোকেন চায়, কিন্তু সাইট এখন OTP নেয় না');
     if((sh.dhaka!==undefined&&typeof sh.dhaka!=='number')||(sh.outside!==undefined&&typeof sh.outside!=='number'))r.push('অ্যাডমিন সেটিংসে ডেলিভারি চার্জ সংখ্যা নয়, লেখা (string) হিসেবে সেভ — রুলস তাই ৮০/১৫০ ধরে');
     const d=(typeof sh.dhaka==='number')?sh.dhaka:80,out=(typeof sh.outside==='number')?sh.outside:150;
-    if(!o.intlDest&&o.shipping!==d&&o.shipping!==out)r.push('ডেলিভারি চার্জ ('+o.shipping+') অ্যাডমিন সেটিংসের ('+d+'/'+out+') সাথে মেলে না — পেজ রিফ্রেশ করুন');
+    if(!o.intlDest&&(o.orderType==='reseller'?(o.shipping!==80&&o.shipping!==120):(o.shipping<0||o.shipping>10000)))r.push('ডেলিভারি চার্জ ('+o.shipping+') সঠিক নয় — পেজ রিফ্রেশ করুন');
     const exp=n(o.subtotal)+n(o.shipping)+n(o.codExtraCharge)-n(o.prepaidDiscount)-n(o.advanceShipDiscount)-n(o.promoDiscount);
     if(!(exp<0&&o.total===0)&&Math.abs(exp-n(o.total))>1)r.push('টোটাল ('+o.total+') হিসাব ('+exp+') এর সাথে মেলে না');
     if(o.payType==='prepaid'){
@@ -9783,6 +9785,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   saveCardDest(v){try{localStorage.setItem('dd_card_dest',v||'')}catch(e){}},
   delPct(site){const v=Number(this.settings&&this.settings[site==='r'?'resellDelPct':'normalDelPct']);return(isFinite(v)&&v>0)?v:0},
   delSur(price,qty,site){const pc=this.delPct(site);if(!pc)return 0;return Math.round((Number(price)||0)*(Number(qty)||1)*pc/100)},
+  localShipBase(){const c=this.cart.filter(Boolean);if(!this.form.division)return 0;const base=this.shipRate(this.form.division);if(!c.length)return base;const m=c.map(i=>(i.delivery&&i.delivery.mode)||'default');if(m.every(x=>x==='free'))return 0;const fx=c.filter(i=>i.delivery&&i.delivery.mode==='fixed').map(i=>Number(i.delivery.fee)||0);return fx.length?Math.max(...fx):base},
   cartDelSur(){return this.cart.reduce((s,i)=>(!i||(i.delivery&&i.delivery.mode==='free'))?s:s+this.delSur(i.price,i.qty,'n'),0)},
   rgCartDelSur(){return this.rgCart.reduce((s,i)=>(!i||(i.resellerDelivery&&i.resellerDelivery.mode==='free'))?s:s+this.delSur(i.resellerPrice,i.qty,'r'),0)},
   rgDelOf(p){if(p&&p.resellerDelivery&&(p.resellerDelivery.mode==='fixed'||p.resellerDelivery.mode==='free'))return p.resellerDelivery;const d=this.normDelOf(p);return(d&&(d.mode==='fixed'||d.mode==='free'))?d:null}, /* রিসেলার সাইট: অ্যাডমিনের রিসেলার-ডেলিভারি রুল আগে; না থাকলে পণ্যের অরিজিনাল ডেলিভারি চার্জ */
@@ -9964,7 +9967,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   get rdOrderCounts(){const l=this.myOrders.filter(o=>!this._hid.includes(String(o.id))&&!this._rsOwn(o));const n=o=>this.normSt(o.status);return{all:l.length,run:l.filter(o=>!['ডেলিভার্ড','বাতিল'].includes(n(o))).length,done:l.filter(o=>n(o)==='ডেলিভার্ড').length,cxl:l.filter(o=>n(o)==='বাতিল').length}},
   sellGoPay(){const f=this.sellForm;
     if(!f.customerName.trim()||!f.phone.trim()||!f.division||!f.district||!f.address.trim())return this.showToast('আগে কাস্টমারের নাম, মোবাইল, বিভাগ, জেলা ও ঠিকানা দিন','error');
-    if(!this.sellShipping)return this.showToast('বিভাগ বেছে নিন!','error');
+    if(!this.sellForm.division)return this.showToast('বিভাগ বেছে নিন!','error');
     if(!this.sellCart.length)return this.showToast('প্রোডাক্ট বেছে নিন!','error');
     f.advance='yes';if(!f.prepay)f.prepay='partial';this.sellStep='pay';window.scrollTo({top:0,behavior:'smooth'})},
   // পেমেন্ট স্ক্রিনশট (প্রুফ) আপলোড — Cloudinary
@@ -9979,7 +9982,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!this.sellForm.phone.trim())return this.showToast('কাস্টমারের মোবাইল দিন!','error');
     if(!this.sellForm.division||!this.sellForm.district)return this.showToast('বিভাগ ও জেলা বেছে নিন!','error');
     if(!this.sellForm.address.trim())return this.showToast('ঠিকানা দিন!','error');
-    if(!this.sellShipping)return this.showToast('বিভাগ বেছে নিন!','error');
+    if(!this.sellForm.division)return this.showToast('বিভাগ বেছে নিন!','error');
     if(!this.sellForm.advance)return this.showToast('পেমেন্ট অপশন বেছে নিন','error');
     if(this.sellForm.advance==='yes'&&this.sellPrepayAmt<this.sellShipping)return this.showToast('ডেলিভারি চার্জ ৳'+this.sellShipping+'-এর কম দেওয়া যাবে না — এটি লক করা','error');
     if(this.sellForm.advance==='yes'&&!this.sellForm.prepay)return this.showToast('কত টাকা আগে দেবেন তা বেছে নিন','error');
@@ -10011,8 +10014,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       })),
       subtotal:this.sellCartTotal,shipping:this.sellShipping,total:this.sellCartTotal+this.sellShipping,trackingLink:null,
     };
+    let sKey=null;
     try{
-      let sKey=null;
       if(order.trxId){
         sKey=window.$db.newKey('orders');
         const c=await this.claimTrx(order.trxId,'order',sKey);
@@ -10024,7 +10027,11 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       this.sellStep='order';this.sellForm={customerName:'',phone:'',division:'',district:'',address:'',advance:'',prepay:'',amt:0,pay:'',trxId:'',proof:''};
       this.showOrderSuccess(order);
       this.showToast('অর্ডার সফলভাবে বসানো হয়েছে! ✅','success');
-    }catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন। '+((e&&e.code)||''),'error')}
+    }catch(e){
+      let why='';
+      if(/permission|no-auth/i.test(String((e&&(e.code||e.message))||''))){try{why=await this._orderDiag(order,sKey||'')}catch(_){}}
+      this.showToast('ব্যর্থ! আবার চেষ্টা করুন। '+((e&&e.code)||'')+(why?' — '+String(why).slice(0,180):''),'error');
+    }
     this.sellPlacing=false;
   },
 
@@ -10466,11 +10473,11 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(this._dlChecked)return;
     const sp=new URLSearchParams(location.search),l=sp.get('l'),pk=sp.get('p');
     if(!l&&!pk){this._dlChecked=true;return}
-    if(!this.allProducts.length)return;
+    if(!this.allProductsAll.length)return;
     let p=null,link=null;
     if(l){
       link=this._dlLink||(this._dlLink=await window.$db.getSharedLink(l).catch(()=>null));
-      if(link)p=this.allProducts.find(x=>(x.fbKey||x.id)===link.productKey)||this.findProdByKey(link.productId);
+      if(link)p=this.allProductsAll.find(x=>(x.fbKey||x.id)===link.productKey)||this.allProductsAll.find(x=>String(x.productId||'')===String(link.productId||''))||this.findProdByKey(link.productId);
     }else p=this.findProdByKey(pk);
     if(!p&&this._dlMiss<1){this._dlMiss++;return} // প্রথম (আংশিক) লোডে না পেলে পূর্ণ লোডের জন্য অপেক্ষা
     this._dlChecked=true;
@@ -10538,7 +10545,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(cur&&cur.at&&cur.at+60000>Date.now()){this._linkTick();this.linkCool=this._lkLeft(p);return this.showToast('নতুন লিংক বানাতে '+Math.max(1,Math.ceil((cur.at+60000-Date.now())/1000))+' সেকেন্ড অপেক্ষা করুন। আগের লিংক তার মেয়াদ পর্যন্ত চালু থাকবে।','error')}
     this.sellLinkModal.busy=true;
     try{
-      const mins=Number(this.linkMin)||15,now=Date.now(),exp=now+mins*60000;
+      const _opts=this.linkDurOpts;let mins=Number(this.linkMin);if(!_opts.includes(mins)){mins=_opts.includes(15)?15:_opts[0];this.linkMin=mins}
+      const now=Date.now(),exp=now+mins*60000;
       const rec={resellerPhone:String(ph),shopName:String(this.reseller?.shopName||this.reseller?.name||'').slice(0,100),productKey:String(p.fbKey||p.id),productId:String(p.productId||''),price:s,resellerPrice:Number(p.resellerPrice)||0,createdAt:now,expiresAt:exp,durationMin:Math.min(1440,Math.max(1,Math.round(mins)))};
       const promo=String((this.reseller&&(this.reseller.myReferralCode||this.reseller.promoCode))||ph.slice(-5)).replace(/[^A-Za-z0-9]/g,'').slice(0,12)||ph.slice(-5);
       const pid=String(p.productId||p.id||'').replace(/[^A-Za-z0-9]/g,'').slice(0,10)||'P';
@@ -10663,7 +10671,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(exp&&now>exp+864e5){window.$db.removeSharedLink(id);this.linkOrder={...this.linkOrder,open:true,gone:true,expired:false,p:null,link:null,done:null};return}   // ১ দিন পর পুরো উধাও
     this._linkTick();
     this.linkOrder={open:true,gone:false,expired:!!(exp&&now>exp),exp,left:exp?Math.max(0,Math.ceil((exp-now)/1000)):0,loading:false,p,link,linkId:id,size:'',color:'',vi:0,qty:1,name:'',phone:'',division:'',district:'',address:'',advance:'',pay:'',trx:'',senderNo:'',proof:'',proofUp:false,proofPct:0,placing:false,done:null,loc:null,locMsg:''}},
-  get loShipping(){const d=this.linkOrder.division;return d?this.shipRate(d):0},
+  get loShipping(){const d=this.linkOrder.division;return d?(d==='ঢাকা'?80:120):0},
   get loGrand(){const o=this.linkOrder;return o.p&&o.link?(Number(o.link.price)||0)*o.qty+this.loShipping:0},
   get loTotal(){const o=this.linkOrder;if(!(o.p&&o.link))return 0;const sub=(Number(o.link.price)||0)*o.qty;return o.advance==='yes'?sub:sub+this.loShipping},
   loDesc(){const p=this.linkOrder.p;const E={title:'',feats:[],kv:[],paras:[],chipTitle:'',chips:[],long:false};if(!p)return E;
