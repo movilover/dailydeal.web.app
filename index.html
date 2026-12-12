@@ -7811,7 +7811,7 @@ function App(){return{
   sectionCatFilters:{},
   placing:false,_stepTxt:'',loading:true,_ready:false,_stg:{},_gNk:null,
   activeTheme:'light',
-  fbProducts:[],myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
+  fbProducts:[],bdProds:[],_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
   confirmDlg:{open:false,tone:'danger',icon:'fa-solid fa-triangle-exclamation',title:'',msg:'',yesText:'নিশ্চিত',noText:'না',yesIcon:'fa-solid fa-check'},
   fxHold:0,badgePop:false,cartBump:false,
   myWallet:{balance:0},walletTx:[],
@@ -8185,7 +8185,7 @@ get wdMethods(){const m=this._arr((this.rcfg.withdraw||{}).methods).map(x=>Strin
   get allCategories(){return _ddMemo('ac',[this.fbCategories],()=>this.fbCategories.filter(c=>c&&c.name&&this._cn(c.name)).map(c=>({...c,name:this._cn(c.name),parent:c.parent?this._cn(c.parent):c.parent})).sort((a,b)=>(a.order??99)-(b.order??99)))},
   get menCategories(){return this.allCategories.filter(c=>c.gender==='men')},
   get womenCategories(){return this.allCategories.filter(c=>c.gender==='women')},
-  get allProductsAll(){return _ddMemo('apa',[this.fbProducts],()=>this.fbProducts.filter(p=>p&&p.name&&p.price>0&&!p.intl))},
+  get allProductsAll(){return _ddMemo('apa',[this.fbProducts,this.bdProds,this.resellStatus],()=>{const bd=this.resellStatus==='approved'?(this.bdProds||[]):[];return (bd.length?this.fbProducts.concat(bd):this.fbProducts).filter(p=>p&&p.name&&p.price>0&&!p.intl)})},
 get allProducts(){return _ddMemo('ap',[this.allProductsAll],()=>this.allProductsAll.filter(p=>!p.resellOnly))},
   get intlProducts(){return this.fbProducts.filter(p=>p&&p.name&&p.price>0&&p.intl)},
   get intlCatsActive(){
@@ -9059,6 +9059,13 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     if(!p)return this.showToast('পণ্যটি এখন পাওয়া যাচ্ছে না','error');
     this.notifOpen=false;this.unreadNotifs=0;this.detailSheet={open:true,prod:p};
   },
+  /* Bangladesh Reselling API (DropBazarBD): পণ্য আলাদা নোড bdProducts-এ; ডাটাবেস-রুলস শুধু অনুমোদিত রিসেলারকে পড়তে দেয়। fbProducts-এ কখনো মেশানো হয় না → সাধারণ ক্যাটালগ/সার্চ/হোম অপরিবর্তিত, আর লোকাল ক্যাশেও যায় না */
+  async _loadBdProducts(){const ph=this.resellSession;if(!ph||this.resellStatus!=='approved'||this._bdFor===ph)return;this._bdFor=ph;
+    try{try{await window.$auth.authReady}catch(e){}const v=await window.$db.getOnce('bdProducts');
+      if(v===null||typeof v!=='object'){if(v===null)this._bdFor='';return}
+      const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&p.active!==false);
+      if(this.resellSession===ph)this.bdProds=this._normProds(arr)}catch(e){this._bdFor=''}},
+  _dropBd(){this.bdProds=[];this._bdFor=''},
   _mergeProds(list){if(!list||!list.length)return;const m=new Map((this.fbProducts||[]).map(p=>[p.fbKey,p]));list.forEach(p=>m.set(p.fbKey,p));this.fbProducts=[...m.values()].sort((a,b)=>this._ts(b)-this._ts(a))},
   /* লগইন/রেজিস্ট্রেশনের আগে ফায়ারবেস তৈরি হওয়া পর্যন্ত ধৈর্য ধরে অপেক্ষা (ধীর নেটওয়ার্কে সরাসরি এরর না দেখিয়ে) */
   async _needFb(ms){
@@ -9829,6 +9836,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     const apply=r=>{
       this.resellRecLoaded=true;clearTimeout(this._rrT);
       this.reseller=r;
+      if(r&&r.status==='approved')this._loadBdProducts();else this._dropBd();
       try{if(r&&r.status==='approved'){const c={};Object.keys(r).forEach(k=>{if(/pin|pass|secret|token|hash/i.test(k))return;const v=r[k];if(typeof v==='function')return;try{if(JSON.stringify(v).length<2000)c[k]=v}catch(e){}});localStorage.setItem('dd_rsrec_'+ph,JSON.stringify(c))}else{localStorage.removeItem('dd_rsrec_'+ph)}}catch(e){}
       if(r){
         if(r.status==='approved'&&r.myReferralCode&&!this._rcHealed){this._rcHealed=true;window.$auth.authReady.then(()=>window.$db.healReferralIndex(r.myReferralCode,this.resellSession))}
@@ -10004,7 +10012,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     this._listenMyReseller();this._attachResellerListeners(ph);
   },
   _resellForcedOut(ph){
-    this.resellSession='';this.reseller=null;this.resellRecLoaded=false;this.resellReapplying=false;
+    this.resellSession='';this.reseller=null;this._dropBd();this.resellRecLoaded=false;this.resellReapplying=false;
     clearTimeout(this._rrT);clearTimeout(this._rlT);
     try{localStorage.removeItem('dd_reseller_session')}catch(e){}
     this.resellAuthMode='login';this.resellAuthError='আপনার লগইন সেশন শেষ হয়ে গেছে — পিন দিয়ে আবার লগইন করুন।';
@@ -10038,7 +10046,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   },
   async resellLogout(){
     if(!(await this.askConfirm({title:'লগআউট করবেন?',msg:'রিসেলার একাউন্ট থেকে বের হয়ে যাবেন।',icon:'fa-solid fa-arrow-right-from-bracket',yesText:'লগআউট',yesIcon:'fa-solid fa-arrow-right-from-bracket',noText:'থাকুন'})))return;
-    this.resellSession='';this.reseller=null;
+    this.resellSession='';this.reseller=null;this._dropBd();
     localStorage.removeItem('dd_reseller_session');this.resellWeakPin=false;try{localStorage.removeItem('dd_weak_pin')}catch(e){}
     try{await window.$auth.resellerSignOut()}catch(e){}
     this.showToast('লগআউট হয়েছে','success');
