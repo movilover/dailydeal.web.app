@@ -3902,7 +3902,21 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 .inv-act button:active{transform:scale(.96)}
 .inv-more{display:block;width:100%;margin-top:8px;padding:8px;border-radius:12px;border:1.5px solid var(--border);background:transparent;color:var(--fg);font-size:11.5px;font-weight:700;cursor:pointer}
 </style>
-<div x-show="inv.open" x-cloak class="sheet-overlay inv-ov" @click.self="inv.open=false" style="z-index:300">
+<style>
+.inv-hd .nm{font-size:18px}.inv-hd .sb{font-size:11px;letter-spacing:.04em}.inv-hd .dt{font-size:12px}
+.inv-det>div{padding:8px 12px}.inv-det small{font-size:11.5px;color:#777}.inv-det b{font-size:14px;line-height:1.45}
+.inv-sum{padding:10px 12px}.inv-sum>div{font-size:13.5px;margin-bottom:4px}.inv-sum .tot{font-size:15px}.inv-sum .tot b{font-size:19px}
+.inv-thx{font-size:12px;color:#777;padding:9px}
+.ivx-thead{font-size:12.5px}.ivx-pinfo .n{font-size:15px}.ivx-pinfo .q{font-size:13px}.ivx-pp{font-size:15.5px}
+.ivx-ut{font-size:15.5px}.ivx-n b{font-size:14px}.ivx-n small{font-size:12px}
+.ivx-n.done:first-of-type b{color:var(--accent)}
+.rso-card{border-radius:14px}.rso-hd{padding:8px 12px}.rso-cust{padding:8px 12px 0}
+.rso-card .rso-thumbs{padding-top:6px;padding-bottom:4px;gap:6px}
+.rso-card .rso-money{margin:0 12px}.rso-money>div{padding:6px 4px}
+.rso-card .rd-trk{padding:8px 4px 4px;margin:0}
+.rso-card .rso-ft{padding:6px 12px 10px}.rso-card .rso-ft button{padding-top:9px;padding-bottom:9px;min-height:40px;font-size:13px}
+</style>
+<div x-show="inv.open" x-effect="if(inv.open&&inv.order){const f=(myResellOrders||[]).find(o=>o.fbKey===inv.order.fbKey);if(f&&f!==inv.order)inv.order=f}" x-cloak class="sheet-overlay inv-ov" @click.self="inv.open=false" style="z-index:300">
   <div class="inv-wrap">
     <div class="inv-top">
       <p><i class="fa-solid fa-receipt" style="color:var(--accent);margin-right:6px"></i>অর্ডার ইনভয়েস</p>
@@ -3983,13 +3997,13 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
           <a x-show="trkUrl(inv.order)" :href="trkUrl(inv.order)" target="_blank" rel="noopener" class="ivx-live"><i class="fa-solid fa-location-arrow"></i> লাইভ ট্র্যাক</a>
         </div>
         <div class="ivx-tl">
-          <div class="ivx-n done"><span class="dot"><i class="fa-solid fa-check"></i></span><div><b>অর্ডার গ্রহণ করা হয়েছে</b><small x-text="inv.order.timestamp?new Date(inv.order.timestamp).toLocaleString('bn-BD'):(inv.order.date||'')"></small></div></div>
-          <template x-for="(e,i) in (inv.order.trackLog||[])" :key="'iu'+i">
-            <div class="ivx-n done"><span class="dot"><i class="fa-solid fa-circle"></i></span><div><b x-text="e.text"></b><small x-text="e.t?new Date(e.t).toLocaleString('bn-BD'):''"></small></div></div>
-          </template>
+          <div class="ivx-n wait" x-show="inv.order.status!=='বাতিল'&&inv.order.status!=='ডেলিভার্ড'"><span class="dot"><i class="fa-solid fa-hourglass-half"></i></span><div><b>পরবর্তী আপডেটের জন্য অপেক্ষা করুন</b></div></div>
           <div class="ivx-n cxl" x-show="inv.order.status==='বাতিল'"><span class="dot"><i class="fa-solid fa-xmark"></i></span><div><b>অর্ডার বাতিল হয়েছে</b><small x-show="cancelReasonOf(inv.order)" x-text="'কারণ: '+cancelReasonOf(inv.order)"></small></div></div>
           <div class="ivx-n ok" x-show="inv.order.status==='ডেলিভার্ড'"><span class="dot"><i class="fa-solid fa-trophy"></i></span><div><b>সফলভাবে ডেলিভার্ড — অর্ডার সম্পন্ন</b><small>আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ</small></div></div>
-          <div class="ivx-n wait" x-show="inv.order.status!=='বাতিল'&&inv.order.status!=='ডেলিভার্ড'"><span class="dot"><i class="fa-solid fa-hourglass-half"></i></span><div><b>পরবর্তী আপডেটের জন্য অপেক্ষা করুন</b></div></div>
+          <template x-for="(e,i) in Object.values(inv.order.trackLog||{}).reverse()" :key="'iu'+i">
+            <div class="ivx-n done"><span class="dot"><i class="fa-solid fa-circle"></i></span><div><b x-text="e.text"></b><small x-text="e.t?new Date(e.t).toLocaleString('bn-BD'):''"></small></div></div>
+          </template>
+          <div class="ivx-n done"><span class="dot"><i class="fa-solid fa-check"></i></span><div><b>অর্ডার গ্রহণ করা হয়েছে</b><small x-text="inv.order.timestamp?new Date(inv.order.timestamp).toLocaleString('bn-BD'):(inv.order.date||'')"></small></div></div>
         </div>
       </div>
           <div class="inv-act">
