@@ -4020,11 +4020,11 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
       <template x-for="t in mainStmtTx" :key="t.fbKey">
         <div class="dd-card p-3 flex items-center justify-between">
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold" style="color:var(--fg)" x-text="t.type==='order_pay'?'অর্ডার পেমেন্ট (ব্যালেন্স)':t.type==='bonus_admin'?'এডমিন বোনাস':t.type==='bonus'?'সাইনআপ বোনাস':t.type==='reftransfer_in'?'রেফারেল ট্রান্সফার':t.type==='commission'?'রেফারেল কমিশন':t.type==='profit'?'বিক্রয় প্রফিট':t.type==='admin_due'?'অ্যাডমিন সমন্বয়ে পাওনা':t.type==='delivery_due'?'ডেলিভারি চার্জ পাওনা':t.type==='deposit'?'ডিপোজিট':'উইথড্র'"></p>
+            <p class="text-xs font-semibold" style="color:var(--fg)" x-text="t.type==='order_pay'?'অর্ডার পেমেন্ট (ব্যালেন্স)':t.type==='bonus_admin'?'এডমিন বোনাস':t.type==='bonus'?'সাইনআপ বোনাস':t.type==='reftransfer_in'?'রেফারেল ট্রান্সফার':t.type==='commission'?'রেফারেল কমিশন':t.type==='profit'?'বিক্রয় প্রফিট':t.type==='profit_reverse'?'রিটার্ন — প্রফিট কর্তন':t.type==='commission_reverse'?'রিটার্ন — কমিশন কর্তন':t.type==='admin_due'?'অ্যাডমিন সমন্বয়ে পাওনা':t.type==='delivery_due'?'ডেলিভারি চার্জ পাওনা':t.type==='deposit'?'ডিপোজিট':'উইথড্র'"></p>
             <p class="text-xs mt-0.5 truncate" style="color:var(--fg3)" x-text="t.note||''"></p>
             <p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="new Date(t.timestamp).toLocaleString('bn-BD')"></p>
           </div>
-          <p class="font-mono font-bold text-sm flex-shrink-0 ml-2" :style="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?'color:#DC2626':(t.amount>=0?'color:#16A34A':'color:#DC2626')" x-text="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?('বকেয়া '+(t.dueDelta>=0?'+':'−')+'৳'+Math.abs(t.dueDelta||0).toLocaleString()):((t.amount>=0?'+':'')+'৳'+Math.abs(t.amount).toLocaleString())"></p>
+          <p class="font-mono font-bold text-sm flex-shrink-0 ml-2" :style="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?'color:#DC2626':(t.amount>=0?'color:#16A34A':'color:#DC2626')" x-text="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?('বকেয়া '+(t.dueDelta>=0?'+':'−')+'৳'+Math.abs(t.dueDelta||0).toLocaleString()):((t.amount>=0?'+':((t.type==='profit_reverse'||t.type==='commission_reverse')?'−':''))+'৳'+Math.abs(t.amount).toLocaleString())"></p>
         </div>
       </template>
     </div>
@@ -5627,7 +5627,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
             <td><b class="font-mono" x-text="'#'+o.id"></b></td>
             <td x-text="(o.items||[]).reduce((a,it)=>a+(Number(it.qty)||0),0)+' টি'"></td>
             <td><b x-text="'৳'+ordTotal(o).toLocaleString()"></b></td>
-            <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'}" x-text="o.status||'—'"></span></td>
+            <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status||'—'"></span></td>
             <td><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
           </tr>
         </template>
@@ -6508,13 +6508,18 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                     <article class="rso-card">
                       <header class="rso-hd">
                         <div><span class="rso-no">#<span x-text="o.id"></span></span><span class="rso-date" x-text="o.date"></span></div>
-                        <span class="opc-st" :class='{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'}' x-text="o.status"></span>
+                        <span class="opc-st" :class='{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}' x-text="o.status"></span>
                       </header>
                       <div class="rso-cust"><i class="fa-solid fa-user"></i><span x-text="o.customerName||'—'"></span><span class="rso-ph" x-text="o.phone||''"></span></div>
                       <div class="rso-thumbs">
                         <template x-for="(it,ti) in (o.items||[]).slice(0,4)" :key="'th'+ti"><img :src="it.variantImg||(it.images&&it.images[0])||it.img||''" onerror="this.onerror=null;this.src=DD_PH" alt=""/></template>
                         <span class="rso-more" x-show="(o.items||[]).length>4" x-text="'+'+((o.items||[]).length-4)"></span>
                         <div class="rso-names" x-text="(o.items||[]).map(it=>it.name+' × '+it.qty).join(', ')"></div>
+                      </div>
+                      <div class="mt-2 space-y-1" x-show="(o.items||[]).some(it=>it.itemStatus)">
+                        <template x-for="(it,ix) in (o.items||[])" :key="'is'+ix">
+                          <p class="text-xs font-bold" :style="it.itemStatus==='returned'?'color:#B91C1C':it.itemStatus==='delivered'?'color:#15803D':'color:#B45309'" x-text="(it.itemStatus==='returned'?'↩️ রিটার্ন — ':it.itemStatus==='delivered'?'✅ ডেলিভার্ড — ':'⏳ অপেক্ষায় — ')+it.name+' × '+it.qty+(it.itemStatus==='returned'?' (প্রফিট যোগ হয়নি)':it.itemStatus==='delivered'?' (প্রফিট ৳'+(Number(it.itemProfit)||0).toLocaleString()+')':'')"></p>
+                        </template>
                       </div>
                       <div class="rso-money">
                         <div><p>ক্রয়</p><b x-text="'৳'+((o.total||0)-(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0)).toLocaleString()"></b></div>
@@ -6576,7 +6581,7 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                           <td x-text="o.date||'—'"></td>
                           <td><b class="rso-mono" x-text="'#'+o.id"></b></td>
                           <td x-text="o.customerName||'—'"></td>
-                          <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'}" x-text="o.status"></span></td>
+                          <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status"></span></td>
                           <td class="r rso-mono" x-text="'৳'+(o.total||0).toLocaleString()"></td>
                           <td class="r rso-mono pf" x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></td>
                           <td class="c"><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
@@ -6815,6 +6820,11 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
                         <template x-for="(it,ti) in (o.items||[]).slice(0,4)" :key="'at'+ti"><img :src="it.variantImg||(it.images&&it.images[0])||it.img||''" onerror="this.onerror=null;this.src=DD_PH" alt=""/></template>
                         <span class="rso-more" x-show="(o.items||[]).length>4" x-text="'+'+((o.items||[]).length-4)"></span>
                         <div class="rso-names" x-text="(o.items||[]).map(it=>it.name+' × '+it.qty).join(', ')"></div>
+                      </div>
+                      <div class="mt-2 space-y-1" x-show="(o.items||[]).some(it=>it.itemStatus)">
+                        <template x-for="(it,ix) in (o.items||[])" :key="'is'+ix">
+                          <p class="text-xs font-bold" :style="it.itemStatus==='returned'?'color:#B91C1C':it.itemStatus==='delivered'?'color:#15803D':'color:#B45309'" x-text="(it.itemStatus==='returned'?'↩️ রিটার্ন — ':it.itemStatus==='delivered'?'✅ ডেলিভার্ড — ':'⏳ অপেক্ষায় — ')+it.name+' × '+it.qty+(it.itemStatus==='returned'?' (প্রফিট যোগ হয়নি)':it.itemStatus==='delivered'?' (প্রফিট ৳'+(Number(it.itemProfit)||0).toLocaleString()+')':'')"></p>
+                        </template>
                       </div>
                       <div class="rso-money">
                         <div><p>মোট</p><b x-text="'৳'+(o.total||0).toLocaleString()"></b></div>
@@ -10561,8 +10571,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   get visOrders(){return this.myOrders.filter(o=>!this._rsOwn(o))},
   get rsStats(){
     const os=this.myResellOrders||[],n=x=>Number(x)||0;
-    const pf=o=>(o.items||[]).reduce((s,it)=>s+((n(it.resellerSellPrice)||n(it.price))-n(it.resellerPrice))*(n(it.qty)||1),0);
-    const done=os.filter(o=>o.status==='ডেলিভার্ড'),act=os.filter(o=>o.status!=='ডেলিভার্ড'&&o.status!=='বাতিল');
+    const pf=o=>(o.items||[]).reduce((s,it)=>s+(it.itemStatus==='returned'?0:((n(it.resellerSellPrice)||n(it.price))-n(it.resellerPrice))*(n(it.qty)||1)),0);
+    const done=os.filter(o=>o.status==='ডেলিভার্ড'),act=os.filter(o=>o.status!=='ডেলিভার্ড'&&o.status!=='বাতিল'&&o.status!=='রিটার্ন');
     return{total:os.length,done:done.length,active:act.length,cancelled:os.filter(o=>o.status==='বাতিল').length,waiting:os.filter(o=>o.status==='রিসেলার অ্যাপ্রুভাল').length,
       sales:os.filter(o=>o.status!=='বাতিল').reduce((s,o)=>s+n(o.total),0),profitDone:done.reduce((s,o)=>s+pf(o),0),profitPending:act.reduce((s,o)=>s+pf(o),0)};
   },
