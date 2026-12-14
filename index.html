@@ -3109,6 +3109,24 @@ window.DD_CONFIG=window.DD_CONFIG||{renderUrl:'',keepAlive:true,frameBust:false}
 .wv-off{position:absolute;inset:0;display:grid;place-items:center}
 .wv-off img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wv-off span{position:relative;padding:10px 18px;border-radius:99px;background:#E11D1D;color:#fff;font-weight:700;box-shadow:0 4px 0 #8F0F0F}
+.notif-sheet.nd-full{height:100%;max-height:100%;border-radius:0}
+.nd-prev{margin-top:4px;font-size:12.5px;line-height:1.6;color:var(--fg2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nd-thumb{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px}
+.nd-more{display:inline-block;margin-top:6px;border:0;background:none;padding:0;font:700 12px 'Hind Siliguri',sans-serif;color:var(--accent);cursor:pointer}
+.nd-ov{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;justify-content:center;color:var(--fg)}
+.nd-pane{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column}
+.nd-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--header);color:#fff;flex:none}
+.nd-head button{width:38px;height:38px;flex:none;border:0;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.nd-head b{display:block;font-size:16px;line-height:1.35}.nd-head small{font-size:11.5px;opacity:.7}
+.nd-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px}
+.nd-body.has-doc{padding:0;display:flex;flex-direction:column}
+.nd-img{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:12px;flex:none}
+.has-doc .nd-img{border-radius:0;margin:0;max-height:35vh;object-fit:contain}
+.nd-text{font-size:16px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.has-doc .nd-text{padding:12px 14px;flex:none;max-height:30vh;overflow-y:auto}
+.nd-frame{flex:1;width:100%;min-height:0;border:0;background:#fff}
+.nd-foot{display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);flex:none}
+.nd-foot a,.nd-foot button{flex:1;text-align:center;border:0;border-radius:13px;padding:12px;font:700 15px 'Hind Siliguri',sans-serif;background:var(--accent);color:#fff;text-decoration:none;cursor:pointer}
 </style>
 <style id="dd-v5">
 /* footer: সাদা গ্যাপ বন্ধ + কম ফাঁকা */
@@ -3898,7 +3916,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
 </div>
 
 <div x-show="notifOpen" x-cloak class="sheet-overlay" @click.self="notifOpen=false" style="z-index:250">
-  <div class="notif-sheet">
+  <div class="notif-sheet nd-full">
     <div class="sheet-handle"></div>
     <div class="flex items-center justify-between px-5 pt-4 pb-2">
       <div><p class="font-display text-xl" style="color:var(--fg)"><i class="fa-solid fa-inbox" style="color:var(--accent);margin-right:8px"></i>ইনবক্স</p>
@@ -3908,12 +3926,14 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
     <div class="px-4 space-y-3 pb-4">
       <div class="flex gap-2"><template x-for="d in [1,3,7]" :key="d"><button type="button" @click="notifDays=d;_mergeNotifs()" class="px-3 py-1.5 rounded-full text-xs font-bold" :style="notifDays===d?'background:var(--accent);color:#fff;border:none':'background:var(--card);color:var(--fg2);border:1px solid var(--border)'" x-text="d===1?'আজ':d.toLocaleString('bn-BD')+' দিন'"></button></template></div>
       <template x-for="n in notifications" :key="n.fbKey">
-        <div class="dd-card p-4" :style="'border-left:4px solid '+nKind(n).c">
+        <div class="dd-card p-4" role="button" tabindex="0" style="cursor:pointer" :style="'border-left:4px solid '+nKind(n).c" @click="if(!$event.target.closest('a,button'))ndOpen(n)" @keydown.enter.self="ndOpen(n)">
           <div class="flex items-start gap-3">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" :style="'background:'+nKind(n).bg"><i :class="n.icon||('fa-solid '+nKind(n).i)" :style="'color:'+nKind(n).c"></i></div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold" style="color:var(--fg)" x-text="n.title||'নোটিফিকেশন'"></p><span x-show="nKind(n).l" class="text-[10px] font-bold px-2 py-0.5 rounded-full" :style="'background:'+nKind(n).bg+';color:'+nKind(n).c" x-text="nKind(n).l"></span></div>
-              <p class="text-xs mt-1" style="color:var(--fg2);white-space:pre-line;line-height:1.6" x-text="n.body||''"></p>
+              <p class="nd-prev" x-text="ndPreview(n)"></p>
+              <template x-if="ndImages(n).length"><img class="nd-thumb" :src="ndImages(n)[0]" alt="" loading="lazy"/></template>
+              <span class="nd-more">পুরোটা দেখুন ›</span>
               <template x-if="n.appLink"><a :href="safeUrl(n.appLink)" target="_blank" class="inline-flex items-center gap-1.5 mt-2 text-xs font-bold px-3 py-1.5 rounded-xl text-white" style="background:var(--accent);text-decoration:none" rel="noopener noreferrer"><i class="fa-solid fa-download text-xs"></i><span x-text="n.linkLabel||'দেখুন'"></span></a></template>
               <template x-if="n.productKey||n.productId"><button type="button" @click="openNotifProduct(n)" class="inline-flex items-center gap-1.5 mt-2 text-xs font-bold px-3 py-1.5 rounded-xl text-white" style="background:var(--accent);border:none;cursor:pointer"><i class="fa-solid fa-bag-shopping text-xs"></i><span x-text="'পণ্য দেখুন'+(n.productId?' (#'+n.productId+')':'')"></span></button></template>
               <div class="flex items-center justify-between gap-2 mt-2">
@@ -4492,6 +4512,21 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         </div></template>
       </div></template>
     </section></template>
+  </div>
+</div></div>
+</template>
+<template x-if="nd">
+<div class="nd-ov" role="dialog" aria-modal="true" @keydown.escape.window="ndClose()" @message.window="if($refs.ndf&&$event.source===$refs.ndf.contentWindow&&$event.data&&$event.data.ddRPClose)ndClose()"><div class="nd-pane">
+  <div class="nd-head"><button type="button" @click="ndClose()" aria-label="পিছনে"><i class="fa-solid fa-arrow-left"></i></button><div><b x-text="nd.title"></b><small x-text="nd.when"></small></div></div>
+  <div class="nd-body" :class="nd.doc?'has-doc':''">
+    <template x-for="(u,i) in nd.images" :key="i"><img class="nd-img" :src="u" alt=""/></template>
+    <p class="nd-text" x-show="nd.text" x-text="nd.text"></p>
+    <template x-if="nd.doc"><iframe x-ref="ndf" class="nd-frame" title="অফার" :srcdoc="nd.doc" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" allowfullscreen></iframe></template>
+  </div>
+  <div class="nd-foot" x-show="nd.n.appLink||nd.n.productKey||nd.n.productId||nd.n.orderId">
+    <template x-if="nd.n.appLink"><a :href="safeUrl(nd.n.appLink)" target="_blank" rel="noopener noreferrer" x-text="nd.n.linkLabel||'দেখুন'"></a></template>
+    <button type="button" x-show="nd.n.productKey||nd.n.productId" @click="const a=nd.n;nd=null;openNotifProduct(a)">পণ্য দেখুন</button>
+    <button type="button" x-show="nd.n.orderId" @click="const a=nd.n.orderId;nd=null;openLiveOrder(a)">লাইভ আপডেট</button>
   </div>
 </div></div>
 </template>
@@ -7871,7 +7906,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <div class="flex items-center gap-2 mb-1.5 flex-wrap"><i class="fa-solid fa-envelope text-xs" style="color:var(--accent)"></i><p class="text-xs font-bold" style="color:var(--fg)">Admin</p><button type="button" x-show="msgOid(m)" @click="openMsgOrder(m)" class="msg-oid" :title="'অর্ডার #'+msgOid(m)+' — ইনভয়েস দেখুন'"><i class="fa-solid fa-eye"></i><span x-text="'#'+msgOid(m)"></span></button><p class="text-xs ml-auto" style="color:var(--fg3)" x-text="new Date(m.timestamp).toLocaleString('bn-BD')"></p></div>
                   <p x-show="['bonus','deduct'].includes(m.kind)" class="text-sm font-bold mb-1" :style="m.kind==='deduct'?'color:#B91C1C':'color:#15803D'" x-text="(m.kind==='deduct'?'⚠️ ':'🎁 ')+(m.title||'বার্তা')"></p>
                   <p x-show="['booking','processing','shipped','cancel','referral'].includes(m.kind)" class="text-sm font-bold mb-1" :style="'color:'+msgColor(m.kind)"><i class="fa-solid mr-1" :class="msgIcon(m.kind)"></i><span x-text="m.title||'বার্তা'"></span></p>
-                  <p class="text-sm" style="color:var(--fg2);white-space:pre-wrap" x-text="m.text"></p>
+                  <p class="nd-prev" x-text="ndPreview(m)"></p>
+                  <template x-if="ndImages(m).length"><img class="nd-thumb" :src="ndImages(m)[0]" alt="" loading="lazy"/></template>
+                  <button type="button" class="nd-more" @click="ndOpen(m)">পুরোটা দেখুন ›</button>
                 </div>
               </template>
             </div>
@@ -8673,7 +8710,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get filteredMenProds(){if(!this.menCatFilter)return this.menProducts;return this.menProducts.filter(p=>p.cat===this.menCatFilter);},
   get filteredWomenProds(){if(!this.womenCatFilter)return this.womenProducts;return this.womenProducts.filter(p=>p.cat===this.womenCatFilter);},
   get gridClass(){return this.gridCols===3?'grid-3':this.gridCols===4?'grid-4':'grid-2'},
-  get _navSig(){return this.activeTab+'|'+this.activeCat+'|'+(this.detailSheet.open?1:0)+'|'+(this.detailSheet.open&&this.detailSheet.prod?(this.detailSheet.prod.fbKey||this.detailSheet.prod.id||''):'')+'|'+this.resellSubTab+'|'+(this.postView?(this.postView.fbKey||this.postView.id||'p'):'')+'|'+(this.sellView?1:0)+'|'+(this.mcShow?1:0)},
+  get _navSig(){return this.activeTab+'|'+this.activeCat+'|'+(this.detailSheet.open?1:0)+'|'+(this.detailSheet.open&&this.detailSheet.prod?(this.detailSheet.prod.fbKey||this.detailSheet.prod.id||''):'')+'|'+this.resellSubTab+'|'+(this.postView?(this.postView.fbKey||this.postView.id||'p'):'')+'|'+(this.sellView?1:0)+'|'+(this.mcShow?1:0)+'|'+(this.notifOpen?1:0)+'|'+(this.nd?1:0)},
   get filteredProds(){
     const q=(this.q||'').trim().toLowerCase(),k=this.fbProducts,a=this.activeCat,sb=this.activeSub,sc=this.catScope,fc=this.fbCategories,fs=this.fbSections,n=k?k.length:0,c=window.__ddFpc;
     if(c&&c.k===k&&c.n===n&&c.a===a&&c.sb===sb&&c.q===q&&c.sc===sc&&c.fc===fc&&c.fs===fs)return c.v;
@@ -8895,8 +8932,17 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     const now=Date.now();
     window.$db.addUserNotif(u,k,{kind:'placed',icon:'fa-solid fa-receipt',title:'অর্ডার সফলভাবে প্লেস হয়েছে ✅',body:'আপনার অর্ডার #'+order.id+' আমরা পেয়েছি'+(it.name?' — '+String(it.name).slice(0,60)+more:'')+'। মোট ৳'+Number(order.total||0).toLocaleString('bn-BD')+'। যাচাই শেষে কনফার্ম করে জানানো হবে।',orderId:String(order.id),createdAt:now,date:new Date(now).toISOString()}).catch(e=>console.warn('placedNotif',e&&e.code))
   },
+  nd:null,
+  ndCode(n){const c=String(n.html||n.code||n.htmlCode||'');if(c.trim())return c;const b=String(n.body||n.text||'');return /<\/?(div|p|img|a|h[1-6]|style|section|table|br|span|ul|ol|li|iframe|video|b|strong|center|font)\b[^>]*>/i.test(b)?b:''},
+  ndPlain(t){t=String(t||'');return /<\/?[a-z][^>]*>/i.test(t)?t.replace(/<(style|script)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim():t},
+  ndPreview(n){return this.ndPlain(n.body||n.text||this.ndCode(n))||'বিস্তারিত দেখতে চাপ দিন'},
+  ndImages(n){const a=[n.image,n.img,n.imageUrl,n.photo].concat(n.images?this._arr(n.images):[]);if(!this.ndCode(n))a.push(...(String(n.body||n.text||'').match(/https?:\/\/\S+\.(?:png|jpe?g|webp|gif)(?:\?\S*)?/gi)||[]));return [...new Set(a.filter(u=>typeof u==='string'&&u.trim()).map(u=>/^data:image\//i.test(u)?u:this.safeUrl(u)).filter(u=>u&&u!=='#'))]},
+  ndOpen(n){const code=this.ndCode(n),raw=String(n.body||n.text||''),d=new Date(n.date||Number(n.timestamp)||n.timestamp||'');
+    const doc=code?'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><style>html,body{margin:0;font-family:\'Hind Siliguri\',sans-serif;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}iframe,table{max-width:100%}</style></head><body>'+code+'</body></html>':'';
+    this.nd={n,doc,title:n.title||'নোটিফিকেশন',when:isNaN(d)?String(n.date||''):d.toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),images:this.ndImages(n),text:raw===code?'':raw};this._ndLast=this.nd},
+  ndClose(){this.nd=null},
   markNotifsSeen(){this.notifOpen=true;this.unreadNotifs=0;try{localStorage.setItem('dd_notif_seen',String(Date.now()))}catch(e){}},
-  nKind(n){if(n.kind==='returned')return {c:'#B91C1C',bg:'#FEF2F2',l:'রিটার্ন',i:'fa-rotate-left'};const t=(n.kind||'')+' '+(n.title||'')+' '+(n.body||'');if(n.kind==='rejected'||/বাতিল|রিজেক্ট|প্রত্যাখ্যান/.test(t))return {c:'#DC2626',bg:'#FEF2F2',l:'বাতিল/রিজেক্ট',i:'fa-circle-xmark'};if(n.kind==='delivered'||/ডেলিভারি সম্পন্ন|ডেলিভার্ড/.test(t))return {c:'#15803D',bg:'#F0FDF4',l:'ডেলিভারি সম্পন্ন',i:'fa-house-circle-check'};if(n.kind==='shipped'||/পাঠানো|কুরিয়ার|ডেলিভারির জন্য/.test(t))return {c:'#7C3AED',bg:'#F5F3FF',l:'পথে আছে',i:'fa-truck-fast'};if(n.kind==='processing'||/প্রসেসিং|প্যাকিং/.test(t))return {c:'#D97706',bg:'#FFFBEB',l:'প্রসেসিং',i:'fa-boxes-packing'};if(n.kind==='confirmed'||/কনফার্ম|এক্সেপ্ট|বুকিং|গ্রহণ/.test(t))return {c:'#2563EB',bg:'#EFF6FF',l:'কনফার্মড',i:'fa-circle-check'};if(n.kind==='placed')return {c:'#0F8F7A',bg:'#ECFDF5',l:'অর্ডার প্লেস',i:'fa-receipt'};return {c:'var(--accent)',bg:'var(--accentL)',l:'',i:'fa-bell'}},
+  nKind(n){if(n.kind==='returned')return {c:'#B91C1C',bg:'#FEF2F2',l:'রিটার্ন',i:'fa-rotate-left'};const t=(n.kind||'')+' '+(n.title||'')+' '+this.ndPlain(n.body);if(n.kind==='rejected'||/বাতিল|রিজেক্ট|প্রত্যাখ্যান/.test(t))return {c:'#DC2626',bg:'#FEF2F2',l:'বাতিল/রিজেক্ট',i:'fa-circle-xmark'};if(n.kind==='delivered'||/ডেলিভারি সম্পন্ন|ডেলিভার্ড/.test(t))return {c:'#15803D',bg:'#F0FDF4',l:'ডেলিভারি সম্পন্ন',i:'fa-house-circle-check'};if(n.kind==='shipped'||/পাঠানো|কুরিয়ার|ডেলিভারির জন্য/.test(t))return {c:'#7C3AED',bg:'#F5F3FF',l:'পথে আছে',i:'fa-truck-fast'};if(n.kind==='processing'||/প্রসেসিং|প্যাকিং/.test(t))return {c:'#D97706',bg:'#FFFBEB',l:'প্রসেসিং',i:'fa-boxes-packing'};if(n.kind==='confirmed'||/কনফার্ম|এক্সেপ্ট|বুকিং|গ্রহণ/.test(t))return {c:'#2563EB',bg:'#EFF6FF',l:'কনফার্মড',i:'fa-circle-check'};if(n.kind==='placed')return {c:'#0F8F7A',bg:'#ECFDF5',l:'অর্ডার প্লেস',i:'fa-receipt'};return {c:'var(--accent)',bg:'var(--accentL)',l:'',i:'fa-bell'}},
   openLiveOrder(id){const o=(this.myOrders||[]).find(x=>String(x.id)===String(id));if(!o)return this.showToast('অর্ডারটি তালিকায় পাওয়া যায়নি','error');this.notifOpen=false;this.lo={open:true,id:String(id)}},
   get liveOrder(){const id=this.lo&&this.lo.id;return id?((this.myOrders||[]).find(x=>String(x.id)===String(id))||null):null},
   cancelReasonOf(o){return String(o.cancelReason||o.rejectReason||o.cancelNote||'').trim()},
@@ -9315,7 +9361,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     if(pv){pk=pv.fbKey||pv.id||null;if(pk!=null)this._pvMap[pk]=pv}
     return {i,tab:this.activeTab,cat:this.activeCat,detail:!!dp.open,
       prodKey:(dp.open&&dp.prod)?(dp.prod.fbKey||dp.prod.id||null):null,
-      rs:this.resellSubTab,pk,sv:!!this.sellView,mc:!!this.mcShow};
+      rs:this.resellSubTab,pk,sv:!!this.sellView,mc:!!this.mcShow,nf:!!this.notifOpen,nd:!!this.nd};
   },
   _initHistoryNav(){
     try{this._hs=[this._navSig];this._hi=0;history.replaceState(this._navState(0),'')}catch(e){}
@@ -9339,6 +9385,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
         this.detailSheet.open=false;
       }
       if(st.mc){if(!this.mcShow)this.mcOpen()}else if(this.mcShow)this.mcClose();
+      this.notifOpen=!!st.nf;this.nd=st.nd?(this.nd||this._ndLast||null):null;
       this.activeTab=st.tab||'home';
       if(st.cat)this.activeCat=st.cat;
       if(st.rs!==undefined){
@@ -9401,8 +9448,8 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   /* অ্যাডমিন পণ্যের দাম/ডিসকাউন্ট বদলালে সঙ্গে সঙ্গে ইউজারের স্ক্রিনে */
   _pushNotice(n){
     try{
-      this.showToast('🔔 '+(n.title||'নতুন আপডেট')+(n.body?' — '+String(n.body).split('\n')[0].slice(0,70):''),'success');
-      if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(n.title||'Daily Deal',{body:n.body||''});
+      this.showToast('🔔 '+(n.title||'নতুন আপডেট')+(n.body?' — '+this.ndPlain(n.body).split('\n')[0].slice(0,70):''),'success');
+      if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(n.title||'Daily Deal',{body:this.ndPlain(n.body)});
     }catch(e){}
   },
   openNotifProduct(n){
@@ -13678,6 +13725,7 @@ async function doBack(){
   if(d.confirmDlg&&d.confirmDlg.open&&typeof d.confirmClose==='function'){d.confirmClose(false);return true}
   if(d.resellSidebarOpen){d.resellSidebarOpen=false;return true}
   if(d.detailSheet&&d.detailSheet.open){d.detailSheet.open=false;return true}
+  if(d.nd){d.nd=null;return true}
   if(d.mcShow){d.mcClose();return true}
   var ov=topOverlay();
   if(ov){ov.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));await frames(3);if(!visible(ov))return true}
