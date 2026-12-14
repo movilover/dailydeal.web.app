@@ -3776,7 +3776,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
       <button @click="notifOpen=false" class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--bg2);color:var(--fg3);border:none;cursor:pointer"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="px-4 space-y-3 pb-4">
-      <div class="flex gap-2"><template x-for="d in [1,3,5]" :key="d"><button type="button" @click="notifDays=d;_mergeNotifs()" class="px-3 py-1.5 rounded-full text-xs font-bold" :style="notifDays===d?'background:var(--accent);color:#fff;border:none':'background:var(--card);color:var(--fg2);border:1px solid var(--border)'" x-text="d===1?'আজ':d.toLocaleString('bn-BD')+' দিন'"></button></template></div>
+      <div class="flex gap-2"><template x-for="d in [1,3,7]" :key="d"><button type="button" @click="notifDays=d;_mergeNotifs()" class="px-3 py-1.5 rounded-full text-xs font-bold" :style="notifDays===d?'background:var(--accent);color:#fff;border:none':'background:var(--card);color:var(--fg2);border:1px solid var(--border)'" x-text="d===1?'আজ':d.toLocaleString('bn-BD')+' দিন'"></button></template></div>
       <template x-for="n in notifications" :key="n.fbKey">
         <div class="dd-card p-4" :style="'border-left:4px solid '+nKind(n).c">
           <div class="flex items-start gap-3">
@@ -4138,8 +4138,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
           <a x-show="trkUrl(inv.order)" :href="trkUrl(inv.order)" target="_blank" rel="noopener" class="ivx-live"><i class="fa-solid fa-location-arrow"></i> লাইভ ট্র্যাক</a>
         </div>
         <div class="ivx-tl">
-          <div class="ivx-n wait" x-show="inv.order.status!=='বাতিল'&&inv.order.status!=='ডেলিভার্ড'"><span class="dot"><i class="fa-solid fa-hourglass-half"></i></span><div><b>পরবর্তী আপডেটের জন্য অপেক্ষা করুন</b></div></div>
+          <div class="ivx-n wait" x-show="inv.order.status!=='বাতিল'&&inv.order.status!=='ডেলিভার্ড'&&inv.order.status!=='রিটার্ন'"><span class="dot"><i class="fa-solid fa-hourglass-half"></i></span><div><b>পরবর্তী আপডেটের জন্য অপেক্ষা করুন</b></div></div>
           <div class="ivx-n cxl" x-show="inv.order.status==='বাতিল'"><span class="dot"><i class="fa-solid fa-xmark"></i></span><div><b>অর্ডার বাতিল হয়েছে</b><small x-show="cancelReasonOf(inv.order)" x-text="'কারণ: '+cancelReasonOf(inv.order)"></small></div></div>
+          <div class="ivx-n cxl" x-show="inv.order.status==='রিটার্ন'"><span class="dot"><i class="fa-solid fa-rotate-left"></i></span><div><b>অর্ডার রিটার্ন হয়েছে</b><small>পণ্য ফেরত এসেছে। বিস্তারিত নিচের আপডেটে দেখুন।</small></div></div>
           <div class="ivx-n ok" x-show="inv.order.status==='ডেলিভার্ড'"><span class="dot"><i class="fa-solid fa-trophy"></i></span><div><b>সফলভাবে ডেলিভার্ড — অর্ডার সম্পন্ন</b><small>আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ</small></div></div>
           <template x-for="(e,i) in [..._normLog(inv.order.trackLog)].reverse()" :key="'iu'+i">
             <div class="ivx-n done"><span class="dot"><i class="fa-solid fa-circle"></i></span><div><b x-text="e.text"></b><small x-text="e.t?new Date(e.t).toLocaleString('bn-BD'):''"></small></div></div>
@@ -8110,7 +8111,7 @@ function App(){return{
 refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,verified:false,code:'',link:'',wallet:{balance:0,totalEarned:0,totalWithdrawn:0},counts:{g1:0,g2:0,g3:0,total:0},team:{g1:[],g2:[],g3:[]},gen:1,tx:[],payouts:[],cfg:{enabled:true,gen1:50,gen2:30,gen3:15,minWithdraw:500},wd:{amount:'',method:'bkash',number:'',busy:false}},
 
   detailSheet:{open:false,prod:null},
-  notifDays:5,lo:{open:false,id:''},_hid:(()=>{try{return JSON.parse(localStorage.getItem('dd_hid')||'[]')}catch(e){return[]}})(),_ordFirst:!localStorage.getItem('dd_ordN'),_ordN:(()=>{try{return JSON.parse(localStorage.getItem('dd_ordN')||'[]')}catch(e){return[]}})(),ordLayout:'card',inv:{open:false,order:{},meta:[]},
+  notifDays:7,lo:{open:false,id:''},_hid:(()=>{try{return JSON.parse(localStorage.getItem('dd_hid')||'[]')}catch(e){return[]}})(),_ordFirst:!localStorage.getItem('dd_ordN'),_ordN:(()=>{try{return JSON.parse(localStorage.getItem('dd_ordN')||'[]')}catch(e){return[]}})(),ordLayout:'card',inv:{open:false,order:{},meta:[]},
   // ⭐ FIX: Start with empty siteName to avoid jump
   settings:{siteName:'',tagline:'',fbLink:'https://facebook.com',resellerLink:'https://t.me/',bkash:'',nagad:'',wa:'',appLink:'',shopAddress:'',shopPhone:'',shopPolicy:'',profileCover:'',kycThreshold:5000,
     paymentOptions:{codEnabled:true,prepaidEnabled:true},
@@ -8737,12 +8738,12 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     window.$db.addUserNotif(u,k,{kind:'placed',icon:'fa-solid fa-receipt',title:'অর্ডার সফলভাবে প্লেস হয়েছে ✅',body:'আপনার অর্ডার #'+order.id+' আমরা পেয়েছি'+(it.name?' — '+String(it.name).slice(0,60)+more:'')+'। মোট ৳'+Number(order.total||0).toLocaleString('bn-BD')+'। যাচাই শেষে কনফার্ম করে জানানো হবে।',orderId:String(order.id),createdAt:now,date:new Date(now).toISOString()}).catch(e=>console.warn('placedNotif',e&&e.code))
   },
   markNotifsSeen(){this.notifOpen=true;this.unreadNotifs=0;try{localStorage.setItem('dd_notif_seen',String(Date.now()))}catch(e){}},
-  nKind(n){const t=(n.kind||'')+' '+(n.title||'')+' '+(n.body||'');if(n.kind==='rejected'||/বাতিল|রিজেক্ট|প্রত্যাখ্যান/.test(t))return {c:'#DC2626',bg:'#FEF2F2',l:'বাতিল/রিজেক্ট',i:'fa-circle-xmark'};if(n.kind==='delivered'||/ডেলিভারি সম্পন্ন|ডেলিভার্ড/.test(t))return {c:'#15803D',bg:'#F0FDF4',l:'ডেলিভারি সম্পন্ন',i:'fa-house-circle-check'};if(n.kind==='shipped'||/পাঠানো|কুরিয়ার|ডেলিভারির জন্য/.test(t))return {c:'#7C3AED',bg:'#F5F3FF',l:'পথে আছে',i:'fa-truck-fast'};if(n.kind==='processing'||/প্রসেসিং|প্যাকিং/.test(t))return {c:'#D97706',bg:'#FFFBEB',l:'প্রসেসিং',i:'fa-boxes-packing'};if(n.kind==='confirmed'||/কনফার্ম|এক্সেপ্ট|বুকিং|গ্রহণ/.test(t))return {c:'#2563EB',bg:'#EFF6FF',l:'কনফার্মড',i:'fa-circle-check'};if(n.kind==='placed')return {c:'#0F8F7A',bg:'#ECFDF5',l:'অর্ডার প্লেস',i:'fa-receipt'};return {c:'var(--accent)',bg:'var(--accentL)',l:'',i:'fa-bell'}},
+  nKind(n){if(n.kind==='returned')return {c:'#B91C1C',bg:'#FEF2F2',l:'রিটার্ন',i:'fa-rotate-left'};const t=(n.kind||'')+' '+(n.title||'')+' '+(n.body||'');if(n.kind==='rejected'||/বাতিল|রিজেক্ট|প্রত্যাখ্যান/.test(t))return {c:'#DC2626',bg:'#FEF2F2',l:'বাতিল/রিজেক্ট',i:'fa-circle-xmark'};if(n.kind==='delivered'||/ডেলিভারি সম্পন্ন|ডেলিভার্ড/.test(t))return {c:'#15803D',bg:'#F0FDF4',l:'ডেলিভারি সম্পন্ন',i:'fa-house-circle-check'};if(n.kind==='shipped'||/পাঠানো|কুরিয়ার|ডেলিভারির জন্য/.test(t))return {c:'#7C3AED',bg:'#F5F3FF',l:'পথে আছে',i:'fa-truck-fast'};if(n.kind==='processing'||/প্রসেসিং|প্যাকিং/.test(t))return {c:'#D97706',bg:'#FFFBEB',l:'প্রসেসিং',i:'fa-boxes-packing'};if(n.kind==='confirmed'||/কনফার্ম|এক্সেপ্ট|বুকিং|গ্রহণ/.test(t))return {c:'#2563EB',bg:'#EFF6FF',l:'কনফার্মড',i:'fa-circle-check'};if(n.kind==='placed')return {c:'#0F8F7A',bg:'#ECFDF5',l:'অর্ডার প্লেস',i:'fa-receipt'};return {c:'var(--accent)',bg:'var(--accentL)',l:'',i:'fa-bell'}},
   openLiveOrder(id){const o=(this.myOrders||[]).find(x=>String(x.id)===String(id));if(!o)return this.showToast('অর্ডারটি তালিকায় পাওয়া যায়নি','error');this.notifOpen=false;this.lo={open:true,id:String(id)}},
   get liveOrder(){const id=this.lo&&this.lo.id;return id?((this.myOrders||[]).find(x=>String(x.id)===String(id))||null):null},
   cancelReasonOf(o){return String(o.cancelReason||o.rejectReason||o.cancelNote||'').trim()},
   loMsgs(o){return (this.notifications||[]).filter(n=>String(n.orderId||'')===String(o.id))},
-  _mergeNotifs(){const lim=Date.now()-Math.min(5,this.notifDays)*864e5;const _un=this._userNotifs||[];const _placed=new Set(_un.filter(n=>n.kind==='placed'&&n.orderId).map(n=>String(n.orderId)));const all=[...(this._gN||[]),..._un.map(n=>({...n,fbKey:'u'+n.fbKey,icon:n.icon||(n.kind?'':'fa-solid fa-envelope')})),...this._ordN.filter(n=>{if(n.orderId&&_placed.has(String(n.orderId))&&/^st.+_পেন্ডিং$/.test(n.fbKey))return false;if(n.orderId&&/^(st|trk)/.test(n.fbKey)){const t=new Date(n.date||0).getTime();if(t&&_un.some(u=>u.kind!=='placed'&&String(u.orderId||'')===String(n.orderId)&&Math.abs((Number(u.createdAt)||new Date(u.date||0).getTime())-t)<120000))return false}return true})].filter(n=>{const d=new Date(n.date||0).getTime();return !n.date||isNaN(d)||d>=lim}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));this.notifications=all;let seen=0;try{seen=Number(localStorage.getItem('dd_notif_seen')||0)}catch(e){}if(!seen){seen=Date.now();try{localStorage.setItem('dd_notif_seen',String(seen))}catch(e){}}this.unreadNotifs=this.notifOpen?0:all.filter(n=>{const d=new Date(n.date||0).getTime();return d>seen}).length},
+  _mergeNotifs(){const lim=Date.now()-Math.min(7,this.notifDays)*864e5;const _un=this._userNotifs||[];const _placed=new Set(_un.filter(n=>n.kind==='placed'&&n.orderId).map(n=>String(n.orderId)));const all=[...(this._gN||[]),..._un.map(n=>({...n,fbKey:'u'+n.fbKey,icon:n.icon||(n.kind?'':'fa-solid fa-envelope')})),...this._ordN.filter(n=>{if(n.orderId&&_placed.has(String(n.orderId))&&/^st.+_পেন্ডিং$/.test(n.fbKey))return false;if(n.orderId&&/^(st|trk)/.test(n.fbKey)){const t=new Date(n.date||0).getTime();if(t&&_un.some(u=>u.kind!=='placed'&&String(u.orderId||'')===String(n.orderId)&&Math.abs((Number(u.createdAt)||new Date(u.date||0).getTime())-t)<120000))return false}return true})].filter(n=>{const d=new Date(n.date||0).getTime();return !n.date||isNaN(d)||d>=lim}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));this.notifications=all;let seen=0;try{seen=Number(localStorage.getItem('dd_notif_seen')||0)}catch(e){}if(!seen){seen=Date.now();try{localStorage.setItem('dd_notif_seen',String(seen))}catch(e){}}this.unreadNotifs=this.notifOpen?0:all.filter(n=>{const d=new Date(n.date||0).getTime();return d>seen}).length},
   openOrderItem(it){const p=(this.allProductsAll||[]).find(x=>String(x.fbKey||x.id)===String(it.id)||String(x.id)===String(it.id));if(!p)return this.showToast('পণ্যটি আর পাওয়া যাচ্ছে না','error');this.inv.open=false;this.detailSheet={open:true,prod:p}},
   get filteredMyOrders(){const l=this.myOrders.filter(o=>!this._hid.includes(String(o.id))&&!this._rsOwn(o));if(this.oFilt==='সব')return l;if(this.oFilt==='চলমান')return l.filter(o=>!['ডেলিভার্ড','বাতিল'].includes(this.normSt(o.status)));if(this.oFilt==='সম্পন্ন')return l.filter(o=>this.normSt(o.status)==='ডেলিভার্ড');return l.filter(o=>this.normSt(o.status)===this.oFilt)},
 
@@ -9117,7 +9118,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       window.$auth.authReady.then(async()=>{
         let myUid=localStorage.getItem('dd_uid')||'';
         try{const _m=await window.$db.getUidMap();if(_m)myUid=String(_m)}catch(e){}
-        this._myNUid=myUid;window.$db.listenUserNotifs(myUid,l=>{const _lim=Date.now()-5*864e5,_ts=n=>Number(n.createdAt)||new Date(n.date||0).getTime()||0;const _old=l.filter(n=>_ts(n)&&_ts(n)<_lim);_old.forEach(n=>{try{window.$db.delUserNotif(myUid,n.fbKey).catch(()=>{})}catch(e){}});this._userNotifs=l.filter(n=>!_old.includes(n));this._mergeNotifs()});
+        this._myNUid=myUid;window.$db.listenUserNotifs(myUid,l=>{const _lim=Date.now()-7*864e5,_ts=n=>Number(n.createdAt)||new Date(n.date||0).getTime()||0;const _old=l.filter(n=>_ts(n)&&_ts(n)<_lim);_old.forEach(n=>{try{window.$db.delUserNotif(myUid,n.fbKey).catch(()=>{})}catch(e){}});this._userNotifs=l.filter(n=>!_old.includes(n));this._mergeNotifs()});
         const _ordCb=orders=>{this._ordSdkAt=Date.now();this.fbMyOrders=orders;this._syncOrders(orders)};
         this._unOrd=window.$db.listenMyOrders(myUid,_ordCb);
         /* লগইন/লগআউট/অথ বদলালে আগের অর্ডারের লিসেনার নতুন করে বসে — নইলে permission-denied হয়ে আগের অর্ডার আর আসত না */
@@ -14399,6 +14400,28 @@ header.rx-slim::after{content:"";position:absolute;left:0;right:0;bottom:-3px;he
 .yt-act{display:flex;gap:8px;padding:12px 14px 14px}
 .yt-act button{flex:1;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;font:700 13px 'Hind Siliguri',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
 .yt-act button.yt-pri{background:linear-gradient(135deg,#EF4444,#B91C1C);border-color:transparent}
+
+/* ═══ DD HEADER POLISH — শুধু হেডার + ডাউনলোড বাটন + নোটিশ বারের স্টাইল (কোনো ফাংশন/মার্কআপ বদলায়নি) ═══ */
+header.rx-slim .rx-hr{gap:8px;min-width:0}
+header.rx-slim .rx-hr .rx-app{height:38px;max-width:136px;padding:3px 11px 3px 3px;gap:7px;border-radius:19px;border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px -5px var(--accent),inset 0 1px 0 rgba(255,255,255,.35);animation:ddApkGlow 3.4s ease-in-out infinite}
+header.rx-slim .rx-hr .rx-app .rx-app-ic{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header.rx-slim .rx-hr .rx-app .rx-app-ic i{color:var(--accent);font-size:14px}
+header.rx-slim .rx-hr .rx-app .rx-app-tx{gap:2px}
+header.rx-slim .rx-hr .rx-app .rx-app-tx b{font-size:11.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+header.rx-slim .rx-hr .rx-app .rx-app-tx small{font-size:8.5px;color:rgba(255,255,255,.9)}
+header.rx-slim .rx-hr .rx-app .rx-app-tx small i{color:#fff}
+header.rx-slim .rx-hr .rx-pf{width:38px;height:38px;border:2px solid #fff!important;box-shadow:0 0 0 2px rgba(232,50,10,.35),0 4px 10px rgba(0,0,0,.4)}
+@keyframes ddApkGlow{0%,100%{box-shadow:0 6px 16px -5px var(--accent),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 8px 22px -3px var(--accent),inset 0 1px 0 rgba(255,255,255,.35)}}
+@media (prefers-reduced-motion:reduce){header.rx-slim .rx-hr .rx-app{animation:none}}
+.rx .rx-mr{height:44px;padding:5px;gap:6px;margin:0 0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(135deg,var(--header),color-mix(in srgb,var(--header) 80%,var(--accent)));box-shadow:0 10px 20px -12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+.rx .rx-mr.rx-glow::before{background:conic-gradient(from var(--rxa),transparent 0deg,var(--accent) 70deg,var(--accent2) 100deg,transparent 160deg,transparent 360deg)}
+.rx .rx-mr .rx-menu,.rx .rx-mr .rx-bell{width:34px!important;height:34px!important;margin:0;border-radius:11px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+.rx .rx-mr .rx-bell{margin-left:0}
+.rx .rx-mr .rx-bdot{top:5px;right:5px;box-shadow:0 0 0 2px var(--header)}
+.rx .rx-mr .rh-marq{height:34px;padding:0 8px 0 4px!important;color:#FFD9CF!important}
+.rx .rx-mr .rh-marq>i{color:var(--accent2);font-size:13px}
+.rx .rx-mr .rh-clip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.rx .rx-mr .rh-run{font-size:12.5px;line-height:34px;font-weight:700}
 </style>
 <!-- ══ প্রথম ২টি অর্ডারের নিয়ম (রিসেলার সেল পেজ খুললে একবার) ══ -->
 <div x-show="firstNoticeOpen&&firstOrderRule" x-cloak @keydown.escape.window="dismissFirstNotice()" @click.self="dismissFirstNotice()" class="rd-pop-bg"><div class="rd rd-pop rd-pop-in" role="dialog" aria-modal="true" aria-label="প্রথম অর্ডারের নিয়ম"><button type="button" class="rd-pop-x" @click="dismissFirstNotice()" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
