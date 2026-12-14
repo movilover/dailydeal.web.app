@@ -3929,6 +3929,13 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 .rsx .ob{padding-left:12px;padding-right:12px;overflow:hidden}
 .rsx .ob-line{margin:0 26px}
 .rsx-upd{display:flex;justify-content:center;padding:6px 12px}
+.rsx-call,.rsx-edit{display:flex;gap:9px;align-items:flex-start;margin:0 10px 8px;padding:9px 11px;border-radius:12px;font-size:12px;line-height:1.5}
+.rsx-call b,.rsx-edit b{display:block;font-size:12px;font-weight:800}.rsx-call p,.rsx-edit p{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}.rsx-call small{display:block;opacity:.7;font-size:10.5px;margin-top:2px}
+.rsx-call.t-ok{background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.45);color:#15803D}
+.rsx-call.t-warn{background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.45);color:#B45309}
+.rsx-call.t-bad{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.45);color:#B91C1C}
+.rsx-edit{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.4);color:#1D4ED8}
+.rsx-is.edited{color:#1D4ED8;background:rgba(59,130,246,.1)}
 .rsx-log{margin:0 12px 6px;max-height:220px;overflow-y:auto}
 .rsx-log>div{border-left:2px solid var(--accent);padding:2px 0 8px 10px}
 .rsx-log p{font-size:12px;font-weight:600;color:var(--fg);overflow-wrap:anywhere}.rsx-log small{font-size:10.5px;color:var(--fg3)}
@@ -3954,6 +3961,47 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
 .rsx-view{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border-radius:99px;border:1px solid #000;background:linear-gradient(180deg,#3a3431,#141110);color:#fff;font-size:11.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 .rsx-view span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:radial-gradient(circle at 35% 30%,#ff7a52,#d92d07);box-shadow:inset 0 -2px 3px rgba(0,0,0,.25)}
 .rsx-view:active{transform:scale(.96)}
+/* ── রিসেলার অর্ডার লিস্ট: প্রফেশনাল ফিল্টার বাটন + কমপ্যাক্ট কার্ড ── */
+.rso-chips{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;margin-bottom:10px}
+.rso-chips button{padding:9px 4px!important;border-radius:12px!important;border:1.5px solid var(--fg)!important;background:var(--card);color:var(--fg)!important;font-size:12.5px!important;font-weight:800!important;text-align:center;box-shadow:0 2px 0 var(--fg);transition:transform .12s,box-shadow .12s}
+.rso-chips button:active{transform:translateY(2px);box-shadow:none}
+.rso-chips button.on{background:var(--fg)!important;color:var(--card)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+article.rsx.dd-card{border-radius:12px;margin-bottom:8px}
+article.rsx .rsx-hd{padding:4px 10px}
+article.rsx .rsx-hd p{line-height:1.25}
+article.rsx .rsx-hd .text-xs{font-size:10.5px}
+article.rsx .rsx-hd span.rounded-full{padding:2px 10px!important;font-size:10.5px!important}
+article.rsx .rsx-cust{padding:4px 10px 0;font-size:11.5px}
+article.rsx .ord-it{padding:3px 10px;gap:8px}
+article.rsx .ord-it-img{width:30px;height:30px;border-radius:7px}
+article.rsx .ord-it-n{font-size:11.5px;line-height:1.25}
+article.rsx .ord-it-q{font-size:10px;margin-top:0}
+article.rsx .ord-it-p{font-size:11px}
+article.rsx .ord-it::after{font-size:15px}
+article.rsx .rso-money{margin:2px 10px 4px;border-radius:9px}
+article.rsx .rso-money>div{padding:2px 4px}
+article.rsx .rso-money p{font-size:9px;line-height:1.3}
+article.rsx .rso-money b{font-size:11.5px;margin-top:0}
+article.rsx .opc-last{margin:0 10px 4px;padding:4px 8px;font-size:11px;gap:6px;border-radius:9px}
+article.rsx .opc-last small{font-size:9.5px}
+article.rsx .rsx-call,article.rsx .rsx-edit{margin:0 10px 4px;padding:5px 8px;font-size:11px;gap:6px;border-radius:9px;line-height:1.35}
+article.rsx .rsx-call b,article.rsx .rsx-edit b{font-size:11px}
+article.rsx .ob-line{height:34px}
+article.rsx .ob-node b{width:20px;height:20px;font-size:9px}
+article.rsx .ob-node em{font-size:9px}
+article.rsx .rd-cxl{margin:2px 10px 4px;padding:4px 9px;font-size:11px;border-radius:9px}
+article.rsx .rsx-upd{padding:0 10px 2px}
+article.rsx .rsx-upd button{padding:2px 9px;font-size:10px}
+article.rsx .ord-ft{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;padding:3px 10px 6px;border-top:1px dashed var(--border);margin-top:2px}
+article.rsx .ord-ft>div:first-child{display:block;min-width:0;flex:1}
+article.rsx .ord-ft-loc{font-size:10px;max-width:none}
+article.rsx .ord-ft-tot{font-size:13.5px;margin-top:0}
+article.rsx .ord-ft-btns{width:auto;margin:0;flex-wrap:nowrap;gap:5px;flex-shrink:0}
+article.rsx .ord-live{transform:none;height:26px;padding:0 8px 0 3px;font-size:10px}
+article.rsx .ord-live-ic{width:19px;height:19px;font-size:10px}
+article.rsx .ord-live-road{display:none}
+article.rsx .rsx-view{margin-left:0;padding:2px 10px 2px 3px;font-size:10.5px;gap:5px}
+article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 .sheet-overlay.inv-ov .inv-more{display:block;width:calc(100% - 32px);max-width:688px;margin:10px auto 0}
 </style>
 <div x-show="inv.open" x-effect="if(inv.open&&inv.order){const f=(myResellOrders||[]).find(o=>o.fbKey===inv.order.fbKey);if(f&&f!==inv.order)inv.order=f}" x-cloak class="sheet-overlay inv-ov" @click.self="inv.open=false" style="z-index:300">
@@ -6560,7 +6608,8 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
   <div @click="openOrderItem(it)" class="ord-it" title="বিস্তারিত দেখুন">
     <img :src="it.variantImg||(it.images&&it.images[0])||it.img||''" class="ord-it-img" onerror="this.onerror=null;this.src=DD_PH" alt=""/>
     <div class="flex-1 min-w-0"><p class="ord-it-n" x-text="it.name"></p><p class="ord-it-q" x-text="'×'+it.qty+(it.size||it.color?' · '+[it.size,it.color].filter(Boolean).join(', '):'')"></p>
-      <p class="rsx-is" x-show="it.itemStatus" :class="it.itemStatus" x-text="it.itemStatus==='returned'?'রিটার্ন (প্রফিট যোগ হয়নি)':it.itemStatus==='delivered'?'ডেলিভার্ড (প্রফিট ৳'+(Number(it.itemProfit)||0).toLocaleString()+')':'অপেক্ষায়'"></p></div>
+      <p class="rsx-is" x-show="it.itemStatus" :class="it.itemStatus" x-text="it.itemStatus==='returned'?'রিটার্ন (প্রফিট যোগ হয়নি)':it.itemStatus==='delivered'?'ডেলিভার্ড (প্রফিট ৳'+(Number(it.itemProfit)||0).toLocaleString()+')':'অপেক্ষায়'"></p>
+      <p class="rsx-is edited" x-show="it.editNote" x-text="'✏️ '+it.editNote"></p></div>
     <p class="ord-it-p" x-text="'৳'+((it.resellerSellPrice||it.price||0)*it.qty).toLocaleString()"></p>
   </div>
 </template>
@@ -6569,7 +6618,15 @@ div.ord-live{display:flex;align-items:center;gap:10px;margin:6px 12px;padding:7p
   <div><p>বিক্রয়</p><b x-text="'৳'+(o.total||0).toLocaleString()"></b></div>
   <div><p>প্রফিট</p><b class="pf" x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></b></div>
 </div>
-<div class="opc-last" x-show="o.trackLog.length||o.trackNote">
+<div class="rsx-call" x-show="o.callPub&&!['প্রসেসিং','পাঠানো হচ্ছে','ডেলিভার্ড'].includes(o.status)" :class="'t-'+(o.callTone||'warn')">
+  <i class="fa-solid fa-phone-volume" style="margin-top:2px"></i>
+  <div style="min-width:0"><b x-text="'কল আপডেট: '+(o.callStatus||'')"></b><p x-text="o.callPub"></p><small x-text="o.callAt?new Date(o.callAt).toLocaleString('bn-BD'):''"></small></div>
+</div>
+<div class="rsx-edit" x-show="o.editNote">
+  <i class="fa-solid fa-pen-to-square" style="margin-top:2px"></i>
+  <div style="min-width:0"><b>কাস্টমারের অনুরোধে অর্ডার পরিবর্তন</b><p x-text="o.editNote"></p><small x-text="o.editNoteAt?new Date(o.editNoteAt).toLocaleString('bn-BD'):''" style="opacity:.7;font-size:10.5px"></small></div>
+</div>
+<div class="opc-last" x-show="(o.trackLog.length||o.trackNote)&&!(o.callPub&&o.trackLog.length&&o.trackLog[o.trackLog.length-1].text===o.callPub&&!['প্রসেসিং','পাঠানো হচ্ছে','ডেলিভার্ড'].includes(o.status))">
   <i class="fa-solid fa-bell" style="color:var(--accent);margin-top:2px"></i>
   <div style="min-width:0"><p x-text="o.trackLog.length?o.trackLog[o.trackLog.length-1].text:o.trackNote"></p><small x-text="o.trackLog.length&&o.trackLog[o.trackLog.length-1].t?new Date(o.trackLog[o.trackLog.length-1].t).toLocaleString('bn-BD'):''"></small></div>
 </div>
