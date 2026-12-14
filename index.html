@@ -3037,6 +3037,52 @@ window.DD_CONFIG=window.DD_CONFIG||{renderUrl:'',keepAlive:true,frameBust:false}
 @media (prefers-reduced-motion:reduce){.rd-secure,.rd-gw,.rd-hero,.rd-lockline,.rd-steps,.rd-types>.rd-type,.rd-grp>.rd-type,.rd-pm,.rd-sum,.rd-send,.rd-custom,.rd-err,.rd-cta::after,.rd-stp.cur .rd-stp-n,.rd-bump b{animation:none!important}}
 </style>
 </head>
+<style id="mcx-css">
+.mcx-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;color:#fff;background:var(--hgrad);border-radius:18px;padding:13px 14px;box-shadow:0 6px 18px var(--shadow);position:relative;overflow:hidden;font-family:inherit}
+.mcx-entry:after{content:"";position:absolute;right:-26px;top:-36px;width:110px;height:110px;border-radius:50%;background:radial-gradient(var(--accent2),transparent 70%);opacity:.35}
+.mcx-eic{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:17px;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.08);z-index:1}
+.mcx-entry>div{flex:1;min-width:0;z-index:1}.mcx-entry b{display:block;font-size:15px;line-height:1.3}.mcx-entry small{display:block;font-size:12px;opacity:.75}
+.mcx-entry em{font-style:normal;font-size:9.5px;font-weight:700;background:#fff;color:var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.mcx-entry>i{font-size:12px;opacity:.7;z-index:1}
+.mcx-ov{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;justify-content:center}
+.mcx-pane{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;background:var(--bg);animation:mcxIn .22s ease}
+@keyframes mcxIn{from{opacity:0;transform:translateX(24px)}}
+.mcx-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--hgrad);color:#fff;flex:none}
+.mcx-rb{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:13px;cursor:pointer;flex:none}
+.mcx-ht{flex:1;min-width:0}.mcx-ht b{display:block;font-size:15.5px}.mcx-ht small{display:block;font-size:11.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcx-steps{display:flex;gap:6px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--border);flex:none}
+.mcx-steps div{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--fg3);border-top:3px solid var(--bg2);padding-top:5px}
+.mcx-steps div.on{color:var(--accent);border-color:var(--accent)}
+.mcx-steps span{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--bg2);font-size:9.5px;margin-right:4px}.mcx-steps .on span{background:var(--accent);color:#fff}
+.mcx-body{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.mcx-sec{font-size:12.5px;font-weight:700;color:var(--fg3);margin:16px 2px 8px;letter-spacing:.2px}
+.mcx-rate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcx-rate>div{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px 8px;text-align:center;box-shadow:0 2px 10px var(--shadow)}
+.mcx-rate i{color:var(--accent);font-size:15px}.mcx-rate small,.mcx-rate em{display:block;font-size:11.5px;color:var(--fg3);font-style:normal}.mcx-rate b{display:block;font-size:22px;line-height:1.25;color:var(--accent)}
+.mcx-hero{display:flex;align-items:center;gap:11px;width:100%;margin-top:10px;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px var(--shadow)}
+.mcx-hero>i:first-child{font-size:19px}.mcx-hero div{flex:1}.mcx-hero b{display:block;font-size:14.5px}.mcx-hero small{font-size:11.5px;opacity:.92}.mcx-hero>i:last-child{font-size:11px;opacity:.8}
+.mcx-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcx-tile{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--fg);box-shadow:0 2px 10px var(--shadow);transition:transform .12s}
+.mcx-tile:active,.mcx-li-main:active{transform:scale(.97)}
+.mcx-em{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg2);font-size:20px;line-height:1;margin-bottom:7px;font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.mcx-tile b{display:block;font-size:13px;line-height:1.35}.mcx-tile small{font-size:11px;color:var(--fg3)}
+.mcx-cb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:10px 12px}
+.mcx-cb .mcx-em{margin:0;width:36px;height:36px;font-size:18px}.mcx-cb b{font-size:14.5px}
+.mcx-li{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+.mcx-li-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--fg);box-shadow:0 2px 10px var(--shadow)}
+.mcx-n{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.mcx-li-main div{flex:1;min-width:0}.mcx-li-main b{display:block;font-size:13.5px}.mcx-li-main small{display:block;font-size:11.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcx-li-main>i{font-size:10.5px;color:var(--fg3)}
+.mcx-cpi{width:44px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--accent);font-size:15px;cursor:pointer;flex:none}
+.mcx-cpi.ok,.mcx-big.ok{background:#16A34A;border-color:#16A34A;color:#fff}
+.mcx-qf{background:var(--bg2);border:1px dashed var(--accent2);border-radius:14px;padding:10px;margin-bottom:12px}
+.mcx-qf p{font-size:11.5px;font-weight:600;color:var(--fg2);margin-bottom:7px}.mcx-qf p i{color:var(--accent)}
+.mcx-qf div{display:flex;gap:8px}.mcx-qf input{flex:1;min-width:0;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 10px;font:13.5px inherit;outline:0}
+.mcx-bub{background:var(--card);border:1px solid var(--border);border-radius:4px 16px 16px 16px;padding:3px;box-shadow:0 2px 10px var(--shadow)}
+.mcx-pre{white-space:pre-wrap;word-break:break-word;font:13.5px/1.7 inherit;padding:11px 12px;margin:0;color:var(--fg);font-family:inherit}
+.mcx-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px;margin-top:12px;font:700 14.5px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;text-decoration:none;box-shadow:0 5px 14px var(--shadow)}
+.mcx-big i{font-size:14px}.mcx-big.wa{background:#25D366}
+.mcx-empty{text-align:center;color:var(--fg3);font-size:13px;padding:24px 0}
+</style>
 <style id="dd-v5">
 /* footer: সাদা গ্যাপ বন্ধ + কম ফাঁকা */
 .dd-nopad{padding-bottom:0!important}
@@ -7638,6 +7684,34 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   </div>
                 </template>
 
+                <button type="button" class="mcx-entry" @click="mcOpen()"><span class="mcx-eic"><i class="fa-solid fa-comments"></i></span><div><b>মেসেজ সেন্টার<em>NEW</em></b><small>কাস্টমারকে পাঠানোর রেডি মেসেজ — এক ক্লিকে কপি</small></div><i class="fa-solid fa-chevron-right"></i></button>
+                <template x-if="mcShow">
+                  <div class="mcx-ov" @keydown.escape.window="mcClose()"><div class="mcx-pane">
+                    <div class="mcx-head"><button type="button" class="mcx-rb" @click="mcBack()" aria-label="পিছনে"><i class="fa-solid fa-arrow-left"></i></button><div class="mcx-ht"><b>মেসেজ সেন্টার</b><small x-text="mcSub"></small></div><button type="button" class="mcx-rb" @click="mcClose()" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button></div>
+                    <div class="mcx-steps"><div :class="mcStep>=1?'on':''"><span>1</span>ক্যাটাগরি</div><div :class="mcStep>=2?'on':''"><span>2</span>মেসেজ</div><div :class="mcStep>=3?'on':''"><span>3</span>কপি করুন</div></div>
+                    <div class="mcx-body">
+                      <template x-if="mcStep===1"><div>
+                        <div class="mcx-rate"><div><i class="fa-solid fa-city"></i><small>ঢাকার ভিতরে</small><b x-text="'৳'+shipRate('ঢাকা')"></b><em>১–২ দিন</em></div><div><i class="fa-solid fa-earth-asia"></i><small>ঢাকার বাইরে</small><b x-text="'৳'+shipRate('অন্যান্য')"></b><em>২–৩ দিন</em></div></div>
+                        <button type="button" x-show="mcFind('m1')" class="mcx-hero" @click="mcQuick('m1')"><i class="fa-solid fa-circle-check"></i><div><b>অর্ডার কনফার্ম করুন</b><small>নাম, ঠিকানা চেয়ে ফর্ম মেসেজ পাঠান</small></div><i class="fa-solid fa-chevron-right"></i></button>
+                        <p class="mcx-sec">অথবা ক্যাটাগরি বেছে নিন</p>
+                        <div class="mcx-g2"><template x-for="c in mcCats" :key="c.id"><button type="button" class="mcx-tile" @click="mcPickCat(c.id)"><span class="mcx-em" x-text="c.icon"></span><b x-text="c.name"></b><small x-text="c.items.length+'টি মেসেজ'"></small></button></template></div>
+                      </div></template>
+                      <template x-if="mcStep===2"><div>
+                        <div class="mcx-cb"><span class="mcx-em" x-text="mcCatObj?mcCatObj.icon:''"></span><b x-text="mcCatObj?mcCatObj.name:''"></b></div>
+                        <p class="mcx-sec">একটি মেসেজ বেছে নিন</p>
+                        <p class="mcx-empty" x-show="mcCatObj&&!mcCatObj.items.length">এই ক্যাটাগরিতে এখনো মেসেজ নেই</p>
+                        <template x-for="(m,n) in (mcCatObj?mcCatObj.items:[])" :key="m.id"><div class="mcx-li"><button type="button" class="mcx-li-main" @click="mcPick(m.id)"><span class="mcx-n" x-text="n+1"></span><div><b x-text="m.t"></b><small x-text="mcPrev(m.b)"></small></div><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="mcx-cpi" :class="mcRow===m.id?'ok':''" @click.stop="mcCopyItem(m)" title="সরাসরি কপি"><i class="fa-regular fa-copy" x-show="mcRow!==m.id"></i><i class="fa-solid fa-check" x-show="mcRow===m.id"></i></button></div></template>
+                      </div></template>
+                      <template x-if="mcStep===3"><div>
+                        <div class="mcx-qf" x-show="mcHasPh"><p><i class="fa-solid fa-bolt"></i> কুইক ফিল (ঐচ্ছিক) — ফাঁকা রাখলে ডিফল্ট মেসেজ কপি হবে</p><div><input type="text" placeholder="প্রোডাক্টের নাম" x-model="mcP"/><input type="text" inputmode="numeric" placeholder="দাম (৳)" x-model="mcM"/></div></div>
+                        <div class="mcx-bub"><pre class="mcx-pre" x-text="mcText"></pre></div>
+                        <button type="button" class="mcx-big" :class="mcOk?'ok':''" @click="mcCopy()"><i class="fa-regular fa-copy" x-show="!mcOk"></i><span x-text="mcOk?'কপি হয়েছে ✓':'কপি করুন'"></span></button>
+                        <a class="mcx-big wa" :href="mcWa()" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>WhatsApp-এ পাঠান</a>
+                      </div></template>
+                    </div>
+                  </div></div>
+                </template>
+
                 <div class="wv-grid">
                   <div class="wv-ic2"><i class="fa-solid fa-truck-fast"></i><b>ডেলিভারি চার্জ</b><span x-text="'ঢাকা ৳'+shipRate('ঢাকা')+' · বাইরে ৳'+shipRate('অন্যান্য')"></span></div>
                   <div class="wv-ic2"><i class="fa-solid fa-hand-holding-dollar"></i><b>পেমেন্ট</b><span>অগ্রিম ডেলিভারি চার্জ + বাকি ক্যাশ অন ডেলিভারি</span></div>
@@ -8078,7 +8152,7 @@ function App(){return{
   comingSoon:{open:false,label:''},
   helplineOpen:false,
   // ══ v5: লিংক, সার্চ, রিচার্জ, ফ্রিল্যান্সিং, কনটেন্ট ══
-  rcfg:{},learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:[],fbMyServiceOrders:[],
+  rcfg:{},mcShow:false,mcStep:1,mcCat:'',mcItem:'',mcP:'',mcM:'',mcOk:false,mcRow:'',learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:[],fbMyServiceOrders:[],
   sellLinkModal:{open:false,url:'',price:0,p:null,busy:false,saving:false,saveErr:''},
   resellBlocked:false,activeLinkRec:null,
   resellGate:false,rgPop:false,otpUi:{open:false,phone:'',purpose:'',step:'send',code:'',pin:'',pin2:'',busy:false,err:'',left:null,cool:0,resolve:null},
@@ -11547,6 +11621,41 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   get mkTitle(){const m=(this.rcfg&&this.rcfg.marketing)||{};return String(m.title||'').trim()||'আপনার মার্কেটিং কীভাবে করবেন'},
   get mkSub(){const m=(this.rcfg&&this.rcfg.marketing)||{};return String(m.sub||'').trim()||'মার্কেটিংয়ের ভিডিওগুলো দেখে শিখে নিন'},
   get mkVideos(){const m=(this.rcfg&&this.rcfg.marketing)||{};return this._arr(m.items).filter(v=>v&&v.active!==false&&this.ytId(v.url)).map(v=>{const id=this.ytId(v.url);return{id,title:String(v.title||'').trim(),thumb:(v.thumb&&this.safeUrl(v.thumb))||'https://img.youtube.com/vi/'+id+'/hqdefault.jpg',order:Number(v.order)||0}}).sort((a,b)=>a.order-b.order)},
+  // ══ মেসেজ সেন্টার (রিসেলার কাস্টমারকে পাঠানোর রেডি মেসেজ; অ্যাডমিন: রিসেলার কনটেন্ট → মেসেজ সেন্টার) ══
+  mcDef(){return [
+{id:'c1',icon:'✅',name:'অর্ডার কনফার্মেশন',active:true,items:[
+{id:'m1',t:'সম্পূর্ণ তথ্যসহ অর্ডার ফর্ম',active:true,b:'📦 অর্ডার করতে নিচের তথ্যগুলো দিন 👇\n\n🛍️ প্রোডাক্ট: {{product}}\n💰 দাম: {{price}} টাকা\n🔢 পরিমাণ: \n\n👤 আপনার নাম: \n📱 মোবাইল নম্বর: \n🏠 সম্পূর্ণ ঠিকানা (এলাকা, থানা, জেলা): \n\n🚚 ডেলিভারি চার্জ অগ্রিম দিলে অর্ডার কনফার্ম হবে। পেমেন্টের TrxID পাঠাবেন।\n\n🙏 ধন্যবাদ, Daily Deal-এর সাথে থাকার জন্য।'},
+{id:'m2',t:'শর্ট কনফার্মেশন মেসেজ',active:true,b:'🎉 অভিনন্দন! আপনার অর্ডারটি কনফার্ম হয়েছে ✅\n\n🛍️ প্রোডাক্ট: {{product}}\n💰 মোট দাম: {{price}} টাকা\n\n🚚 শীঘ্রই আপনার ঠিকানায় ডেলিভারি দেওয়া হবে। কুরিয়ার থেকে কল করলে রিসিভ করবেন 📞\n\n🙏 Daily Deal-এর সাথে থাকার জন্য ধন্যবাদ।'}]},
+{id:'c2',icon:'🚚',name:'ডেলিভারি সময় ও চার্জ',active:true,items:[
+{id:'m3',t:'ঢাকার ভিতরে চার্জ ও সময়',active:true,b:'🏙️ ঢাকার ভিতরে ডেলিভারি\n\n🚚 ডেলিভারি চার্জ: {{dhaka}} টাকা\n⏰ সময়: ১–২ কার্যদিবস\n\n✅ প্রোডাক্ট হাতে পেয়ে চেক করে বাকি টাকা পরিশোধ করুন।'},
+{id:'m4',t:'ঢাকার বাইরে চার্জ ও সময়',active:true,b:'🌍 ঢাকার বাইরে ডেলিভারি\n\n🚚 ডেলিভারি চার্জ: {{outside}} টাকা\n⏰ সময়: ২–৩ কার্যদিবস\n\n📞 কুরিয়ার অফিস থেকে কল করলে দ্রুত রিসিভ করবেন, তাহলে ডেলিভারি আরও তাড়াতাড়ি হবে।'},
+{id:'m5',t:'কম্বাইন্ড ডেলিভারি গাইড',active:true,b:'📦 একসাথে একাধিক প্রোডাক্ট নিলে\n\n✅ একই ঠিকানায় একসাথে অর্ডার করলে ডেলিভারি চার্জ একবারই প্রযোজ্য।\n\n🏙️ ঢাকার ভিতরে: {{dhaka}} টাকা\n🌍 ঢাকার বাইরে: {{outside}} টাকা\n\n💡 তাই একসাথে অর্ডার করলে আপনার খরচ কম হবে।'}]},
+{id:'c3',icon:'🏢',name:'কোম্পানি ও ঠিকানা',active:true,items:[
+{id:'m6',t:'কোম্পানির পরিচিতি',active:true,b:'🏢 Daily Deal পরিচিতি\n\n🛒 আমরা বাংলাদেশের একটি বিশ্বস্ত অনলাইন শপিং প্ল্যাটফর্ম।\n✅ মানসম্পন্ন ও অরিজিনাল পণ্য\n🚚 সারা বাংলাদেশে ক্যাশ অন ডেলিভারি\n🌐 ওয়েবসাইট: dailydeal.world\n\n🤝 আপনার বিশ্বাসই আমাদের শক্তি।'},
+{id:'m7',t:'অফিস / শপের ঠিকানা',active:true,b:'📍 আমাদের ঠিকানা\n\n🏬 Daily Deal\n🛣️ [অফিস/শপের পূর্ণ ঠিকানা লিখুন]\n⏰ খোলা: [সময় লিখুন]\n📞 হটলাইন: [নম্বর লিখুন]\n\n🙏 আসার আগে কল করে আসলে ভালো হয়।'}]},
+{id:'c4',icon:'💳',name:'পেমেন্ট ও রিটার্ন/ক্যান্সেল',active:true,items:[
+{id:'m8',t:'ক্যাশ অন ডেলিভারি ও অগ্রিম চার্জ',active:true,b:'💳 পেমেন্ট নিয়ম\n\n1️⃣ আগে ডেলিভারি চার্জ bKash/Nagad-এ অগ্রিম দিন\n2️⃣ বাকি টাকা প্রোডাক্ট হাতে পেয়ে ক্যাশ অন ডেলিভারিতে দিন 💵\n\n📲 পেমেন্ট করে TrxID পাঠান, আমরা সাথে সাথে অর্ডার কনফার্ম করব ✅'},
+{id:'m9',t:'প্রোডাক্ট চেক / রিটার্ন নিয়ম',active:true,b:'🔄 রিটার্ন ও চেক পলিসি\n\n👀 ডেলিভারম্যানের সামনেই প্রোডাক্ট চেক করে নিন\n❌ ভুল বা ড্যামেজ প্রোডাক্ট হলে সাথে সাথে রিটার্ন করুন\n⏳ কোনো সমস্যা হলে ২৪ ঘণ্টার মধ্যে আমাদের জানান\n🚫 ব্যবহার করা প্রোডাক্ট রিটার্নযোগ্য নয়\n\n🙏 আপনার সন্তুষ্টিই আমাদের অগ্রাধিকার।'}]}
+]},
+  get mcCats(){const m=this.rcfg&&this.rcfg.msgCenter,c=m&&this._arr(m.cats);if(!c||!c.length)return this.mcDef();return c.filter(x=>x&&x.active!==false&&String(x.name||'').trim()).map(x=>({...x,items:this._arr(x.items).filter(i=>i&&i.active!==false&&String(i.t||'').trim()&&String(i.b||'').trim())}))},
+  get mcCatObj(){return this.mcCats.find(c=>c.id===this.mcCat)||null},
+  mcFind(id){for(const c of this.mcCats){const i=c.items.find(x=>x.id===id);if(i)return{i,c}}return null},
+  get mcItemObj(){const f=this.mcFind(this.mcItem);return f?f.i:null},
+  get mcHasPh(){const i=this.mcItemObj;return !!i&&/\{\{(product|price)\}\}/.test(i.b)},
+  get mcText(){const i=this.mcItemObj;return i?this.mcFill(i.b):''},
+  get mcSub(){return this.mcStep===1?'কী পাঠাতে চান বেছে নিন':this.mcStep===2?(this.mcCatObj?this.mcCatObj.name:''):(this.mcItemObj?this.mcItemObj.t:'')},
+  mcFill(b){return String(b||'').replace(/\{\{product\}\}/g,String(this.mcP||'').trim()||'[প্রোডাক্টের নাম]').replace(/\{\{price\}\}/g,String(this.mcM||'').trim()||'[দাম]').replace(/\{\{dhaka\}\}/g,this.shipRate('ঢাকা')).replace(/\{\{outside\}\}/g,this.shipRate('অন্যান্য'))},
+  mcPrev(b){return String(b||'').replace(/\{\{\w+\}\}/g,'…').split('\n').filter(x=>x.trim()).slice(0,2).join(' ')},
+  mcOpen(){this.mcShow=true;this.mcStep=1;this.mcCat='';this.mcItem='';this.mcOk=false;this.mcRow='';try{document.body.style.overflow='hidden'}catch(e){}},
+  mcClose(){this.mcShow=false;try{document.body.style.overflow=''}catch(e){}},
+  mcBack(){if(this.mcStep===1)return this.mcClose();this.mcStep--;if(this.mcStep===1)this.mcCat=''},
+  mcPickCat(id){this.mcCat=id;this.mcStep=2},
+  mcPick(id){this.mcItem=id;this.mcOk=false;this.mcStep=3},
+  mcQuick(id){const f=this.mcFind(id);if(!f)return;this.mcCat=f.c.id;this.mcItem=id;this.mcOk=false;this.mcStep=3},
+  mcWa(){return 'https://wa.me/?text='+encodeURIComponent(this.mcText)},
+  _mcClip(t,cb){const done=()=>{try{cb()}catch(e){}};const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}catch(e){}done()};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb()},
+  mcCopy(){this._mcClip(this.mcText,()=>{this.mcOk=true;setTimeout(()=>{this.mcOk=false},1800)})},
+  mcCopyItem(m){const id=m.id;this._mcClip(this.mcFill(m.b),()=>{this.mcRow=id;setTimeout(()=>{if(this.mcRow===id)this.mcRow=''},1600)})},
   openWorkVideo(){this.mkPlay=null;this.wvQ=-1;this.pageKey='workvideo';this.resellSubTab='page';try{window.scrollTo({top:0})}catch(e){}},
   get wvFaq(){
     const sd=this.shipRate('ঢাকা'),so=this.shipRate('অন্যান্য'),w=this.wdPol;
