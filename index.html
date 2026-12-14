@@ -39,6 +39,40 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)setT
 setInterval(function(){if(!document.hidden)run()},600000);
 }catch(e){}})();</script>
 <script id="dd-app-early">(function(){try{if(/DailyDealApp\//.test(navigator.userAgent||"")){document.documentElement.setAttribute("data-dd-app","1")}}catch(e){}})();</script>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"/>
+<script id="dd-app-fresh">
+/* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
+(function(){
+  var B='20261214-3';window.__ddBuild=B;
+  var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
+  if(!APP)return;
+  /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
+  function check(){try{
+    var u=location.origin+location.pathname,q=location.search.replace(/([?&])_dd[vc]=[^&]*&?/g,'$1').replace(/[?&]$/,'');
+    fetch(u+(q?q+'&':'?')+'_ddc='+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      var m=/window\.__ddBuild\s*=\s*'([^']+)'/.exec(t||'');
+      if(!m||m[1]===B)return;
+      var k='ddFreshTried';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);
+      location.replace(u+(q?q+'&':'?')+'_ddv='+encodeURIComponent(m[1])+location.hash);
+    }).catch(function(){});
+  }catch(e){}}
+  if(document.readyState==='complete')setTimeout(check,1200);else window.addEventListener('load',function(){setTimeout(check,1200)});
+  /* ২) পুরনো লোডিং স্ক্রিন (স্বাগতম… ড্যাশবোর্ড প্রস্তুত করা হচ্ছে…) অ্যাপে দেখাবে না */
+  function isLoader(t){return t.length<700&&/ড্যাশবোর্ড/.test(t)&&/প্রস্তুত করা হচ্ছে|সাজানো হচ্ছে/.test(t)&&/স্বাগতম/.test(t)}
+  function kill(n){try{
+    var best=null;
+    for(var e=n;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
+      var t=e.textContent||'';if(t.length>=700)break;
+      if(isLoader(t)){best=e;var cs=getComputedStyle(e);if(cs.position==='fixed'||cs.position==='absolute')break}
+    }
+    if(best)best.style.setProperty('display','none','important');
+  }catch(e){}}
+  function scan(n){if(!n||n.nodeType!==1)return;var t=n.textContent||'';if(t.length<700&&isLoader(t))kill(n);else if(n.children&&n.children.length&&t.length<20000){
+    var c=n.querySelectorAll('div,section,main,aside');for(var i=0;i<c.length&&i<400;i++){var x=c[i],xt=x.textContent||'';if(xt.length<700&&isLoader(xt)){kill(x);break}}}}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)scan(a[j]);if(ms[i].type==='characterData')scan(ms[i].target.parentElement)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+  var n=0,iv=setInterval(function(){scan(document.body);if(++n>40)clearInterval(iv)},500);
+})();
+</script>
 
 <title x-text="(settings.siteName||'Daily Deal')+' | রিসেলিং প্ল্যাটফর্ম – Online Reselling Bangladesh'">Daily Deal | রিসেলিং প্ল্যাটফর্ম – Online Reselling Bangladesh</title>
 <meta name="description" content="Daily Deal — বাংলাদেশের অন্যতম সেরা অনলাইন রিসেলিং প্ল্যাটফর্ম। কম দামে পণ্য নিয়ে নিজের দামে বিক্রি করুন, ঘরে বসে আয় করুন। প্রবাসীদের জন্য সারা বিশ্বে পণ্য ডেলিভারি, দ্রুত ডেলিভারি ও ১০০% অরিজিনাল পণ্য। Online reselling platform in Bangladesh with worldwide delivery for expats."/>
