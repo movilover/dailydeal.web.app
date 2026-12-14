@@ -3312,6 +3312,8 @@ body{width:100%;min-height:100vh;min-height:100dvh;overflow-x:clip!important}
      ভেতরের সবকিছু (পণ্য + রিসেলার ডাটা) তৈরি হলেই সঙ্গে সঙ্গে সরে গিয়ে সাইট দেখায়। */
   var box=el.querySelector('.dd-sp-slow'), t0=Date.now(), MIN=350, SETTLE=150, SLOW=5000, MAX=15000, rdyAt=0;
   box.querySelector('button').onclick=function(){ location.reload(); };
+  /* অ্যাপে: নেটিভ স্প্ল্যাশ সরিয়ে দাও, যাতে শুধু এই ওয়েব লোডারটাই দেখা যায় (দুটো আলাদা লোডিং নয়) */
+  try{ if(/DailyDealApp\//.test(navigator.userAgent||'')) requestAnimationFrame(function(){requestAnimationFrame(function(){try{DDApp.pageReady()}catch(e){}})}); }catch(e){}
   function app(){ try{ return (window.Alpine&&Alpine.$data)?Alpine.$data(document.documentElement):null }catch(e){ return null } }
   function ready(){
     var D=app(); if(!D||D.loading!==false) return false;
@@ -3320,6 +3322,10 @@ body{width:100%;min-height:100vh;min-height:100dvh;overflow-x:clip!important}
     else{
       var rp='';try{rp=localStorage.getItem('dd_reseller_session')||''}catch(e){}
       if(rp&&Date.now()-t0<6000) return false;   /* সেভ করা রিসেলার সেশন এখনো লোড হচ্ছে */
+    }
+    if(Date.now()-t0<3000){
+      var g=window.__ddGot||{},K={btn:'dd_c_btns',cat:'dd_c_cats',sec:'dd_c_secs',set:'dd_c_set'};
+      for(var k in K){ var c=null;try{c=localStorage.getItem(K[k])}catch(e){} if(!g[k]&&!c) return false; }
     }
     var m=document.querySelector('main');
     if(m&&m.innerText.trim().length<20) return false;
@@ -3614,6 +3620,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
 <script>
 (function(){
   try{
+    return; /* সবকিছু একসাথে আসবে — ধাপে ধাপে পপ-ইন বন্ধ */
     if(!('IntersectionObserver' in window)||!('MutationObserver' in window)) return;
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var RULES=[
@@ -9253,10 +9260,10 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       this._captureReferral();this._refLanding();
       window.$db.listenResellerConfig(c=>{this.rcfg=c||{};try{localStorage.setItem('dd_c_rcfg',JSON.stringify(c||{}))}catch(e){}this._checkRPop()});
       window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0))});
-      window.$db.listenCategories(cats=>{this._stage('cat',()=>{this.fbCategories=cats;try{localStorage.setItem('dd_c_cats',JSON.stringify(cats))}catch(e){}})});window.$db.listenIntlConfig(c=>{this.intlCfg=c||{}});window.$db.listenReviews(r=>{this.fbReviews=r});
-      window.$db.listenSections(sections=>{this._stage('sec',()=>{this.fbSections=sections.filter(s=>s.active!==false);this.secLoaded=true;try{localStorage.setItem('dd_c_secs',JSON.stringify(this.fbSections))}catch(e){}})});
+      window.$db.listenCategories(cats=>{(window.__ddGot=window.__ddGot||{}).cat=1;this._stage('cat',()=>{this.fbCategories=cats;try{localStorage.setItem('dd_c_cats',JSON.stringify(cats))}catch(e){}})});window.$db.listenIntlConfig(c=>{this.intlCfg=c||{}});window.$db.listenReviews(r=>{this.fbReviews=r});
+      window.$db.listenSections(sections=>{(window.__ddGot=window.__ddGot||{}).sec=1;this._stage('sec',()=>{this.fbSections=sections.filter(s=>s.active!==false);this.secLoaded=true;try{localStorage.setItem('dd_c_secs',JSON.stringify(this.fbSections))}catch(e){}})});
       setTimeout(()=>{this.prodsFull=true;this.secLoaded=true},9000);
-      window.$db.listenCustomButtons(btns=>{this.customButtons=btns.filter(b=>b.active!==false);try{localStorage.setItem('dd_c_btns',JSON.stringify(this.customButtons))}catch(e){}});
+      window.$db.listenCustomButtons(btns=>{(window.__ddGot=window.__ddGot||{}).btn=1;this.customButtons=btns.filter(b=>b.active!==false);try{localStorage.setItem('dd_c_btns',JSON.stringify(this.customButtons))}catch(e){}});
       window.$db.listenPinnedProducts(pins=>{const ks=pins.map(p=>p.productKey||p.fbKey).filter(Boolean);this.pinnedProductKeys=ks;try{localStorage.setItem('dd_pin_keys',JSON.stringify(ks))}catch(e){}this._homePins(ks)});
       try{window.$db.listenHangerProducts&&window.$db.listenHangerProducts(l=>{const ks=l.map(x=>x.k);this.hangerKeys=ks;try{localStorage.setItem('dd_hanger_keys',JSON.stringify(ks))}catch(e){}this._hangerLoad(ks)})}catch(e){}
       window.$auth.authReady.then(async()=>{
@@ -9274,7 +9281,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
         this.$watch('activeTab',v=>{if(v==='orders')this.refreshOrders()});
         let _rt=0;setInterval(()=>{_rt++;if(document.hidden)return;const _act=(this.myOrders||[]).some(o=>!['ডেলিভার্ড','বাতিল'].includes(o.status));if(this.activeTab==='orders'||(_act&&_rt%3===0))this.refreshOrders()},10000);window.addEventListener('focus',()=>{this.refreshOrders()});window.addEventListener('online',()=>{this.refreshOrders()});
       });
-      window.$db.listenSettings(s=>{this._stage('set',()=>{
+      window.$db.listenSettings(s=>{(window.__ddGot=window.__ddGot||{}).set=1;this._stage('set',()=>{
         Object.assign(this.settings,s.settings||{},this._bannerDefaults(s.settings));
         if(s.banners&&s.banners.length)this.banners=s.banners;else this.banners=[];
         if(s.theme){this.activeTheme=s.theme;localStorage.setItem('dd_theme',s.theme)}
