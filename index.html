@@ -7710,7 +7710,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <div class="space-y-3">
               <template x-for="m in myResellerMessages" :key="m.fbKey">
                 <div class="dd-card p-4">
-                  <div class="flex items-center gap-2 mb-1.5"><i class="fa-solid fa-envelope text-xs" style="color:var(--accent)"></i><p class="text-xs font-bold" style="color:var(--fg)">Admin</p><p class="text-xs ml-auto" style="color:var(--fg3)" x-text="new Date(m.timestamp).toLocaleString('bn-BD')"></p></div>
+                  <div class="flex items-center gap-2 mb-1.5 flex-wrap"><i class="fa-solid fa-envelope text-xs" style="color:var(--accent)"></i><p class="text-xs font-bold" style="color:var(--fg)">Admin</p><button type="button" x-show="msgOid(m)" @click="openMsgOrder(m)" class="msg-oid" :title="'অর্ডার #'+msgOid(m)+' — ইনভয়েস দেখুন'"><i class="fa-solid fa-eye"></i><span x-text="'#'+msgOid(m)"></span></button><p class="text-xs ml-auto" style="color:var(--fg3)" x-text="new Date(m.timestamp).toLocaleString('bn-BD')"></p></div>
                   <p x-show="['bonus','deduct'].includes(m.kind)" class="text-sm font-bold mb-1" :style="m.kind==='deduct'?'color:#B91C1C':'color:#15803D'" x-text="(m.kind==='deduct'?'⚠️ ':'🎁 ')+(m.title||'বার্তা')"></p>
                   <p x-show="['booking','processing','shipped','cancel','referral'].includes(m.kind)" class="text-sm font-bold mb-1" :style="'color:'+msgColor(m.kind)"><i class="fa-solid mr-1" :class="msgIcon(m.kind)"></i><span x-text="m.title||'বার্তা'"></span></p>
                   <p class="text-sm" style="color:var(--fg2);white-space:pre-wrap" x-text="m.text"></p>
@@ -8786,6 +8786,8 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     if(m&&m.fbKey)this._bonusHidden=[...(this._bonusHidden||[]),m.fbKey];
     this.bonusTick++;
   },
+  msgOid(m){const s=(m&&m.orderId)||((String((m&&m.title)||'')+' '+String((m&&m.text)||'')).match(/#(\d+)/)||[])[1];return s?String(s):''},
+  openMsgOrder(m){const id=this.msgOid(m);const o=(this.fbMyResellOrders||[]).find(x=>String(x.id)===id)||(this.fbMyOrders||[]).find(x=>String(x.id)===id);if(!o){this.showToast('এই অর্ডারের ইনভয়েস পাওয়া যায়নি','error');return}this.showInvoice(o)},
   get myResellerMessages(){const cut=Date.now()-7*864e5;return this.fbResellerMessages.filter(m=>m.resellerPhone===this.resellSession&&(Number(m.timestamp)||Date.parse(m.timestamp)||Date.now())>=cut).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
   /* ৭ দিনের পুরনো নিজের মেসেজ ফায়ারবেস থেকে মুছে ফেলা (স্টোরেজ বাঁচাতে) */
   _rmPurge(ms){const now=Date.now();if(this._rmAt&&now-this._rmAt<600000)return;this._rmAt=now;const cut=now-7*864e5;(ms||[]).filter(m=>m&&m.fbKey&&m.resellerPhone===this.resellSession&&(Number(m.timestamp)||0)>0&&Number(m.timestamp)<cut).slice(0,25).forEach(m=>{try{window.$db.delMyMsg(m.fbKey).catch(()=>{})}catch(e){}})},
@@ -8793,7 +8795,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   _bookMsg(o){try{if(!o||!this.resellSession||o.resellerPhone!==this.resellSession)return;window.$db.pushMyBooking({resellerPhone:this.resellSession,kind:'booking',orderId:o.id,title:'Daily Deal: অর্ডার বুকিং সফল ✅',text:'আপনার অর্ডার #'+o.id+' সফলভাবে বুক হয়েছে।\nকাস্টমার: '+(o.customerName||'')+(o.phone?' ('+o.phone+')':'')+'\nমোট: ৳'+(Number(o.total)||0)+'\n\nআমরা যাচাই শুরু করছি — প্রসেসিং ও পাঠানোর আপডেট এখানেই পাবেন।',timestamp:Date.now()}).catch(()=>{})}catch(e){}},
   msgIcon(k){return ({booking:'fa-circle-check',processing:'fa-gears',shipped:'fa-truck-fast',cancel:'fa-circle-xmark',delivered:'fa-circle-check',return:'fa-rotate-left',info:'fa-bell',rejected:'fa-circle-xmark',referral:'fa-user-plus',deduct:'fa-triangle-exclamation',bonus:'fa-gift'})[k]||'fa-envelope'},
   msgColor(k){return ({booking:'#16A34A',processing:'#D97706',shipped:'#2563EB',cancel:'#DC2626',referral:'#7C3AED',deduct:'#B91C1C',bonus:'#15803D'})[k]||'#0F8F7A'},
-  get rhPill(){void this.bonusTick;if(!this.resellSession)return null;const K=['booking','processing','shipped','cancel','referral','delivered','return','info','rejected'],cut=Date.now()-864e5;let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_pill_seen')||'[]')}catch(e){}return (this.fbResellerMessages||[]).filter(m=>m&&m.resellerPhone===this.resellSession&&K.includes(m.kind)&&(Number(m.timestamp)||0)>=cut&&!seen.includes(m.fbKey)).sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0))[0]||null},
+  get rhPill(){return null},
   dismissPill(m){try{if(!m||!m.fbKey)return;let seen=[];try{seen=JSON.parse(localStorage.getItem('dd_pill_seen')||'[]')}catch(e){}seen.push(m.fbKey);localStorage.setItem('dd_pill_seen',JSON.stringify(seen.slice(-60)))}catch(e){}this.bonusTick++},
   get myWalletTx(){return this.fbWalletTx.filter(t=>t.resellerPhone===this.resellSession).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
   get unseenTxCount(){return Math.max(0,this.myWalletTx.filter(t=>t.type!=='withdrawal'&&t.wallet!=='referral').length-this.lastSeenTxCount)},
@@ -14376,6 +14378,8 @@ button.rgm-clr{margin-top:8px;border:0;background:none;color:#B91C1C;font:700 11
 .rgm-drop.tall .rgm-dt b{font-size:15px}
 .rgm-drop.tall .rgm-dt small{font-size:12px}
 .rgm-drop.tall .rgm-pv{width:64px;height:64px;margin:8px auto 0;border-radius:12px}
+.msg-oid{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;border:1px solid var(--accent);background:var(--accentL);color:var(--accent);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.msg-oid i{font-size:11px}
 /* প্রিমিয়াম হালকা রঙিন আলো: নোটিফিকেশন বক্স ও প্রোফাইল কার্ডের চারপাশে ঘোরে */
 @property --rxa{syntax:'<angle>';inherits:false;initial-value:0deg}
 .rx-glow{position:relative;isolation:isolate}
