@@ -3134,6 +3134,46 @@ window.DD_CONFIG=window.DD_CONFIG||{renderUrl:'',keepAlive:true,frameBust:false}
 .dp-drawer button i{width:32px;height:32px;border-radius:10px;background:#FFF1EA;color:#E84E1B;display:grid;place-items:center;font-size:14px}
 .dp-drawer hr{border:0;border-top:1px solid #EFE7DF;margin:8px 18px}
 </style>
+<style>
+.fm-wrap{padding-bottom:84px}.fm-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.fm-top b{display:block;font-size:16px;color:var(--fg)}.fm-top small{font-size:11px;color:var(--fg3)}
+.fm-back{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg2);cursor:pointer}
+.fm-seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--bg2);margin-bottom:12px}.fm-seg button{flex:1;padding:10px;border:0;border-radius:12px;background:none;color:var(--fg3);font-weight:700;font-size:12px;cursor:pointer}.fm-seg button.on{background:var(--accent);color:#fff}
+.fm-post,.fm-card,.fm-ord{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-top:12px}.fm-post{cursor:pointer}
+.fm-post h3,.fm-h{font-size:14px;font-weight:700;color:var(--fg);margin-bottom:10px}.fm-post h3 i,.fm-h i{color:#16A34A;margin-right:6px}.fm-h.c{text-align:center}
+.fm-post img,.fm-ban{width:100%;border-radius:10px;display:block;object-fit:cover;background:var(--bg2)}
+.fm-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;font-size:12px;color:var(--fg2)}.fm-prov i{color:#16A34A;margin-right:5px}.fm-price b{color:var(--accent)}
+.fm-btn{width:100%;padding:12px;border:0;border-radius:10px;background:#22C55E;color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin-top:6px}.fm-btn:disabled{opacity:.6}
+.fm-lbl{font-size:12px;font-weight:700;color:var(--fg3);padding-bottom:6px;border-bottom:1px solid var(--border);margin:10px 0}.fm-desc{font-size:13.5px;line-height:1.75;color:var(--fg2);white-space:pre-line;margin-bottom:14px}
+.fm-l{display:block;font-size:12.5px;font-weight:700;color:var(--fg2);margin:12px 0 6px}.fm-l em{color:#EC4899;font-style:normal}.fm-in{width:100%;padding:13px 12px;border:0;border-radius:8px;background:var(--bg2);color:var(--fg);font-size:14px}.fm-ok{font-size:12px;color:var(--fg2)}.fm-ok i{color:#16A34A}
+.fm-note{font-size:12px;line-height:1.6;color:var(--fg3);font-style:italic}.fm-note.c{text-align:center;color:#B91C1C;margin-top:8px}.fm-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;color:var(--fg2)}.fm-row b{color:var(--fg);text-align:right}
+.fm-total{text-align:center;font-size:24px;font-weight:800;color:#EC4899;margin:14px 0}
+.fm-empty{text-align:center;padding:48px 0;color:var(--fg3)}.fm-empty i{font-size:38px;opacity:.3;display:block;margin-bottom:10px}
+.fm-ord{display:flex;justify-content:space-between;align-items:center;gap:10px}.fm-ord b{font-size:13px;display:block}.fm-ord small{display:block;font-size:11px;color:var(--fg3);margin-top:2px}
+.fm-st{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#FEF3C7;color:#B45309;white-space:nowrap}.fm-st.approved,.fm-st.completed{background:#DCFCE7;color:#15803D}.fm-st.rejected{background:#FEE2E2;color:#B91C1C}
+.fm-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:70;display:flex;background:var(--card);border-top:1px solid var(--border);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px var(--shadow);padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))}
+.fm-nav button{flex:1;border:0;background:none;color:var(--fg3);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.fm-nav button i{font-size:19px}.fm-nav button.on{color:var(--accent)}
+</style>
+<style>
+.sw-root{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:900;background:var(--bg,#F6F1EC);display:flex;flex-direction:column;font-family:'Hind Siliguri',sans-serif;color:var(--fg)}
+.sw-head{flex:0 0 auto;height:64px;background:linear-gradient(135deg,#1c1008,#3a2416);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box;border-bottom:2px solid var(--accent)}
+.sw-burger{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:18px;cursor:pointer}
+.sw-logo{display:flex;align-items:center;gap:9px;margin-right:auto}.sw-logo i{width:36px;height:36px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-size:17px}.sw-logo b{font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:800;line-height:1.1}.sw-logo b em{font-style:normal;color:var(--accent)}.sw-logo small{display:block;font-family:'Hind Siliguri',sans-serif;font-size:10px;font-weight:500;opacity:.7}
+.sw-user{display:flex;align-items:center;gap:8px}.sw-user span{background:#C99A1E;color:#fff;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:800}.sw-user button{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:20px;cursor:pointer}
+.sw-main{flex:1 1 auto;overflow-y:auto;padding:12px 14px 96px;-webkit-overflow-scrolling:touch}
+.sw-backrow{border:0;background:none;color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;padding:4px 2px 8px}
+.fm-intro p{font-size:13.5px;line-height:1.8;color:var(--fg2)}.fm-intro{margin-top:0}
+.sw-nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px))}
+.sw-nav button{flex:1;border:0;background:none;color:var(--fg3);font-size:11.5px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.sw-nav button i{font-size:19px}.sw-nav button.on{color:var(--accent)}
+.sw-ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:5}
+.sw-side{position:absolute;top:0;bottom:0;left:0;width:78%;max-width:320px;background:var(--card);z-index:6;transform:translateX(-102%);transition:transform .25s;padding-top:calc(78px + env(safe-area-inset-top,0px));box-shadow:4px 0 24px rgba(0,0,0,.25)}.sw-side.open{transform:none}
+.sw-side button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 18px;border:0;background:none;font-size:15px;font-weight:600;color:var(--fg);cursor:pointer;text-align:left}.sw-side button i{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);display:grid;place-items:center;font-size:15px}
+.sw-root .fm-btn{background:var(--accent);border-radius:14px;padding:13px;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 30%,transparent)}.sw-root .fm-post,.sw-root .fm-card,.sw-root .fm-ord{border-radius:20px}
+.sw-root .v5-chip{background:var(--card);border:1px solid var(--border);color:var(--fg2)}.sw-root .v5-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sw-root .pill-scroll{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.sw-root .fm-post h3 i,.sw-root .fm-h i,.sw-root .fm-prov i,.sw-root .fm-ok i{color:var(--accent)}.sw-root .fm-total{color:var(--accent)}.sw-root .fm-l em{color:var(--accent)}
+.sw-root .fm-in{border-radius:12px;border:1px solid var(--border)}
+.sw-pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.sw-pm button{border:1.5px solid var(--border);background:var(--card);border-radius:14px;padding:10px 4px;font-size:12px;font-weight:700;color:var(--fg2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}.sw-pm button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card));color:var(--accent)}.sw-pm .pm-logo{width:40px;height:40px;border-radius:12px}.sw-pm .bal{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px}
+</style>
 </head>
 <style id="mcx-css">
 .mcx-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;color:#fff;background:var(--hgrad);border-radius:18px;padding:13px 14px;box-shadow:0 6px 18px var(--shadow);position:relative;overflow:hidden;font-family:inherit}
@@ -7852,40 +7892,56 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
           </div></div>
         </template>
 
-        <!-- ══ v5: FREELANCING MARKETPLACE ══ -->
+        <!-- ══ FREELANCING MARKETPLACE (v7: আলাদা ফুল-স্ক্রিন SmartWork-স্টাইল সেকশন) ══ -->
         <template x-if="resellSubTab==='freelance'">
-          <div class="space-y-3">
-            <div class="flex items-center gap-2">
-              <button @click="svcStep?(svcStep==='order'?svcStep='detail':(svcStep='',svcView=null)):resellSubTab='home'" class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
-              <p class="section-title" style="margin:0">ফ্রিল্যান্সিং মার্কেটপ্লেস</p>
-            </div>
-            <template x-if="!svcStep">
-              <div class="space-y-3">
-                <div class="flex gap-2 p-1 rounded-2xl" style="background:var(--bg2)">
-                  <button @click="svcTab='list'" class="flex-1 py-2 rounded-xl text-xs font-bold" :style="svcTab==='list'?'background:var(--accent);color:#fff':'color:var(--fg3)'">সার্ভিসসমূহ</button>
-                  <button @click="svcTab='orders'" class="flex-1 py-2 rounded-xl text-xs font-bold" :style="svcTab==='orders'?'background:var(--accent);color:#fff':'color:var(--fg3)'">আমার অর্ডার</button>
-                </div>
+          <template x-teleport="body">
+          <div class="sw-root" @keydown.escape.window="svcMenu=false">
+            <header class="sw-head">
+              <button class="sw-burger" @click="svcMenu=true" aria-label="মেনু"><i class="fa-solid fa-bars"></i></button>
+              <div class="sw-logo"><i class="fa-solid fa-bag-shopping"></i><b>Daily Deal <em>World</em><small>ফ্রিল্যান্সিং মার্কেটপ্লেস</small></b></div>
+              <div class="sw-user"><span x-text="'৳'+walletAvail.toLocaleString()"></span><button @click="svcStep='';svcView=null;svcTab='orders'" aria-label="প্রোফাইল"><i class="fa-regular fa-circle-user"></i></button></div>
+            </header>
+            <div class="sw-ov" x-show="svcMenu" x-transition.opacity @click="svcMenu=false" style="display:none"></div>
+            <aside class="sw-side" :class="svcMenu?'open':''">
+              <button type="button" @click="svcMenu=false;svcStep='';svcView=null;svcTab='list'"><i class="fa-solid fa-house"></i>Home</button>
+              <button type="button" @click="svcMenu=false;svcStep='';svcView=null;svcTab='about'"><i class="fa-solid fa-circle-info"></i>About Us</button>
+              <button type="button" @click="svcMenu=false;svcStep='';svcView=null;svcTab='orders'"><i class="fa-solid fa-list"></i>My Orders</button>
+              <button type="button" @click="svcMenu=false;svcStep='';svcView=null;resellSubTab='home'"><i class="fa-solid fa-basket-shopping"></i>Reseller Dashboard</button>
+            </aside>
+            <main class="sw-main">
+            <template x-if="svcStep">
+              <button class="sw-backrow" @click="svcBack()"><i class="fa-solid fa-arrow-left"></i> ফিরে যান</button>
+            </template>
+            <template x-if="!svcStep&&svcTab==='about'">
+              <div class="fm-card"><h3 class="fm-h c">About Us</h3><p class="fm-desc">আপনার বিজনেস এবং ডিজিটাল মার্কেটিং রিলেটেড সকল ধরনের সার্ভিস পাচ্ছেন এই প্ল্যাটফর্ম থেকে। এখানে পাচ্ছেন দক্ষ ফ্রিল্যান্সারদের মাধ্যমে প্রফেশনাল লেভেলের কাজ করিয়ে নেওয়ার সুযোগ। অর্ডার করার পর আমাদের টিম আপনার সাথে যোগাযোগ করে সার্ভিসটি ডেলিভারি দেবে।</p></div>
+            </template>
+            <template x-if="!svcStep&&svcTab!=='about'">
+              <div>
                 <template x-if="svcTab==='list'">
-                  <div class="space-y-3">
+                  <div class="fm-card fm-intro"><p>আপনার বিজনেস এবং ডিজিটাল মার্কেটিং রিলেটেড সকল ধরনের সার্ভিস পাচ্ছেন এই প্ল্যাটফর্ম থেকে। দক্ষ ফ্রিল্যান্সারদের মাধ্যমে প্রফেশনাল লেভেলের কাজ করিয়ে নিন, সরাসরি অর্ডার করুন।</p></div>
+                </template>
+                <template x-if="svcTab==='orders'"><h3 class="fm-h" style="margin:12px 4px 0"><i class="fa-solid fa-list"></i>My Orders</h3></template>
+                <template x-if="svcTab==='list'">
+                  <div>
                     <div class="pill-scroll"><button class="v5-chip" :class="svcCat==='সব'?'on':''" @click="svcCat='সব'">সব</button><template x-for="c in svcCats" :key="c"><button class="v5-chip" :class="svcCat===c?'on':''" @click="svcCat=c" x-text="c"></button></template></div>
-                    <div x-show="svcFiltered.length===0" class="text-center py-12" style="color:var(--fg3)"><i class="fa-solid fa-briefcase text-4xl mb-3 opacity-30"></i><p class="text-sm">এখনো কোনো সার্ভিস নেই</p></div>
+                    <div x-show="svcFiltered.length===0" class="fm-empty"><i class="fa-solid fa-briefcase"></i><p>এখনো কোনো সার্ভিস নেই</p></div>
                     <template x-for="s in svcFiltered" :key="s.fbKey">
-                      <div class="dd-card p-3 space-y-2">
-                        <p class="text-sm font-bold"><i class="fa-solid fa-briefcase mr-1" style="color:var(--accent)"></i><span x-text="s.title"></span></p>
-                        <img x-show="s.banner" :src="s.banner" class="v5-svc-img" loading="lazy"/>
-                        <p class="text-xs" style="color:var(--fg2)"><span x-text="s.provider"></span><span x-show="s.provider"> | </span>TK <b style="color:var(--accent)" x-text="s.unitPrice"></b> Per <span x-text="s.unitLabel||'Unit'"></span></p>
-                        <button @click="openSvc(s)" class="btn-primary w-full" style="justify-content:center;padding:10px">সার্ভিস ডিটেইলস ›</button>
-                      </div>
+                      <article class="fm-post" @click="openSvc(s)">
+                        <h3><i class="fa-solid fa-briefcase"></i><span x-text="s.title"></span></h3>
+                        <img x-show="s.banner" :src="s.banner" loading="lazy" alt="">
+                        <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="s.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="s.unitPrice"></b> Per <span x-text="s.unitLabel||'Unit'"></span></span></div>
+                        <button class="fm-btn" type="button">Service details <i class="fa-solid fa-chevron-right"></i></button>
+                      </article>
                     </template>
                   </div>
                 </template>
                 <template x-if="svcTab==='orders'">
-                  <div class="space-y-2">
-                    <div x-show="myServiceOrders.length===0" class="text-center py-10" style="color:var(--fg3)"><p class="text-xs">কোনো অর্ডার নেই</p></div>
+                  <div>
+                    <div x-show="myServiceOrders.length===0" class="fm-empty"><i class="fa-solid fa-receipt"></i><p>কোনো অর্ডার নেই</p></div>
                     <template x-for="o in myServiceOrders" :key="o.fbKey">
-                      <div class="dd-card p-3 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><p class="text-xs font-bold truncate" x-text="o.title"></p><p class="text-xs" style="color:var(--fg3)" x-text="o.qty+' × ৳'+o.unitPrice+' · '+new Date(o.requestedAt).toLocaleDateString('bn-BD')"></p><p class="text-xs" style="color:#B91C1C" x-show="o.status==='rejected'&&o.note" x-text="'কারণ: '+o.note"></p></div>
-                        <div class="text-right flex-shrink-0"><p class="font-mono text-sm font-bold" x-text="'৳'+o.total"></p><span class="text-xs font-bold px-2.5 py-0.5 rounded-full" :style="o.status==='pending'?'background:#FFF7ED;color:#C2410C':o.status==='rejected'?'background:#FEF2F2;color:#B91C1C':o.status==='processing'?'background:#EFF6FF;color:#1D4ED8':'background:#F0FDF4;color:#15803D'" x-text="o.status==='pending'?'পেন্ডিং':o.status==='processing'?'প্রসেসিং':o.status==='completed'?'সম্পন্ন':'বাতিল'"></span></div>
+                      <div class="fm-ord">
+                        <div><b x-text="o.title"></b><small x-text="o.qty+' × ৳'+o.unitPrice+' = ৳'+(o.total||0)+' · '+new Date(o.requestedAt).toLocaleDateString('bn-BD')"></small><small style="color:#B91C1C" x-show="o.status==='rejected'&&o.note" x-text="'কারণ: '+o.note"></small></div>
+                        <span class="fm-st" :class="o.status" x-text="o.status==='approved'||o.status==='completed'?'সম্পন্ন':o.status==='rejected'?'বাতিল':'পেন্ডিং'"></span>
                       </div>
                     </template>
                   </div>
@@ -7893,27 +7949,65 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               </div>
             </template>
             <template x-if="svcStep==='detail'&&svcView">
-              <div class="dd-card p-3 space-y-3">
-                <p class="text-sm font-bold" x-text="svcView.title"></p>
-                <img x-show="svcView.banner" :src="svcView.banner" class="v5-svc-img"/>
-                <p class="text-xs" style="color:var(--fg2)"><span x-text="svcView.provider"></span><span x-show="svcView.provider"> | </span>TK <b style="color:var(--accent)" x-text="svcView.unitPrice"></b> Per <span x-text="svcView.unitLabel||'Unit'"></span></p>
-                <p class="text-xs font-bold pt-2" style="color:var(--fg3);border-top:1px solid var(--border)">Service Details</p>
-                <p class="text-sm leading-relaxed" style="white-space:pre-line;color:var(--fg2)" x-text="svcView.details||'বিস্তারিত শীঘ্রই যোগ হবে।'"></p>
-                <button @click="svcStep='order'" class="btn-primary w-full" style="justify-content:center">Order Now ›</button>
+              <div class="fm-card">
+                <h3 class="fm-h"><i class="fa-solid fa-briefcase"></i><span x-text="svcView.title"></span></h3>
+                <img x-show="svcView.banner" :src="svcView.banner" class="fm-ban" alt="">
+                <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="svcView.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="svcView.unitPrice"></b> Per <span x-text="svcView.unitLabel||'Unit'"></span></span></div>
+                <p class="fm-lbl">Service Details</p>
+                <p class="fm-desc" x-text="svcView.details||'বিস্তারিত শীঘ্রই যোগ হবে।'"></p>
+                <button class="fm-btn" @click="svcStep='order'">Order Now <i class="fa-solid fa-chevron-right"></i></button>
               </div>
             </template>
             <template x-if="svcStep==='order'&&svcView">
-              <div class="dd-card p-4 space-y-3">
-                <p class="text-sm font-bold" x-text="svcView.title"></p>
-                <div><label class="dd-label">Contact/WhatsApp No. *</label><input class="dd-input" type="tel" inputmode="numeric" x-model="svcContact" placeholder="01XXXXXXXXX"/></div>
-                <div><label class="dd-label">Price</label><input class="dd-input" disabled :value="svcView.unitPrice+' Taka Per '+(svcView.unitLabel||'Unit')"/></div>
-                <div><label class="dd-label">Quantity *</label><input class="dd-input" type="number" inputmode="numeric" :min="svcView.minQty||1" :max="svcView.maxQty||100000" x-model.number="svcQty"/><p class="text-xs mt-1" style="color:var(--fg3)" x-text="'সর্বনিম্ন '+(svcView.minQty||1)+' · সর্বোচ্চ '+(svcView.maxQty||100000)"></p></div>
-                <div><label class="dd-label">Total Price</label><input class="dd-input" disabled :value="svcTotal"/><p class="text-xs mt-1" style="color:var(--fg3)">উপলব্ধ ব্যালেন্স: <b x-text="'৳'+walletAvail.toLocaleString()"></b></p></div>
-                <button @click="submitServiceOrder()" :disabled="svcBusy" class="btn-primary w-full" style="justify-content:center"><span x-show="svcBusy"><i class="fa-solid fa-spinner fa-spin mr-2"></i>অপেক্ষা করুন...</span><span x-show="!svcBusy">Pay Now</span></button>
-                <p class="text-xs text-center" style="color:var(--fg3)">অর্ডার এপ্রুভ হলে আপনার ব্যালেন্স থেকে টাকা কাটা হবে।</p>
+              <div class="fm-card">
+                <h3 class="fm-h"><i class="fa-solid fa-briefcase"></i><span x-text="svcView.title"></span></h3>
+                <p class="fm-ok"><i class="fa-solid fa-circle-check"></i> Tk <span x-text="svcView.unitPrice"></span> Per <span x-text="svcView.unitLabel||'Unit'"></span></p>
+                <p class="fm-lbl">Order Details</p>
+                <label class="fm-l">Contact/WhatsApp No. <em>*</em></label><input class="fm-in" type="tel" inputmode="numeric" maxlength="11" x-model="svcContact" placeholder="01XXXXXXXXX"/>
+                <label class="fm-l">Price <em>*</em></label><input class="fm-in" disabled :value="svcView.unitPrice+' Taka Per '+(svcView.unitLabel||'Unit')"/>
+                <label class="fm-l">Quantity <em>*</em></label>
+                <template x-if="svcQtyOpts.length"><select class="fm-in" x-model.number="svcQty"><template x-for="n in svcQtyOpts" :key="n"><option :value="n" x-text="n+' '+(svcView.unitLabel||'Unit')" :selected="n===svcQty"></option></template></select></template>
+                <template x-if="!svcQtyOpts.length"><input class="fm-in" type="number" inputmode="numeric" :min="svcView.minQty||1" :max="svcView.maxQty||100000" x-model.number="svcQty"/></template>
+                <label class="fm-l">Total Price <em>*</em></label><input class="fm-in" disabled :value="svcTotal"/>
+                <button class="fm-btn" @click="svcGoPay()">Pay Now</button>
               </div>
             </template>
+            <template x-if="svcStep==='pay'&&svcView">
+              <div class="fm-card">
+                <h3 class="fm-h c">পেমেন্ট করুন</h3>
+                <p class="fm-note">পেমেন্ট করার পর আপনার সাথে যোগাযোগ করে সার্ভিসটি ডেলিভারি দেওয়া হবে। কোনো কারণে সার্ভিসটি ডেলিভারি না হলে ২৪ ঘণ্টার মধ্যে আপনার পেমেন্টটি রিফান্ড করা হবে।</p>
+                <p class="fm-lbl">Payment Details</p>
+                <div class="fm-row"><span>Service</span><b x-text="svcView.title"></b></div>
+                <div class="fm-row"><span>Quantity</span><b x-text="svcQty+' '+(svcView.unitLabel||'Unit')"></b></div>
+                <div class="fm-row"><span>Rate</span><b x-text="'৳'+svcView.unitPrice+' / '+(svcView.unitLabel||'Unit')"></b></div>
+                <div class="fm-total">TK. <span x-text="svcTotal"></span></div>
+                <p class="fm-lbl">পেমেন্ট মেথড বেছে নিন</p>
+                <div class="sw-pm">
+                  <button type="button" :class="svcPay==='balance'?'on':''" @click="svcPay='balance'"><span class="bal"><i class="fa-solid fa-wallet"></i></span>ব্যালেন্স<small x-text="'৳'+walletAvail.toLocaleString()"></small></button>
+                  <template x-for="pm in payMethods" :key="'sp'+pm.id"><button type="button" :class="svcPay===pm.id?'on':''" @click="svcPay=pm.id"><span class="pm-logo"><img x-show="pm.logo" :src="pm.logo" alt=""/><b x-show="!pm.logo" :style="'background:'+pm.c" x-text="pm.label.slice(0,1)"></b></span><span x-text="pm.label"></span></button></template>
+                </div>
+                <template x-if="svcPay==='balance'">
+                  <div><p class="fm-note" x-show="svcTotal<=walletAvail">অর্ডার এপ্রুভ হলে আপনার ব্যালেন্স থেকে ৳<span x-text="svcTotal"></span> কাটা হবে।</p><p class="fm-note c" x-show="svcTotal>walletAvail">ব্যালেন্স অপর্যাপ্ত — অ্যাড ব্যালেন্স করুন অথবা অনলাইন পেমেন্ট বেছে নিন।</p></div>
+                </template>
+                <template x-if="svcPay!=='balance'&&svcPm">
+                  <div>
+                    <div class="pay-detail" :style="'--pmc:'+svcPm.c"><div class="pay-detail-h"><span class="pm-logo"><img x-show="svcPm.logo" :src="svcPm.logo" alt=""/></span><div><p x-text="svcPm.label+' — পেমেন্ট নম্বর'"></p><small x-text="_isBankPm(svcPm)?'এই ব্যাংক অ্যাকাউন্টে টাকা জমা দিন':'এই নম্বরে Send Money করুন'"></small></div></div><div class="pay-num"><b x-text="svcPm.num||'নম্বর শীঘ্রই যোগ হবে'"></b><button type="button" x-show="svcPm.num" class="pm-copy" @click="copyNum(svcPm.num,$el)" aria-label="কপি"><i class="fa-regular fa-copy"></i></button></div><p class="pay-amt">পাঠাতে হবে <b x-text="'৳'+svcTotal"></b> — পেমেন্টের পর নিচে TrxID লিখুন।</p></div>
+                    <label class="fm-l" x-text="_isBankPm(svcPm)?'যে অ্যাকাউন্ট থেকে পাঠিয়েছেন *':'যে নম্বর থেকে পাঠিয়েছেন *'"></label><input class="fm-in" inputmode="tel" x-model="svcSender" placeholder="01XXXXXXXXX" autocomplete="off"/>
+                    <label class="fm-l">ট্রানজেকশন আইডি (TrxID) *</label><input class="fm-in" x-model="svcTrx" placeholder="TrxID এখানে লিখুন" autocapitalize="characters" autocomplete="off"/>
+                  </div>
+                </template>
+                <button class="fm-btn" style="margin-top:14px" :disabled="svcBusy" @click="submitServiceOrder()"><span x-show="svcBusy"><i class="fa-solid fa-spinner fa-spin"></i> অপেক্ষা করুন...</span><span x-show="!svcBusy" x-text="svcPay==='balance'?'ব্যালেন্স থেকে পেমেন্ট করুন':'পেমেন্ট নিশ্চিত করুন'"></span></button>
+              </div>
+            </template>
+            </main>
+            <nav class="sw-nav">
+              <button :class="!svcStep&&svcTab!=='orders'?'on':''" @click="svcStep='';svcView=null;svcTab='list'"><i class="fa-solid fa-house"></i>Home</button>
+              <button @click="svcStep='';svcView=null;resellSubTab='home'"><i class="fa-solid fa-basket-shopping"></i>Reseller</button>
+              <button @click="svcStep='';svcView=null;openRecharge()"><i class="fa-solid fa-mobile-screen"></i>Recharge</button>
+              <button :class="!svcStep&&svcTab==='orders'?'on':''" @click="svcStep='';svcView=null;svcTab='orders'"><i class="fa-solid fa-user"></i>Orders</button>
+            </nav>
           </div>
+          </template>
         </template>
 
         <!-- ══ v5: CONTENT PAGES (ই-কমার্স / প্রিন্ট / গাইডলাইন / ভিডিও / FAQ) ══ -->
@@ -8431,7 +8525,7 @@ function App(){return{
     {id:'robi',label:'রবি',en:'Robi',types:['Pre-Paid','Post-Paid'],pre:['018']},
     {id:'tt',label:'টেলিটক',en:'Teletalk',types:['Pre-Paid','Post-Paid'],pre:['015']},
   ],
-  svcCat:'সব',svcView:null,svcStep:'',svcQty:1,svcContact:'',svcBusy:false,svcTab:'list',
+  svcCat:'সব',svcMenu:false,svcPay:'balance',svcSender:'',svcTrx:'',svcView:null,svcStep:'',svcQty:1,svcContact:'',svcBusy:false,svcTab:'list',
   pageKey:'',faqOpen:-1,wvQ:-1,mkPlay:null,rlName:'',rlSlow:false,ecomMsg:'',
   lightbox:'',
   processingOrder:false,
@@ -11916,22 +12010,29 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     }catch(e){this.showToast(e&&e.message==='insufficient'?'Daily Pay ব্যালেন্স অপর্যাপ্ত!':e&&e.message==='timeout'?'নেটওয়ার্ক ধীর — আবার চেষ্টা করুন':'ব্যর্থ! আবার চেষ্টা করুন','error')}
     this.rechargeBusy=false},
   // ── ফ্রিল্যান্সিং মার্কেটপ্লেস ──
-  get svcActive(){return this.fbServices.filter(s=>s.active!==false)},
+  get svcActive(){const a=this.fbServices.filter(s=>s.active!==false);return (this.fbServices.length===0)?[({fbKey:'demo',demo:true,title:'ফেইসবুক বুস্টিং সার্ভিস',cat:'Boosting',providerName:'Shakil Ahmed',provider:'Shakil Ahmed | Expert Level',unitPrice:155,unitLabel:'Dollar',minQty:7,maxQty:100,banner:'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20450%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231D4ED8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E3A8A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20y%3D%22370%22%20width%3D%22800%22%20height%3D%2280%22%20fill%3D%22%23FBBF24%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22150%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%20fill%3D%22%23FBBF24%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%AB%E0%A7%87%E0%A6%B8%E0%A6%AC%E0%A7%81%E0%A6%95%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%3C/text%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%95%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A7%87%E0%A6%87%E0%A6%A8%20%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AD%E0%A6%BF%E0%A6%B8%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%22260%22%20width%3D%22500%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22304%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%23DC2626%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A7%A7%E0%A7%A6%E0%A7%A6%25%20%E0%A6%B0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%B2%20%E0%A6%A1%E0%A6%B2%E0%A6%BE%E0%A6%B0%E0%A7%87%20%E0%A6%AC%E0%A7%81%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%82%20%E0%A6%A8%E0%A6%BF%E0%A6%B6%E0%A7%8D%E0%A6%9A%E0%A6%BF%E0%A6%A4%3C/text%3E%3Ctext%20x%3D%22400%22%20y%3D%22420%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%231E3A8A%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%B8%E0%A6%BE%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BF%20%E0%A6%93%20%E0%A6%AC%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%A1%E0%A6%BF%E0%A6%82%20%E0%A6%AC%E0%A6%BE%E0%A6%A1%E0%A6%BC%E0%A6%BE%E0%A6%A4%E0%A7%87%20%E0%A6%86%E0%A6%9C%E0%A6%87%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A7%81%E0%A6%A8%3C/text%3E%3C/svg%3E',details:'📢 আমাদের ফেইসবুক অ্যাড ক্যাম্পেইন সার্ভিস 💼\n\nঅর্ডার প্লেস করার পর আপনার সাথে যোগাযোগ করে বিস্তারিত আলোচনা করে সঠিক টার্গেট সেটআপ করে বুস্ট করে দেবো।\n\n🎯 আপনার বিজ্ঞাপন পৌঁছাবে সঠিক কাস্টমারের কাছে\n\n🔹 অডিয়েন্স রিসার্চের মাধ্যমে টার্গেটেড মার্কেটিং\n🔹 বুস্টিং-এর চেয়ে আরও ভালো রেজাল্ট গ্যারান্টি\n🔹 প্রফেশনাল সেটআপ ও ক্যাম্পেইন ম্যানেজমেন্ট\n🔹 ১০০% রিয়েল ডলার ব্যবহার নিশ্চিত\n\n🚀 ব্যবসার বিক্রি ও ব্র্যান্ডিং বাড়াতে আজই অর্ডার করুন!'})]:a},
   get svcCats(){return [...new Set(this.svcActive.map(s=>s.cat).filter(Boolean))]},
   get svcFiltered(){return this.svcCat==='সব'?this.svcActive:this.svcActive.filter(s=>s.cat===this.svcCat)},
   get svcTotal(){const s=this.svcView;return s?(Number(s.unitPrice)||0)*(Number(this.svcQty)||0):0},
   openSvc(s){this.svcView=s;this.svcStep='detail';this.svcQty=Number(s.minQty)||1;this.svcContact=''},
+  get svcPm(){return this.payMethods.find(m=>m.id===this.svcPay)||null},
+  get svcQtyOpts(){const s=this.svcView;if(!s)return[];const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(mx-mn>300)return[];const a=[];for(let n=mn;n<=mx;n++)a.push(n);return a},
+  svcBack(){if(this.svcStep==='pay')this.svcStep='order';else if(this.svcStep==='order')this.svcStep='detail';else if(this.svcStep){this.svcStep='';this.svcView=null}else this.resellSubTab='home'},
+  svcGoPay(){const s=this.svcView;if(!s)return;const q=Number(this.svcQty);if(!/^01[0-9]{9}$/.test(String(this.svcContact).trim()))return this.showToast('সঠিক ১১ ডিজিটের যোগাযোগ/হোয়াটসঅ্যাপ নম্বর দিন!','error');const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(!q||q<mn||q>mx)return this.showToast('পরিমাণ '+mn+' থেকে '+mx+' এর মধ্যে হতে হবে','error');this.svcPay='balance';this.svcSender='';this.svcTrx='';this.svcStep='pay'},
   async submitServiceOrder(){
     if(this.featBlock('freelance'))return;
-    const s=this.svcView;if(!s)return;const q=Number(this.svcQty);
+    const s=this.svcView;if(!s)return;if(s.demo){this.showToast('এটি ডেমো পোস্ট — আসল অর্ডার যাবে না। অ্যাডমিন থেকে সার্ভিস যোগ করুন।','success');this.svcStep='';this.svcView=null;return}const q=Number(this.svcQty);
     if(!/^01[0-9]{9}$/.test(String(this.svcContact).trim()))return this.showToast('সঠিক ১১ ডিজিটের যোগাযোগ/হোয়াটসঅ্যাপ নম্বর দিন!','error');
     const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;
     if(!q||q<mn||q>mx)return this.showToast('পরিমাণ '+mn+' থেকে '+mx+' এর মধ্যে হতে হবে','error');
-    if(this.svcTotal>this.walletAvail)return this.showToast('পর্যাপ্ত ব্যালেন্স নেই! আগে ব্যালেন্স অ্যাড করুন','error');
-    if(!(await this.otpStepUp('service')))return this.showToast('ফোন যাচাই সম্পন্ন হয়নি','error');
+    const online=this.svcPay!=='balance',pm=this.svcPm;
+    if(online){if(!pm)return this.showToast('পেমেন্ট মেথড বেছে নিন','error');if(!this.svcSender.trim()||this.svcSender.trim().length<6)return this.showToast('যে নম্বর/অ্যাকাউন্ট থেকে পাঠিয়েছেন সেটি দিন','error');if(this.svcTrx.trim().length<6)return this.showToast('সঠিক TrxID দিন','error')}
+    else{
+    if(this.svcTotal>this.walletAvail)return this.showToast('পর্যাপ্ত ব্যালেন্স নেই! ব্যালেন্স অ্যাড করুন অথবা অনলাইন পেমেন্ট বেছে নিন','error');
+    if(!(await this.otpStepUp('service')))return this.showToast('ফোন যাচাই সম্পন্ন হয়নি','error')}
     this.svcBusy=true;
     try{
-      await window.$db.pushServiceOrder({resellerPhone:this.resellSession,serviceKey:s.fbKey,title:s.title,unitPrice:Number(s.unitPrice),unitLabel:s.unitLabel||'',qty:q,total:this.svcTotal,contact:this.svcContact.trim(),status:'pending',requestedAt:Date.now()});
+      await window.$db.pushServiceOrder({resellerPhone:this.resellSession,serviceKey:s.fbKey,title:s.title,unitPrice:Number(s.unitPrice),unitLabel:s.unitLabel||'',qty:q,total:this.svcTotal,contact:this.svcContact.trim(),provider:s.provider||'',payMode:online?'online':'balance',payMethod:online?pm.label:'ব্যালেন্স',payMethodId:online?pm.id:'balance',trxId:online?this.svcTrx.trim().toUpperCase():'',senderNo:online?this.svcSender.trim():'',status:'pending',requestedAt:Date.now()});
       this.showToast('অর্ডার পাঠানো হয়েছে ✅','success');this.svcStep='';this.svcView=null;this.svcTab='orders';
     }catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন','error')}
     this.svcBusy=false;
