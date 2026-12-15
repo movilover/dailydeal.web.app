@@ -9695,7 +9695,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   async _loadBdProducts(){const ph=this.resellSession;if(!ph||this.resellStatus!=='approved'||this._bdFor===ph)return;this._bdFor=ph;
     try{try{await window.$auth.authReady}catch(e){}const v=await window.$db.getOnce('bdProducts');
       if(v===null||typeof v!=='object'){if(v===null)this._bdFor='';return}
-      const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&p.active!==false);
+      const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false&&p.supplierInStock!==false&&Number(p.stock)!==0);
       if(this.resellSession===ph)this.bdProds=this._normProds(arr)}catch(e){this._bdFor=''}},
   _dropBd(){this.bdProds=[];this._bdFor=''},
   _mergeProds(list){if(!list||!list.length)return;const m=new Map((this.fbProducts||[]).map(p=>[p.fbKey,p]));list.forEach(p=>m.set(p.fbKey,p));this.fbProducts=[...m.values()].sort((a,b)=>this._ts(b)-this._ts(a))},
