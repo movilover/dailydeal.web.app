@@ -9699,7 +9699,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   async _loadBdProducts(){const ph=this.resellSession;if(!ph||this.resellStatus!=='approved'||this._bdFor===ph)return;this._bdFor=ph;
     try{try{await window.$auth.authReady}catch(e){}const rr=await window.$db.getBd();this.bdErr=rr.err||'';const v=rr.v;
       if(rr.err){console.warn('[BD] bdProducts লোড হয়নি:',rr.err);this._bdFor='';return}
-      if(v===null||typeof v!=='object'){this._bdFor='';return}
+      if(v===null||typeof v!=='object'){this._bdFor='';if(v===null)this.bdProds=[];return}
       const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false&&p.supplierInStock!==false&&Number(p.stock)!==0);
       if(this.resellSession===ph)this.bdProds=this._normProds(arr);if(!this._bdTimer)this._bdTimer=setInterval(()=>{if(document.visibilityState==='visible'&&this.resellStatus==='approved'){this._bdFor='';this._loadBdProducts()}},90000)}catch(e){this._bdFor=''}},
   _dropBd(){this.bdProds=[];this._bdFor='';if(this._bdTimer){clearInterval(this._bdTimer);this._bdTimer=0}},
