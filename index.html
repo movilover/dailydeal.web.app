@@ -31,7 +31,7 @@
   if(RESUME)document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,800)});
 }catch(e){}})();
 </script>
-<meta name="dd-build" content="20261215-2"/>
+<meta name="dd-build" content="20261217-2"/>
 <script id="dd-selfupdate">(function(){try{
 /* অ্যাপ/ব্রাউজারে পুরনো ক্যাশ হওয়া পেজ ধরা: সার্ভারের নতুন ভার্সন থাকলে একবার নিজে রিফ্রেশ হয় (প্রতি নতুন ভার্সনে সর্বোচ্চ ১ বার) */
 var m=document.querySelector('meta[name="dd-build"]');if(!m)return;var B=m.content;
@@ -67,7 +67,7 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script id="dd-app-fresh">
 /* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
 (function(){
-  var B='20261215-2';window.__ddBuild=B;
+  var B='20261217-2';window.__ddBuild=B;
   var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
   if(!APP)return;
   /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
@@ -93,8 +93,8 @@ setInterval(function(){if(!document.hidden)run()},600000);
   }catch(e){}}
   function scan(n){if(!n||n.nodeType!==1)return;var t=n.textContent||'';if(t.length<700&&isLoader(t))kill(n);else if(n.children&&n.children.length&&t.length<20000){
     var c=n.querySelectorAll('div,section,main,aside');for(var i=0;i<c.length&&i<400;i++){var x=c[i],xt=x.textContent||'';if(xt.length<700&&isLoader(xt)){kill(x);break}}}}
-  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)scan(a[j]);if(ms[i].type==='characterData')scan(ms[i].target.parentElement)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
-  var n=0,iv=setInterval(function(){scan(document.body);if(++n>40)clearInterval(iv)},500);
+  var _mo;try{_mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)scan(a[j]);if(ms[i].type==='characterData')scan(ms[i].target.parentElement)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+  var n=0,iv=setInterval(function(){scan(document.body);if(++n>40){clearInterval(iv);try{_mo&&_mo.disconnect()}catch(e){}}},500);
 })();
 </script>
 
@@ -294,7 +294,11 @@ window.$db={pushReview:async(d)=>{await authReady;const cu=auth.currentUser;cons
     return null;
   },
 listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])}),
-  getBd:()=>new Promise(async(res)=>{try{const s=await get(ref(db,'bdProducts'));res({v:s.exists()?s.val():null})}catch(e){res({err:String((e&&(e.code||e.message))||e)})}}),
+  getBd:()=>new Promise(async(res)=>{let done=false;const fin=r=>{if(!done){done=true;clearTimeout(tm);res(r)}};
+  const rest=async()=>{const r=await _cfgRest('bdProducts');if(r)fin({v:r.v})};
+  const tm=setTimeout(rest,4000);   /* অ্যাপ WebView-এ SDK আটকালে ৪ সেকেন্ডে REST দিয়ে আনা */
+  try{const s=await get(ref(db,'bdProducts'));fin({v:s.exists()?s.val():null})}catch(e){await rest();fin({err:String((e&&(e.code||e.message))||e)})}
+  setTimeout(()=>fin({err:'timeout'}),30000)}),
   getOnce:(path)=>new Promise(async(res)=>{try{const s=await get(ref(db,path));res(s.exists()?s.val():null)}catch(e){res(null)}}),
   healReferralIndex:async(code,phone)=>{try{const s=await get(ref(db,'referralCodes/'+code));if(!s.exists())await set(ref(db,'referralCodes/'+code),{resellerPhone:phone})}catch(e){}},
   lookupReferralOwner:async(code)=>{if(!code)return null;const v=await window.$db.getOnce('referralCodes/'+code);return v&&v.resellerPhone?{fbKey:v.resellerPhone}:null},
@@ -4298,7 +4302,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <div class="ivx-thead"><span>পণ্য</span><span>মোট</span></div>
         <template x-for="it in inv.order.items||[]" :key="it.id">
           <div class="ivx-row">
-            <div class="ivx-pimg"><img :src="it.variantImg||it.img||(it.images&&it.images[0])||''" onerror="this.style.opacity=0" alt=""/></div>
+            <div class="ivx-pimg"><img loading="lazy" decoding="async" :src="it.variantImg||it.img||(it.images&&it.images[0])||''" onerror="this.style.opacity=0" alt=""/></div>
             <div class="ivx-pinfo">
               <p class="n" x-text="it.name"></p>
               <p class="q" x-text="[it.size?'সাইজ: '+it.size:'',it.color?'কালার: '+it.color:'','×'+it.qty+' · ৳'+(it.resellerSellPrice||it.price||0).toLocaleString()].filter(Boolean).join(' · ')"></p>
@@ -4534,7 +4538,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="yt-ov" x-show="ytV" x-cloak @click.self="ytClose()" @keydown.escape.window="ytClose()">
   <div class="yt-card" role="dialog" aria-modal="true" aria-label="প্রোডাক্ট ভিডিও">
     <div class="yt-top">
-      <div class="yt-tt"><span class="yt-tic"><i class="fa-brands fa-youtube"></i></span><div style="min-width:0"><p x-text="ytV?ytV.name:''"></p><small>প্রোডাক্ট ভিডিও</small></div></div>
+      <div class="yt-tt"><span class="yt-tic yt-logo"><img :src="ddLogo()" alt="" onerror="this.style.display='none'"/></span><div style="min-width:0"><p>ডেইলি ডিল ওয়ার্ল্ড</p><small x-text="ytV?ytV.name:''"></small></div></div>
       <button type="button" class="yt-x" @click="ytClose()" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="yt-frame"><iframe x-show="ytV&&ytV.id" :src="ytV&&ytV.id?('https://www.youtube-nocookie.com/embed/'+ytV.id+'?autoplay=1&rel=0&modestbranding=1&playsinline=1'):''" title="প্রোডাক্ট ভিডিও" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video x-show="ytV&&ytV.src" :src="ytV&&ytV.src?ytV.src:''" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video></div>
@@ -5584,7 +5588,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
       <div class="space-y-3">
         <template x-for="(it,i) in cart" :key="i">
           <div class="dd-card flex items-center gap-3 p-3">
-            <img :src="it.variantImg||it.images?.[0]||it.img||''" class="w-16 h-16 rounded-xl object-cover flex-shrink-0" style="background:var(--bg2)" onerror="this.onerror=null;this.src=DD_PH"/>
+            <img loading="lazy" decoding="async" :src="it.variantImg||it.images?.[0]||it.img||''" class="w-16 h-16 rounded-xl object-cover flex-shrink-0" style="background:var(--bg2)" onerror="this.onerror=null;this.src=DD_PH"/>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold leading-tight" style="color:var(--fg)" x-text="it.name"></p>
               <p x-show="vLabel(it)" class="text-xs mt-0.5 font-bold" style="color:var(--accent)" x-text="vLabel(it)"></p>
@@ -6034,7 +6038,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <td x-text="(o.items||[]).reduce((a,it)=>a+(Number(it.qty)||0),0)+' টি'"></td>
             <td><b x-text="'৳'+ordTotal(o).toLocaleString()"></b></td>
             <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status||'—'"></span></td>
-            <td><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
+            <td><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
           </tr>
         </template>
       </tbody>
@@ -6047,11 +6051,11 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <div @click="open=!open" class="flex items-center justify-between px-3 py-2" style="background:var(--bg2);border-bottom:1px solid var(--border);cursor:pointer">
           <div><p class="font-mono text-xs font-bold" style="color:var(--fg)">#<span x-text="o.id"></span></p><p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="o.date"></p></div>
           <span class="text-xs font-bold px-3 py-1 rounded-full" :class="{'chip-pending':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','chip-processing':o.status==='প্রসেসিং','chip-outfordelivery':o.status==='পাঠানো হচ্ছে','chip-delivered':o.status==='ডেলিভার্ড','chip-cancelled':o.status==='বাতিল'}" x-text="o.status==='ডেলিভার্ড'?'কমপ্লিট ✓':o.status"></span>
-          <button type="button" x-show="o.status==='বাতিল'" x-cloak @click.stop="delMyOrder(o)" class="ord-x" title="ডিলিট করুন"><i class="fa-solid fa-trash"></i></button><button type="button" class="ivx-thumb" @click.stop="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button><i class="fa-solid fa-chevron-down ord-chev" :style="open?'transform:rotate(180deg)':''"></i>
+          <button type="button" x-show="o.status==='বাতিল'" x-cloak @click.stop="delMyOrder(o)" class="ord-x" title="ডিলিট করুন"><i class="fa-solid fa-trash"></i></button><button type="button" class="ivx-thumb" @click.stop="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button><i class="fa-solid fa-chevron-down ord-chev" :style="open?'transform:rotate(180deg)':''"></i>
         </div>
         <template x-for="it in (o.items||[]).slice(0,2)" :key="it.id">
           <div @click.stop="openOrderItem(it)" class="ord-it" title="বিস্তারিত দেখুন">
-            <img :src="it.variantImg||it.images?.[0]||it.img||''" class="ord-it-img" onerror="this.onerror=null;this.src=DD_PH"/>
+            <img loading="lazy" decoding="async" :src="it.variantImg||it.images?.[0]||it.img||''" class="ord-it-img" onerror="this.onerror=null;this.src=DD_PH"/>
             <div class="flex-1 min-w-0"><p class="ord-it-n" x-text="it.name"></p><p class="ord-it-q" x-text="'×'+it.qty+(it.size||it.color?' · '+[it.size,it.color].filter(Boolean).join(', '):'')"></p></div>
             <p class="ord-it-p" x-text="'৳'+(it.price*it.qty).toLocaleString()"></p>
           </div>
@@ -6200,7 +6204,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
     <button @click="activeTab='orders'" class="dd-card p-3 text-left" style="border:none;cursor:pointer">
       <p class="font-bold text-sm mb-2" style="color:var(--fg)" x-text="t('myOrders')"></p>
       <div class="flex gap-1.5" x-show="myOrders.length">
-        <template x-for="o in myOrders.slice(0,4)" :key="o.fbKey||o.id"><div class="acct-thumb"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.opacity=0"/></div></template>
+        <template x-for="o in myOrders.slice(0,4)" :key="o.fbKey||o.id"><div class="acct-thumb"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.opacity=0"/></div></template>
       </div>
       <p class="text-xs" style="color:var(--fg3)" x-show="!myOrders.length" x-text="t('noItems')"></p>
     </button>
@@ -6708,7 +6712,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                     </div>
                     <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button><div class="relative flex-shrink-0" style="position:relative" @click.stop><button type="button" @click.stop="descLangOpen=(descLangOpen===(p.fbKey||p.id)?null:(p.fbKey||p.id))" class="flex-shrink-0" style="background:#EEF2FF;color:#4338CA;border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="অনুবাদ করে কপি করুন" aria-label="অনুবাদ করে কপি করুন" :aria-expanded="(descLangOpen===(p.fbKey||p.id))?'true':'false'"><i class="fa-solid fa-language"></i></button><div class="dd-lang-pop" x-show="descLangOpen===(p.fbKey||p.id)" x-cloak @click.outside="descLangOpen=null"><p>কপি করার ভাষা</p><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'bn')">বাংলা <small>Bengali</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'en')">English <small>ইংরেজি</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'hi')">हिन्दी <small>Hindi</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'ar')">العربية <small>Arabic</small></button></div></div></div>
                     <p class="rgs-del" x-show="false" style="margin:0 0 8px"><i class="fa-solid fa-truck-fast"></i> <span x-text="rgDelText(p)"></span></p>
-                    <div class="fb-btns"><button x-show="!p.intl" @click="openPost(p)"><i class="fa-solid fa-square-caret-down"></i> READ MORE</button><button x-show="!p.intl&&hasVid(p.videoUrl)" @click="ytOpen(p)"><i class="fa-brands fa-youtube"></i> VIDEO</button><button x-show="p.intl" type="button" class="rg-ord" @click="rgGoOrder(p)"><i class="fa-solid fa-cart-plus"></i> অর্ডার করুন</button><button @click="dlAll(p)"><i class="fa-solid fa-download"></i> IMAGE</button></div>
+                    <div class="fb-btns"><button x-show="!p.intl" @click="openPost(p)"><i class="fa-solid fa-square-caret-down"></i> READ MORE</button><button x-show="!p.intl&&hasVid(p.videoUrl)" @click="ytOpen(p)"><i class="fa-brands fa-youtube" style="color:#FF0000"></i> VIDEO</button><button x-show="p.intl" type="button" class="rg-ord" @click="rgGoOrder(p)"><i class="fa-solid fa-cart-plus"></i> অর্ডার করুন</button><button @click="dlAll(p)"><i class="fa-solid fa-download"></i> IMAGE</button></div>
                     <div class="fb-photos" @click="p.intl?rgGoOrder(p):openPost(p)"><template x-for="(im,ix) in rgImgs(p,6)" :key="ix"><img :src="optImg(im,300)" :data-o="im" loading="lazy" decoding="async" x-init="setTimeout(()=>{if($el.complete&&!$el.naturalWidth&&$el.dataset.o&&$el.src!==$el.dataset.o&&!$el.dataset.r){$el.dataset.r=1;$el.src=$el.dataset.o}},8000)" onerror="if(!this.dataset.r&&this.dataset.o&&this.src!==this.dataset.o){this.dataset.r=1;this.src=this.dataset.o}else{this.style.visibility='hidden'}"/></template></div>
                   </div>
                 </template>
@@ -6734,7 +6738,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                 <div class="sc-list">
                   <template x-for="(it,i) in sellCart" :key="(it._k||it.fbKey||it.id)+'-'+i">
                     <div class="sc-row">
-                      <img :src="it.variantImg||it.images?.[0]||it.img||''" class="sc-im" alt="" onerror="this.onerror=null;this.src=DD_PH"/>
+                      <img loading="lazy" decoding="async" :src="it.variantImg||it.images?.[0]||it.img||''" class="sc-im" alt="" onerror="this.onerror=null;this.src=DD_PH"/>
                       <div class="sc-bd">
                         <p class="sc-nm" x-text="it.name"></p>
                         <p class="sc-mt"><span x-show="it.size" x-text="'সাইজ: '+it.size"></span><span x-show="it.color" x-text="'কালার: '+it.color"></span><span x-show="it.variantNo&&(it.images||[]).length>1" x-text="'ডিজাইন #'+it.variantNo"></span><span x-show="it.productId" x-text="'আইডি: '+it.productId"></span><span x-text="'কস্ট ৳'+it.resellerPrice"></span></p>
@@ -6911,7 +6915,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rsx-cust"><span><i class="fa-solid fa-user"></i> <b x-text="o.customerName||'—'"></b></span><a :href="'tel:'+(o.phone||'')" x-text="o.phone||''"></a></div>
 <template x-for="(it,ix) in (o.items||[])" :key="'it'+ix">
   <div @click="openOrderItem(it)" class="ord-it" title="বিস্তারিত দেখুন">
-    <img :src="it.variantImg||(it.images&&it.images[0])||it.img||''" class="ord-it-img" onerror="this.onerror=null;this.src=DD_PH" alt=""/>
+    <img loading="lazy" decoding="async" :src="it.variantImg||(it.images&&it.images[0])||it.img||''" class="ord-it-img" onerror="this.onerror=null;this.src=DD_PH" alt=""/>
     <div class="flex-1 min-w-0"><p class="ord-it-n" x-text="it.name"></p><p class="ord-it-q" x-text="'×'+it.qty+(it.size||it.color?' · '+[it.size,it.color].filter(Boolean).join(', '):'')"></p>
       <p class="rsx-is" x-show="it.itemStatus" :class="it.itemStatus" x-text="it.itemStatus==='returned'?'রিটার্ন (প্রফিট যোগ হয়নি)':it.itemStatus==='delivered'?'ডেলিভার্ড (প্রফিট ৳'+(Number(it.itemProfit)||0).toLocaleString()+')':'অপেক্ষায়'"></p>
       <p class="rsx-is edited" x-show="it.editNote" x-text="'✏️ '+it.editNote"></p></div>
@@ -7015,7 +7019,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                           <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status"></span></td>
                           <td class="r rso-mono" x-text="'৳'+(o.total||0).toLocaleString()"></td>
                           <td class="r rso-mono pf" x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></td>
-                          <td class="c"><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
+                          <td class="c"><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
                         </tr>
                       </template>
                     </tbody>
@@ -7248,7 +7252,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                       </header>
                       <div class="rso-cust"><i class="fa-solid fa-user"></i><span x-text="o.customerName||'—'"></span><span class="rso-ph" x-text="o.phone||''"></span></div>
                       <div class="rso-thumbs">
-                        <template x-for="(it,ti) in (o.items||[]).slice(0,4)" :key="'at'+ti"><img :src="it.variantImg||(it.images&&it.images[0])||it.img||''" onerror="this.onerror=null;this.src=DD_PH" alt=""/></template>
+                        <template x-for="(it,ti) in (o.items||[]).slice(0,4)" :key="'at'+ti"><img loading="lazy" decoding="async" :src="it.variantImg||(it.images&&it.images[0])||it.img||''" onerror="this.onerror=null;this.src=DD_PH" alt=""/></template>
                         <span class="rso-more" x-show="(o.items||[]).length>4" x-text="'+'+((o.items||[]).length-4)"></span>
                         <div class="rso-names" x-text="(o.items||[]).map(it=>it.name+' × '+it.qty).join(', ')"></div>
                       </div>
@@ -7558,7 +7562,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                       <div x-show="rgMkt(p)>0">মার্কেটঃ <b x-text="'৳'+rgMkt(p).toLocaleString()"></b></div>
                     </div>
                     <div class="flex items-start gap-2"><p class="fb-title" style="flex:1;min-width:0" x-text="p.name"></p><button type="button" @click.stop="copyPostDesc(p)" class="flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="বিবরণ কপি করুন"><i class="fa-regular fa-copy"></i></button><div class="relative flex-shrink-0" style="position:relative" @click.stop><button type="button" @click.stop="descLangOpen=(descLangOpen===(p.fbKey||p.id)?null:(p.fbKey||p.id))" class="flex-shrink-0" style="background:#EEF2FF;color:#4338CA;border:none;cursor:pointer;width:32px;height:32px;border-radius:10px" title="অনুবাদ করে কপি করুন" aria-label="অনুবাদ করে কপি করুন" :aria-expanded="(descLangOpen===(p.fbKey||p.id))?'true':'false'"><i class="fa-solid fa-language"></i></button><div class="dd-lang-pop" x-show="descLangOpen===(p.fbKey||p.id)" x-cloak @click.outside="descLangOpen=null"><p>কপি করার ভাষা</p><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'bn')">বাংলা <small>Bengali</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'en')">English <small>ইংরেজি</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'hi')">हिन्दी <small>Hindi</small></button><button type="button" class="dd-lang-opt" @click.stop="copyPostDescLang(p,'ar')">العربية <small>Arabic</small></button></div></div></div>
-                    <button type="button" class="yt-btn" x-show="hasVid(p.videoUrl)" @click="ytOpen(p)" aria-label="প্রোডাক্ট ভিডিও দেখুন"><span class="yt-ic"><i class="fa-brands fa-youtube"></i></span><span>ভিডিও দেখুন</span></button>
+                    <div class="yt-row" x-show="hasVid(p.videoUrl)" @click.stop><template x-for="(vu,vi) in vids(p)" :key="vi"><button type="button" class="yt-ico" @click.stop="ytOpen(p,vu)" :aria-label="'ভিডিও '+(vi+1)+' দেখুন'"><i class="fa-brands fa-youtube"></i></button></template></div>
                     <p class="rgs-del" x-show="false" style="margin:0 0 8px"><i class="fa-solid fa-truck-fast"></i> <span x-text="rgDelText(p)"></span></p>
                     <div class="fb-btns"><button type="button" class="rg-ord" @click="rgOpenSel(p)"><i class="fa-solid fa-cart-plus"></i> অর্ডার করুন</button><button type="button" @click="dlAll(p)"><i class="fa-solid fa-download"></i> IMAGE</button></div>
                     <div class="fb-photos" @click="rgOpenSel(p)"><template x-for="(im,ix) in rgImgs(p,6)" :key="ix"><img :src="optImg(im,300)" :data-o="im" loading="lazy" decoding="async" x-init="setTimeout(()=>{if($el.complete&&!$el.naturalWidth&&$el.dataset.o&&$el.src!==$el.dataset.o&&!$el.dataset.r){$el.dataset.r=1;$el.src=$el.dataset.o}},8000)" onerror="if(!this.dataset.r&&this.dataset.o&&this.src!==this.dataset.o){this.dataset.r=1;this.src=this.dataset.o}else{this.style.visibility='hidden'}"/></template></div>
@@ -8878,7 +8882,9 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   get intlCfgSaved(){const f=this.intlCfg&&this.intlCfg.fees;return !!(f&&typeof f==='object'&&Object.keys(f).length)},
   ytId(u){const s=String(u||'').trim();if(!s)return '';if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;const m=s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);return m?m[1]:''},
   hasVid(u){return !!this.ytId(u)||/^https:\/\/\S+\.(?:mp4|webm|mov)(?:\?\S*)?$/i.test(String(u||'').trim())},
-  ytOpen(p){const u=p&&p.videoUrl,id=this.ytId(u),name=String((p&&p.name)||'প্রোডাক্ট ভিডিও');if(id)this.ytV={id,name};else if(this.hasVid(u))this.ytV={src:String(u).trim(),name};else return;this.ytCopied=false},
+  vids(p){const l=(p&&Array.isArray(p.videoUrls)?p.videoUrls:[]).filter(u=>this.hasVid(u));return l.length?l:(p&&this.hasVid(p.videoUrl)?[p.videoUrl]:[])},
+  ddLogo(){return window.DD_LOGO||'/favicon-96x96.png'},
+  ytOpen(p,uu){const u=uu||(p&&p.videoUrl),id=this.ytId(u),name=String((p&&p.name)||'প্রোডাক্ট ভিডিও');if(id)this.ytV={id,name};else if(this.hasVid(u))this.ytV={src:String(u).trim(),name};else return;this.ytCopied=false},
   ytClose(){this.ytV=null},
   async ytCopy(){if(!this.ytV)return;const ok=await this.copyText((this.ytV.src||'https://youtu.be/'+this.ytV.id));if(ok){this.ytCopied=true;setTimeout(()=>{this.ytCopied=false},1800);this.showToast('ভিডিও লিংক কপি হয়েছে ✅','success')}else this.showToast('কপি করা যায়নি','error')},
   async ytShare(){if(!this.ytV)return;const u=(this.ytV.src||'https://youtu.be/'+this.ytV.id);if(navigator.share){try{await navigator.share({title:this.ytV.name,url:u})}catch(e){}return}this.ytCopy()},
@@ -9701,7 +9707,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       if(rr.err){console.warn('[BD] bdProducts লোড হয়নি:',rr.err);this._bdFor='';return}
       if(v===null||typeof v!=='object'){this._bdFor='';if(v===null)this.bdProds=[];return}
       const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false&&p.supplierInStock!==false&&Number(p.stock)!==0);
-      if(this.resellSession===ph)this.bdProds=this._normProds(arr);if(!this._bdTimer)this._bdTimer=setInterval(()=>{if(document.visibilityState==='visible'&&this.resellStatus==='approved'){this._bdFor='';this._loadBdProducts()}},90000)}catch(e){this._bdFor=''}},
+      const _sig=JSON.stringify(v);if(this.resellSession===ph&&_sig!==this._bdSig){this._bdSig=_sig;this.bdProds=this._normProds(arr)}if(!this._bdTimer)this._bdTimer=setInterval(()=>{if(document.visibilityState==='visible'&&this.resellStatus==='approved'){this._bdFor='';this._loadBdProducts()}},180000)}catch(e){this._bdFor=''}},
   _dropBd(){this.bdProds=[];this._bdFor='';if(this._bdTimer){clearInterval(this._bdTimer);this._bdTimer=0}},
   _mergeProds(list){if(!list||!list.length)return;const m=new Map((this.fbProducts||[]).map(p=>[p.fbKey,p]));list.forEach(p=>m.set(p.fbKey,p));this.fbProducts=[...m.values()].sort((a,b)=>this._ts(b)-this._ts(a))},
   /* লগইন/রেজিস্ট্রেশনের আগে ফায়ারবেস তৈরি হওয়া পর্যন্ত ধৈর্য ধরে অপেক্ষা (ধীর নেটওয়ার্কে সরাসরি এরর না দেখিয়ে) */
@@ -12127,7 +12133,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js" integrity="sha384-Y5xukbGJwykbHHkTbLJykYLcBPFxrwipTbEh0puxhkz9CZ90raTPGe2Ks4vCxsYU" crossorigin="anonymous"></script>
 <script>(function(){var t,run=function(){try{if(!window.twemoji)return;twemoji.parse(document.body,{folder:'svg',ext:'.svg',className:'emoji'});document.querySelectorAll('option img.emoji,textarea img.emoji').forEach(function(i){i.replaceWith(i.alt)})}catch(e){}};
-new MutationObserver(function(rs){if(rs.some(function(r){var el=r.target.nodeType===1?r.target:r.target.parentElement;return el&&!el.closest('option,textarea')})){clearTimeout(t);t=setTimeout(run,150)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+new MutationObserver(function(rs){if(rs.some(function(r){var el=r.target.nodeType===1?r.target:r.target.parentElement;return el&&!el.closest('option,textarea')})){clearTimeout(t);t=setTimeout(run,700)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 window.addEventListener('load',run)})();</script>
 <script>
 /* ══ SCROLL WATCHDOG ══
@@ -12316,7 +12322,7 @@ F.prof=function(d){var m=document.querySelector('.ddc-sticky .ddc'),ec=document.
 (function(){var F=window.FX;if(!F)return;
 F.morph=function(b){if(!b||F.RM||b._mo)return;b._mo=1;b.classList.add('fx-okbtn');setTimeout(function(){b.classList.remove('fx-okbtn');b._mo=0},900)};
 setInterval(function(){if(document.hidden||F.RM)return;var h=window.innerHeight,n=0,l=document.querySelectorAll('.prod-badge');
- for(var i=0;i<l.length&&n<3;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<h){l[i].classList.add('fx-sweep');n++;setTimeout(function(x){x.classList.remove('fx-sweep')},900,l[i])}}},6000)})();
+ for(var i=0;i<l.length&&n<3;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<h){l[i].classList.add('fx-sweep');n++;setTimeout(function(x){x.classList.remove('fx-sweep')},900,l[i])}}},10000)})();
 </script>
 <script>
 /* FX v1: sliding nav indicator (one absolutely-positioned element; reads .nav-btn.active) */
@@ -14136,8 +14142,8 @@ function start(){
   if(NATIVE){setupApp();return}
   if(IOS)return;
   loadCfg();
-  setInterval(guardTick,3000);
-  setInterval(syncBtn,700);
+  setInterval(guardTick,5000);
+  setInterval(syncBtn,2000);
   setInterval(loadCfg,300000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
@@ -14942,6 +14948,11 @@ button.rgm-clr{margin-top:8px;border:0;background:none;color:#B91C1C;font:700 11
 header.rx-slim{overflow:visible}
 header.rx-slim::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,#7F1D1D 0%,#DC2626 30%,#EF4444 55%,#FB923C 100%);box-shadow:0 3px 12px rgba(220,38,38,.55);pointer-events:none;z-index:1}
 .yt-btn{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:4px 11px 4px 4px;border-radius:99px;background:#FFF1F1;border:1px solid #FECACA;color:#B91C1C;font:700 11.5px 'Hind Siliguri',sans-serif;cursor:pointer;line-height:1}
+.yt-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.yt-ico{width:36px;height:28px;border-radius:8px;border:0;background:#F1F2F4;color:#FF0000;display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.yt-ico:active{transform:scale(.94)}
+.theme-dark .yt-ico{background:#2A2A2E}
+.yt-tic.yt-logo{background:#fff;border:1px solid rgba(0,0,0,.08);overflow:hidden}.yt-tic.yt-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
 .yt-ic{width:24px;height:24px;border-radius:8px;background:#FF0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 6px rgba(255,0,0,.35)}
 .yt-btn:active{transform:scale(.97)}
 .yt-ov{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
