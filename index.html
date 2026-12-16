@@ -294,6 +294,7 @@ window.$db={pushReview:async(d)=>{await authReady;const cu=auth.currentUser;cons
     return null;
   },
 listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])}),
+  getBd:()=>new Promise(async(res)=>{try{const s=await get(ref(db,'bdProducts'));res({v:s.exists()?s.val():null})}catch(e){res({err:String((e&&(e.code||e.message))||e)})}}),
   getOnce:(path)=>new Promise(async(res)=>{try{const s=await get(ref(db,path));res(s.exists()?s.val():null)}catch(e){res(null)}}),
   healReferralIndex:async(code,phone)=>{try{const s=await get(ref(db,'referralCodes/'+code));if(!s.exists())await set(ref(db,'referralCodes/'+code),{resellerPhone:phone})}catch(e){}},
   lookupReferralOwner:async(code)=>{if(!code)return null;const v=await window.$db.getOnce('referralCodes/'+code);return v&&v.resellerPhone?{fbKey:v.resellerPhone}:null},
@@ -6688,6 +6689,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             </div>
 
 <div id="dd-rs-anchor">
+              <div x-show="bdErr" x-cloak class="mb-2 p-2 rounded-lg text-xs" style="background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">⚠ BD সাপ্লায়ার পণ্য লোড হয়নি (<span x-text="bdErr"></span>) — অ্যাডমিনকে জানান।</div>
               <p class="section-title mb-2" x-text="resellSearchQuery?'সার্চ ফলাফল':(resellActiveCat==='সব'?(resellActiveSec?((allSections.find(s=>(s.fbKey||s.id)===resellActiveSec)||{}).name||'সেকশন'):'সকল রিসেলিং পোস্ট'):resellActiveCat)"></p>
               <div x-show="feedList.length===0" class="text-center py-10" style="color:var(--fg3)"><i class="fa-solid fa-box-open text-3xl mb-2 opacity-30"></i><p class="text-sm">এখানে কোনো পোস্ট নেই</p></div>
               <div class="space-y-3.5">
@@ -8419,7 +8421,7 @@ function App(){return{
   sectionCatFilters:{},
   placing:false,_stepTxt:'',loading:true,_ready:false,_stg:{},_gNk:null,
   activeTheme:'light',
-  fbProducts:[],bdProds:[],_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
+  fbProducts:[],bdProds:[],bdErr:'',_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
   confirmDlg:{open:false,tone:'danger',icon:'fa-solid fa-triangle-exclamation',title:'',msg:'',yesText:'নিশ্চিত',noText:'না',yesIcon:'fa-solid fa-check'},
   fxHold:0,badgePop:false,cartBump:false,
   myWallet:{balance:0},walletTx:[],
@@ -8804,7 +8806,7 @@ get wdMethods(){const m=this._arr((this.rcfg.withdraw||{}).methods).map(x=>Strin
   get allCategories(){return _ddMemo('ac',[this.fbCategories],()=>this.fbCategories.filter(c=>c&&c.name&&this._cn(c.name)).map(c=>({...c,name:this._cn(c.name),parent:c.parent?this._cn(c.parent):c.parent})).sort((a,b)=>(a.order??99)-(b.order??99)))},
   get menCategories(){return this.allCategories.filter(c=>c.gender==='men')},
   get womenCategories(){return this.allCategories.filter(c=>c.gender==='women')},
-  get allProductsAll(){return _ddMemo('apa',[this.fbProducts,this.bdProds,this.resellStatus],()=>{const bd=this.resellStatus==='approved'?(this.bdProds||[]):[];return (bd.length?this.fbProducts.concat(bd):this.fbProducts).filter(p=>p&&p.name&&p.price>0&&!p.intl)})},
+  get allProductsAll(){return _ddMemo('apa',[this.fbProducts,this.bdProds,this.resellStatus],()=>{const bd=this.resellStatus==='approved'?(this.bdProds||[]):[];return (bd.length?this.fbProducts.concat(bd).sort((a,b)=>this._ts(b)-this._ts(a)):this.fbProducts).filter(p=>p&&p.name&&p.price>0&&!p.intl)})},
 get allProducts(){return _ddMemo('ap',[this.allProductsAll],()=>this.allProductsAll.filter(p=>!p.resellOnly))},
   get intlProducts(){return this.fbProducts.filter(p=>p&&p.name&&p.price>0&&p.intl)},
   get intlCatsActive(){
@@ -9693,8 +9695,9 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   },
   /* Bangladesh Reselling API (DropBazarBD): পণ্য আলাদা নোড bdProducts-এ; ডাটাবেস-রুলস শুধু অনুমোদিত রিসেলারকে পড়তে দেয়। fbProducts-এ কখনো মেশানো হয় না → সাধারণ ক্যাটালগ/সার্চ/হোম অপরিবর্তিত, আর লোকাল ক্যাশেও যায় না */
   async _loadBdProducts(){const ph=this.resellSession;if(!ph||this.resellStatus!=='approved'||this._bdFor===ph)return;this._bdFor=ph;
-    try{try{await window.$auth.authReady}catch(e){}const v=await window.$db.getOnce('bdProducts');
-      if(v===null||typeof v!=='object'){if(v===null)this._bdFor='';return}
+    try{try{await window.$auth.authReady}catch(e){}const rr=await window.$db.getBd();this.bdErr=rr.err||'';const v=rr.v;
+      if(rr.err){console.warn('[BD] bdProducts লোড হয়নি:',rr.err);this._bdFor='';return}
+      if(v===null||typeof v!=='object'){this._bdFor='';return}
       const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false&&p.supplierInStock!==false&&Number(p.stock)!==0);
       if(this.resellSession===ph)this.bdProds=this._normProds(arr)}catch(e){this._bdFor=''}},
   _dropBd(){this.bdProds=[];this._bdFor=''},
