@@ -9194,7 +9194,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   get resellCategories(){return this.allCategories},
   get resellOfferProducts(){return this.resellableProducts.filter(p=>p.oldPrice&&p.oldPrice>p.price)},
   get resellNewProducts(){return [...this.resellableProducts].reverse().slice(0,10)},
-  get resellFilteredProducts(){if(this.resellActiveCat==='সব'){if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec)return this.resellSecProds(sec)}return this.resellableProducts}const t=this._catTree(this._cn(this.resellActiveCat));let base=this.resellableProducts;if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec){const sp=new Set(this.getSectionProducts(sec).map(p=>p.fbKey||p.id));base=base.filter(p=>sp.has(p.fbKey||p.id))}}return base.filter(p=>t.has(p.cat))},
+  get resellFilteredProducts(){if(this.resellActiveCat==='সব'){if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec)return this.resellSecProds(sec)}return this.resellableProducts}const t=this._catTree(this._cn(this.resellActiveCat));let base=this.resellableProducts;if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec){const sp=new Set(this.getSectionProducts(sec).map(p=>p.fbKey||p.id));base=base.filter(p=>sp.has(p.fbKey||p.id)||this._bdInSec(p,sec))}}return base.filter(p=>t.has(p.cat))},
   get rsSrch(){const m=this.resellSearchMode;return{on:m==='image'?!!this.imgSearch.done:(m==='video'||!!(this.resellSearchQuery||'').trim()),list:this.resellSearchResults}},
   get resellSearchResults(){
     const q=(this.resellSearchQuery||'').trim().toLowerCase(),m=this.resellSearchMode;
@@ -9404,7 +9404,8 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   _rfc0(){if(this.resellActiveSec){const sec=this.allSections.find(s=>(s.fbKey||s.id)===this.resellActiveSec);if(sec)return this.resellSecCats(sec)}return this.resellCategories},
   _ph(p){const n=Array.isArray(p&&p.images)?p.images.filter(Boolean).length:0;return Math.max(1,n)},
   resellSecPhotos(section){return this.resellSecProds(section).reduce((n,p)=>n+this._ph(p),0)},
-  resellSecProds(section){const ids=new Set(this.getSectionProducts(section).map(p=>p.fbKey||p.id));return this.resellableProducts.filter(p=>ids.has(p.fbKey||p.id))},
+  _bdInSec(p,section){if(!p||p.product_source!=='bangladesh_api')return false;const sid=section.fbKey||section.id,n=this._cn(p.cat);if(sid==='__other'){const rc=new Set(this.allCategories.filter(c=>this._catSec(c)).map(c=>this._cn(c.name)));return !rc.has(n)}return this.getSectionCategories(section).some(c=>this._cn(c.name)===n)},
+  resellSecProds(section){const ids=new Set(this.getSectionProducts(section).map(p=>p.fbKey||p.id));return this.resellableProducts.filter(p=>ids.has(p.fbKey||p.id)||this._bdInSec(p,section))},
   resellSecCats(section){/* ক্যাটাগরি রেকর্ড (fbKey) ধরে মিল — নাম নয়; গণনা শুধু এই সেকশনের পণ্যে */const ids=new Set(this.getSectionCategories(section).map(c=>c.fbKey||c.name));const sp=this.resellSecProds(section);return this.resellCategories.filter(c=>ids.has(c.fbKey||c.name)).map(c=>{const t=this._catTree(c.name);return {...c,count:sp.filter(p=>t.has(p.cat)).reduce((n,p)=>n+this._ph(p),0)}})},
   resellOtherCats(){const u=new Set();this.allSections.forEach(s=>this.getSectionCategories(s).forEach(c=>u.add(c.fbKey||c.name)));return this.resellCategoryCounts.filter(c=>!u.has(c.fbKey||c.name))},
   getSectionCategories(section){
