@@ -4,6 +4,7 @@
 <script>window._rsk={};</script>
 <script>window._ddMemo=function(n,d,f){var c=_ddMemo.c||(_ddMemo.c={}),e=c[n];if(e&&e.d.length===d.length){var ok=true;for(var i=0;i<d.length;i++)if(e.d[i]!==d[i]){ok=false;break}if(ok)return e.v}var v=f();c[n]={d:d,v:v};return v};</script>
 <meta charset="UTF-8"/>
+<style id="dd-first-paint">@media(max-width:767px){:where(html){background:#17100D}}</style>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://connect.facebook.net; worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
@@ -67,7 +68,7 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script id="dd-app-fresh">
 /* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
 (function(){
-  var B='20261217-5';window.__ddBuild=B;
+  var B='20261217-6';window.__ddBuild=B;
   var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
   if(!APP)return;
   /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
@@ -3511,6 +3512,8 @@ body{width:100%;min-height:100vh;min-height:100dvh;overflow-x:clip!important}
   /* এই একটাই লোডিং: প্রতিবার সাইট/রিসেলিং/অ্যাপ খুললে দেখায়। কোনো ফিক্সড সময় নেই —
      ভেতরের সবকিছু (পণ্য + রিসেলার ডাটা) তৈরি হলেই সঙ্গে সঙ্গে সরে গিয়ে সাইট দেখায়। */
   var box=el.querySelector('.dd-sp-slow'), t0=Date.now(), MIN=350, SETTLE=150, SLOW=5000, MAX=1800, rdyAt=0;
+  /* সেভ করা রিসেলার সেশন থাকলে ডাটা আসা পর্যন্ত (সর্বোচ্চ ৬ সেকেন্ড) লোডারই থাকবে */
+  try{ if(localStorage.getItem('dd_reseller_session')) MAX=6000; }catch(e){}
   box.querySelector('button').onclick=function(){ location.reload(); };
   /* অ্যাপে: নেটিভ স্প্ল্যাশ সরিয়ে দাও, যাতে শুধু এই ওয়েব লোডারটাই দেখা যায় (দুটো আলাদা লোডিং নয়) */
   try{ if(/DailyDealApp\//.test(navigator.userAgent||'')) requestAnimationFrame(function(){requestAnimationFrame(function(){try{DDApp.pageReady()}catch(e){}})}); }catch(e){}
@@ -5027,7 +5030,8 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   <template x-if="offerOn&&settings.offerHtmlUser!==false&&activeCat==='সব'&&q===''"><section class="dd-offer-wrap" style="margin:14px 12px 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
 
   <!-- ═══ GLOBAL SECTION ═══ -->
-  <section class="dd-gl" x-show="activeCat==='সব'&&q===''" x-cloak>
+  <template x-if="settings.globalHomeOn!==false&&activeCat==='সব'&&q===''">
+  <section class="dd-gl">
     <div class="dd-gl-sky" aria-hidden="true"><span class="dd-gl-fly"><i class="fa-solid fa-plane"></i></span><span class="dd-gl-fly f2"><i class="fa-solid fa-plane"></i></span></div>
     <div class="dd-gl-eye"><i class="fa-solid fa-plane"></i></div>
     <p class="dd-gl-sub" style="margin:2px 0 0;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:rgba(255,255,255,.78)" x-text="settings.siteName||'Daily Deal'"></p>
@@ -5039,6 +5043,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
     </div>
     <button type="button" class="dd-gl-btn" @click="activeTab='intl';intlCat='সব'">গ্লোবাল অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></button>
   </section>
+  </template>
 
 
   <!-- ═══ হ্যাঙ্গার শোকেস (ঝুলন্ত নির্বাচিত পণ্য) ═══ -->
@@ -6554,7 +6559,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-w1"><span class="rx-wi"><i class="fa-solid fa-wallet"></i></span><div><p>মেইন ব্যালেন্স</p><b :style="netBalance<0?'color:#DC2626':''" x-text="netBalText"></b></div></div>
 
 </div><div x-show="dueAmt>0" x-cloak style="margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:#FEF2F2;border:1.5px solid #FCA5A5;color:#B91C1C;display:flex;gap:10px;align-items:flex-start"><i class="fa-solid fa-triangle-exclamation" style="margin-top:3px"></i><div style="font-size:12px;line-height:1.6;font-weight:700"><span style="display:block;font-size:13px">সতর্কতা: বকেয়া (পাওনা) ৳<span x-text="dueAmt.toLocaleString()"></span></span>আপনার ব্যালেন্স এখন <b x-text="netBalText"></b>। এই টাকা আমাদের পাওনা — পরবর্তী প্রফিট/ব্যালেন্স থেকে কেটে নেওয়া হবে। বকেয়া বাদ দিয়ে বাকি ব্যালেন্স উইথড্র করা যাবে।</div></div>
-<div class="rg-home" x-show="intlProducts.length>0" x-cloak role="button" tabindex="0" @click="rgOpen()" @keydown.enter="rgOpen()">
+<div class="rg-home" x-show="intlProducts.length>0&&settings.globalResellOn!==false" x-cloak role="button" tabindex="0" @click="rgOpen()" @keydown.enter="rgOpen()">
 <span class="rg-ic"><i class="fa-solid fa-earth-asia"></i></span>
 <div class="rg-tx"><b>GLOBAL</b><small><template x-for="c in intlCountries.slice(0,7)" :key="'rgf'+c.code"><span x-text="c.flag||'🌍'"></span></template><em x-text="'· '+intlCountries.length+' দেশে ডেলিভারি'"></em></small></div>
 <span class="rg-go">অর্ডার <i class="fa-solid fa-arrow-right"></i></span>
@@ -7538,7 +7543,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         </template>
 
         <!-- ══ GLOBAL (রিসেলার) — গ্লোবাল পণ্য রিসেলার রেটে অর্ডার ══ -->
-        <template x-if="resellSubTab==='global'">
+        <template x-if="resellSubTab==='global'&&settings.globalResellOn!==false">
           <div class="space-y-3 pb-24">
             <div class="flex items-center gap-2">
               <button type="button" @click="rgBack()" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs"></i></button>
@@ -8424,7 +8429,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 
 <nav class="bottom-nav" x-show="activeTab==='resell'&&resellStatus==='approved'" x-cloak>
   <template x-if="activeTab==='resell'&&resellStatus==='approved'">
-    <template x-for="n in resellNavItems" :key="n.id">
+    <template x-for="n in resellNavShown" :key="n.id">
       <button @pointerdown="n.id==='global'?rgOpen():(resellSubTab=n.id)" @click="n.id==='global'?rgOpen():(resellSubTab=n.id)" :aria-label="n.label" :data-nav="n.id" class="nav-btn" :class="resellSubTab===n.id?'active':''">
         <div class="nav-icon-wrap relative"><i :class="n.icon"></i><span x-show="n.id==='inbox'&&fbResellerMessages.filter(m=>m.resellerPhone===resellSession).length>0" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full" style="background:var(--accent)"></span></div>
         <span x-show="n.id!=='global'" x-text="n.label"></span>
@@ -8628,7 +8633,7 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
       city:{enabled:false,number:'',prepaidDiscountPct:0,codFeeAdjust:0,label:'সিটি ব্যাংক'},
       ebl:{enabled:false,number:'',prepaidDiscountPct:0,codFeeAdjust:0,label:'ইস্টার্ন ব্যাংক'},
     },
-    codSettings:{extraCharge:0,discountOnAdvance:0},ownerIntroUser:true,ownerIntroReseller:true,offerHtmlOn:false,offerHtmlUser:true,offerHtmlReseller:true,offerHtml:'',
+    codSettings:{extraCharge:0,discountOnAdvance:0},ownerIntroUser:true,ownerIntroReseller:true,globalHomeOn:true,globalResellOn:true,offerHtmlOn:false,offerHtmlUser:true,offerHtmlReseller:true,offerHtml:'',
     checkoutPromoBanners:[],
     supportPhone:'',telegramLink:'',
   },
@@ -8977,6 +8982,7 @@ intlPick(c){this.intlSub='';this.intlShowAll=false;this.intlQ='';this.intlCat=(t
   intlContactUrl(c,o){if(!c)return'#';if(c.key!=='wa')return c.url;
     const d=(o&&o.intlDest)||{},msg='হ্যালো! আমি গ্লোবাল অর্ডার করেছি, ডেলিভারি চার্জ জানতে চাই।\nঅর্ডার আইডি: #'+(o&&o.id||'')+'\nনাম: '+(o&&o.customerName||'')+'\nদেশ: '+(d.countryName||'')+(d.city?' · '+d.city:'')+'\nঠিকানা: '+String(d.address||'').split('\n')[0];
     return 'https://wa.me/'+c.num+'?text='+encodeURIComponent(msg)},
+  get resellNavShown(){return this.settings.globalResellOn===false?this.resellNavItems.filter(n=>n.id!=='global'):this.resellNavItems},
   get cartHasGlobal(){return this.cart.some(i=>i&&i.intl)},
   get cartAllGlobal(){return this.cart.length>0&&this.cart.every(i=>i&&i.intl)},
   get canAbroad(){return this.cartAllGlobal&&this.intlCountries.some(c=>this.intlOk(c.code))},
@@ -9559,7 +9565,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       this.$watch('activeCat',v=>{this.catN=6;if(v&&v!=='সব')this._fetchCat(v)});this.$watch('q',()=>{this.catN=6});
       this.$watch('activeSub',v=>{this.catN=6;if(v)this._fetchCat(v)});
       this.$watch('activeTab',()=>{try{window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('activeCat',v=>{if(v&&v!=='সব'&&this.activeTab==='home')this._goCatProds()});
-      this.$watch('activeTab',v=>{if(v==='intl'){this._loadIntlCats();this._icRefresh()}if(v==='allproducts')this._fetchSections();if(v==='resell')this._fetchResellable();if(v==='eid')this._fetchEid()});
+      this.$watch('settings.globalResellOn',v=>{if(v===false&&this.resellSubTab==='global')this.resellSubTab='home'});this.$watch('activeTab',v=>{if(v==='intl'){this._loadIntlCats();this._icRefresh()}if(v==='allproducts')this._fetchSections();if(v==='resell')this._fetchResellable();if(v==='eid')this._fetchEid()});
       this.$watch('sellView',v=>{if(v&&this.firstOrderRule){try{if(sessionStorage.getItem('dd_fo_seen'))return}catch(e){}this.firstNoticeOpen=true}});
       this.$watch('resellSession',v=>{this.sellCart=[];if(v){this._fetchResellable();this._sellLoad()}});this.$watch('resellableProducts.length',()=>this._sellSync());this.$watch('resellSidebarOpen',v=>{document.documentElement.classList.toggle('dd-lock',!!v)});this.$watch('resellSubTab',()=>{try{window.__rsTabAt=Date.now();window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('resellOrdersSubTab',()=>{try{window.__rsTabAt=Date.now();window.__ddTop&&window.__ddTop()}catch(e){}});this.$watch('resellActiveCat',()=>{try{if(Date.now()-(window.__rsTabAt||0)>400&&this.activeTab==='resell'&&this.resellSubTab==='post')window.__ddGoAnchor('#dd-rs-anchor')}catch(e){}});
     }catch(e){}
@@ -10842,7 +10848,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   sellQty(i,d){const it=this.sellCart[i];if(!it)return;const n=(Number(it.qty)||1)+d;if(n<1||n>99)return;it.qty=n;this._sellSave()},
   clearSellCart(){if(!this.sellCart.length)return;if(!confirm('অর্ডার তালিকার সব পণ্য মুছে ফেলবেন?'))return;this.sellCart=[];this._sellSave();this.showToast('তালিকা খালি করা হয়েছে','success')},
   // ══ GLOBAL — রিসেলার গ্লোবাল অর্ডার (গ্লোবাল পণ্য, রিসেলার রেট; আলাদা তালিকা) ══
-  rgOpen(){this.rgCartOpen=false;this.rgSel=null;this._rgFrom='';this.rgLimit=20;this.resellSubTab='global'},
+  rgOpen(){if(this.settings.globalResellOn===false){if(this.resellSubTab==='global')this.resellSubTab='home';return}this.rgCartOpen=false;this.rgSel=null;this._rgFrom='';this.rgLimit=20;this.resellSubTab='global'},
   rgCatDel(p){const L=this.intlCatsActive,n=x=>this._icn(x),ok=c=>c&&c.delivery!=null&&c.delivery!==''&&!isNaN(Number(c.delivery));const sub=p&&p.intlSub?L.find(x=>this._icParent(x,L)&&n(x.name)===n(p.intlSub)):null;const top=p?L.find(x=>!this._icParent(x,L)&&n(x.name)===n(p.intlCat)):null;const c=ok(sub)?sub:(ok(top)?top:null);return c?Math.max(0,Number(c.delivery)):null},
   /* একক রিজল্ভার: পণ্যের নিজের ডেলিভারি (fixed/free/confirm) → ক্যাটাগরির ডেলিভারি চার্জ → না থাকলে দেশ অনুযায়ী চার্জ (null) */
   normDelOf(p){if(!p)return null;if(!p.intl)return(p.delivery&&p.delivery.mode&&p.delivery.mode!=='default')?p.delivery:null;
@@ -10859,7 +10865,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   rgDelText(p){const sur=this.delSur(this.rgUnit(p),1,'r');const d=this.rgDelOf(p);if(d)return d.mode==='free'?'ডেলিভারি ফ্রি':'ডেলিভারি ৳'+((Number(d.fee)||0)+sur).toLocaleString();const n=this.normDelOf(p);if(n&&n.mode==='confirm')return 'ডেলিভারি চার্জ WhatsApp-এ নিশ্চিত করা হবে';const f=this.cardDest?this.resellFeeOf(this.cardDest):null;if(f!=null)return 'ডেলিভারি ৳'+(f+sur).toLocaleString();return this._delRange(sur,true)},
   intlDelText(p){const sur=this.delSur(p&&p.price,1,'n');const d=this.normDelOf(p);if(d){if(d.mode==='free')return 'ডেলিভারি ফ্রি';if(d.mode==='confirm')return 'ডেলিভারি চার্জ WhatsApp-এ নিশ্চিত করা হবে';return 'ডেলিভারি ৳'+((Number(d.fee)||0)+sur).toLocaleString()}
     const f=this.cardDest?this.intlFeeOf(this.cardDest):null;if(f!=null)return 'ডেলিভারি ৳'+(f+sur).toLocaleString();return this._delRange(sur)},
-  rgGoOrder(p){this.rgOpen();this._rgFrom='post';this.rgOpenSel(p)},
+  rgGoOrder(p){if(this.settings.globalResellOn===false)return;this.rgOpen();this._rgFrom='post';this.rgOpenSel(p)},
   get rgCountries(){const L=this.intlCountries.slice();if(!L.some(c=>c.code==='BD'))L.push({code:'BD',name:'বাংলাদেশ',en:'Bangladesh',flag:'🇧🇩',phone:'880',days:'৩–৫ দিন',regions:[],active:true,order:999});return L},
   rgOk(code){return code==='BD'||this.intlOk(code)},
   rgShort(t){return String(t||'').replace('ডেলিভারি ','').replace('চার্জ ','')},
@@ -15176,5 +15182,42 @@ header.rx-slim .rx-hr .rx-pf{width:38px;height:38px;border:2px solid #fff!import
 .rx .rx-mid .rx-pg{display:flex;justify-content:center;align-items:stretch;gap:8px}
 .rx .rx-mid .rx-pb{flex:1 1 0;max-width:33.333%}
 </style>
+<style id="dd-top-ptr">
+@media(max-width:767px){.rx>.rx-mr.rx-glow{margin:-16px -16px 12px!important;height:54px!important;padding:8px 14px 6px!important;border-radius:0 0 18px 18px!important;border-width:0 0 1px!important}}
+#dd-ptr{position:fixed;left:50%;top:56px;z-index:45;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#FFF;color:#DC2626;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.22);opacity:0;pointer-events:none}
+#dd-ptr.go i{animation:ddPtr .7s linear infinite}
+@keyframes ddPtr{to{transform:rotate(360deg)}}
+</style>
+<script id="dd-ptr-js">
+/* রিসেলার হোমের একদম উপরে থেকে নিচে টানলে রিফ্রেশ। শুধু passive listener — স্বাভাবিক স্ক্রল আটকায় না */
+(function(){
+  var y0=null,x0=0,ok=false,el=null,busy=false;
+  function data(){try{return Alpine.$data(document.documentElement)}catch(e){return null}}
+  function atTop(){return (window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0)<=0}
+  function hide(){y0=null;ok=false;if(el&&!busy)el.style.opacity=0}
+  addEventListener('touchstart',function(e){
+    var d=data();
+    if(busy||e.touches.length!==1||!d||d.activeTab!=='resell'||d.resellSubTab!=='home'||!atTop()||!(e.target.closest&&e.target.closest('.rx'))){y0=null;return}
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;ok=false;
+  },{passive:true});
+  addEventListener('touchmove',function(e){
+    if(y0===null)return;
+    var dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(e.touches.length!==1||!atTop()||dx>Math.max(dy,12)){hide();return}
+    if(dy<20){ok=false;if(el)el.style.opacity=0;return}
+    if(!el){el=document.createElement('div');el.id='dd-ptr';el.setAttribute('aria-hidden','true');el.innerHTML='<i class="fa-solid fa-rotate-right"></i>';document.body.appendChild(el)}
+    ok=dy>=150;
+    el.style.opacity=Math.min(1,dy/100);
+    el.style.transform='translateY('+Math.min(dy*.4,64)+'px) rotate('+(ok?0:dy*2)+'deg)';
+  },{passive:true});
+  addEventListener('touchend',function(){
+    var go=y0!==null&&ok;
+    if(go&&navigator.onLine===false){var d=data();if(d&&d.showToast)d.showToast('ইন্টারনেট সংযোগ নেই','error');go=false}
+    if(go){busy=true;y0=null;el.style.transform='translateY(56px)';el.classList.add('go');setTimeout(function(){location.reload()},250)}
+    else hide();
+  },{passive:true});
+  addEventListener('touchcancel',hide,{passive:true});
+})();
+</script>
 </body>
 </html>
