@@ -31,7 +31,7 @@
   if(RESUME)document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,800)});
 }catch(e){}})();
 </script>
-<meta name="dd-build" content="20261217-3"/>
+<meta name="dd-build" content="20261217-4"/>
 <script id="dd-selfupdate">(function(){try{
 /* অ্যাপ/ব্রাউজারে পুরনো ক্যাশ হওয়া পেজ ধরা: সার্ভারের নতুন ভার্সন থাকলে একবার নিজে রিফ্রেশ হয় (প্রতি নতুন ভার্সনে সর্বোচ্চ ১ বার) */
 var m=document.querySelector('meta[name="dd-build"]');if(!m)return;var B=m.content;
@@ -67,7 +67,7 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script id="dd-app-fresh">
 /* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
 (function(){
-  var B='20261217-3';window.__ddBuild=B;
+  var B='20261217-5';window.__ddBuild=B;
   var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
   if(!APP)return;
   /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
@@ -4764,18 +4764,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-dh"><button type="button" class="rx-dx rx-tap" @click="resellSidebarOpen=false" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
 <div class="rx-dp"><div class="rx-av" x-text="(reseller?.name||reseller?.shopName||'R').charAt(0).toUpperCase()"></div><div class="min-w-0"><h3 x-text="reseller?.name||reseller?.shopName"></h3><p x-text="resellSession"></p><span class="rx-vf"><i></i>ভেরিফাইড রিসেলার</span></div></div></div>
 <div class="rx-dn">
-<div class="rx-gg"><p class="rx-gl">নেভিগেশন ও প্রোডাক্ট</p>
-<template x-for="(m,i) in resellSidebarMenu.filter(m=>['s0','s1','s5','s6','s7'].includes(m._id))" :key="m._id">
-<button type="button" @click="resellMenuClick(m)" class="rx-it rx-tap" :class="['rx-sc-'+m._id,(m.action==='home'&&resellSubTab==='home')?'on':'']" :style="'animation-delay:'+((0)+i)*35+'ms'"><span class="rx-ii"><i :class="m.icon"></i></span><span class="rx-il" x-text="m.label"></span><em x-show="m._id==='s5'">নতুন</em><em x-show="m.action==='cart'&&sellCart.length>0" x-text="sellCartCount"></em><i x-show="m._id==='s1'" class="fa-solid fa-arrow-up-right-from-square rx-ar"></i></button>
-</template></div>
-<div class="rx-gg"><p class="rx-gl">অ্যাকাউন্ট ও পেমেন্ট</p>
-<template x-for="(m,i) in resellSidebarMenu.filter(m=>['s2','s10','s13','s14'].includes(m._id))" :key="m._id">
-<button type="button" @click="resellMenuClick(m)" class="rx-it rx-tap" :class="['rx-sc-'+m._id,(m.action==='home'&&resellSubTab==='home')?'on':'']" :style="'animation-delay:'+((5)+i)*35+'ms'"><span class="rx-ii"><i :class="m.icon"></i></span><span class="rx-il" x-text="m.label"></span><em x-show="m._id==='s5'">নতুন</em><em x-show="m.action==='cart'&&sellCart.length>0" x-text="sellCartCount"></em><i x-show="m._id==='s1'" class="fa-solid fa-arrow-up-right-from-square rx-ar"></i></button>
-</template></div>
-<div class="rx-gg"><p class="rx-gl">সাপোর্ট ও অন্যান্য</p>
-<template x-for="(m,i) in resellSidebarMenu.filter(m=>['s16','s17'].includes(m._id)||String(m._id).startsWith('c_'))" :key="m._id">
-<button type="button" @click="resellMenuClick(m)" class="rx-it rx-tap" :class="['rx-sc-'+m._id,(m.action==='home'&&resellSubTab==='home')?'on':'']" :style="'animation-delay:'+((9)+i)*35+'ms'"><span class="rx-ii"><i :class="m.icon"></i></span><span class="rx-il" x-text="m.label"></span><em x-show="m._id==='s5'">নতুন</em><em x-show="m.action==='cart'&&sellCart.length>0" x-text="sellCartCount"></em><i x-show="m._id==='s1'" class="fa-solid fa-arrow-up-right-from-square rx-ar"></i></button>
-</template></div>
+<template x-for="m in resellSidebarMenu.filter(m=>m.action!=='exitToSite')" :key="m._id">
+<button type="button" @click="resellMenuClick(m)" class="sb-it" :class="{on:(m.action==='home'&&resellSubTab==='home')||(m.action==='referral'&&resellSubTab==='referral')}"><span class="sb-ic"><i :class="m.icon"></i></span><span class="sb-lb"><span x-text="m.label"></span><span x-show="m.action==='cart'" x-text="' '+(sellCart.length>0?sellCartCount:0)"></span></span><i class="fa-solid fa-chevron-right sb-ar" x-show="['টাকা উত্তোলন','সেলার ইনফরমেশন'].includes(m.label)"></i></button>
+</template>
 </div>
 <div class="rx-foot">
   <button type="button" class="rx-logout" @click="resellLogout().then(()=>{if(!resellSession)resellSidebarOpen=false})" aria-label="লগআউট করুন">
@@ -5032,37 +5023,6 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
       <i class="fa-solid fa-arrow-right dd-cq-go"></i>
     </button>
   </div>
-
-  <!-- ═══ CATEGORY GRID (ক্যাটাগরি অনুযায়ী কিনুন) ═══ -->
-  <section class="dd-cg" x-data="{cgAll:false}" x-show="allCategories.length>0" x-cloak>
-    <div class="dd-cg-head">
-      <div><p class="dd-cg-title">ক্যাটাগরি অনুযায়ী কিনুন</p><div class="dd-cg-bar"></div></div>
-      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-        <button type="button" class="dd-cg-x" x-show="cgAll" x-cloak @click="cgAll=false;$nextTick(()=>{const e=$root.querySelector('.dd-cg-head');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})})" aria-label="ক্যাটাগরি বন্ধ করুন" title="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
-        <button type="button" class="dd-cg-all" @click="openAllProducts()">সব দেখুন <i class="fa-solid fa-chevron-right" style="font-size:10px"></i></button>
-      </div>
-    </div>
-    <div class="dd-cg-grid">
-      <button type="button" class="dd-cg-item all" :class="activeCat==='সব'?'on':''" @click="activeCat='সব';activeSub='';q='';catScope=null">
-        <span class="dd-cg-ring"><span class="dd-cg-in"><i class="fa-solid fa-bag-shopping"></i></span><span class="dd-cg-ck"><i class="fa-solid fa-check"></i></span></span>
-        <span class="dd-cg-nm">সব পণ্য</span>
-      </button>
-      <template x-for="c in (cgAll?mainCategories:mainCategories.slice(0,7))" :key="c.fbKey||c.name">
-        <button type="button" class="dd-cg-item" :class="activeCat===c.name?'on':''" @click="activeCat=c.name;activeSub='';q='';catScope=null">
-          <span class="dd-cg-ring"><span class="dd-cg-in">
-            <img x-show="c.img" :src="c.img" :alt="c.name" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
-            <span :style="c.img?'display:none':'display:flex'" style="align-items:center;justify-content:center"><i :class="emoFa(c.emoji,'fa-box-open')"></i></span>
-          </span><span class="dd-cg-ck"><i class="fa-solid fa-check"></i></span></span>
-          <span class="dd-cg-nm" x-text="c.name"></span>
-          <span class="dd-cg-ct" x-show="catProdCount(c)>0" x-text="catProdCount(c).toLocaleString('bn-BD')+'+ পণ্য'"></span>
-        </button>
-      </template>
-    </div>
-    <div class="dd-cg-float" x-show="cgAll" x-cloak><button type="button" @click="cgAll=false;$nextTick(()=>{const e=$root.querySelector('.dd-cg-head');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})})"><i class="fa-solid fa-xmark"></i><span>বন্ধ করুন</span></button></div>
-    <button type="button" class="dd-cg-more" :class="cgAll?'open':''" x-show="mainCategories.length>7" @click="cgAll=!cgAll">
-      <i class="fa-solid fa-chevron-down"></i><span x-text="cgAll?'কম দেখুন':'আরো দেখুন'"></span>
-    </button>
-  </section>
 
   <template x-if="offerOn&&settings.offerHtmlUser!==false&&activeCat==='সব'&&q===''"><section class="dd-offer-wrap" style="margin:14px 12px 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
 
@@ -6575,7 +6535,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <!-- ══ HOME (button grid, matches shopbasebd) ══ -->
         <template x-if="resellSubTab==='home'">
 <div class="rx">
-<div class="rx-mr rx-glow"><button type="button" class="rx-mb rx-tap rx-menu" @click="resellSidebarOpen=true" aria-label="মেনু" title="মেনু"><i class="fa-solid fa-ellipsis-vertical"></i></button><button type="button" class="rx-mb rx-tap rx-bell" @click="markNotifsSeen()" aria-label="নোটিফিকেশন" title="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span x-show="unreadNotifs>0" class="rx-bdot"></span></button><div x-show="rhMarquee" class="rh-marq"><i class="fa-solid fa-bullhorn"></i><div class="rh-clip"><span class="rh-run" x-text="emoTx(rhMarquee)"></span></div></div>
+<div class="rx-mr rx-glow"><button type="button" class="rx-mb rx-tap rx-menu" @click="resellSidebarOpen=true" aria-label="মেনু" title="মেনু"><i class="fa-solid fa-bars"></i></button><button type="button" class="rx-mb rx-tap rx-bell" @click="markNotifsSeen()" aria-label="নোটিফিকেশন" title="নোটিফিকেশন"><i class="fa-regular fa-bell"></i><span x-show="unreadNotifs>0" class="rx-bdot"></span></button><div x-show="rhMarquee" class="rh-marq"><i class="fa-solid fa-bullhorn"></i><div class="rh-clip"><span class="rh-run" x-text="emoTx(rhMarquee)"></span></div></div>
 </div>
             <!-- ══ ছোট মেসেজ আইকন: সর্বশেষ আপডেট (বুকিং / প্রসেসিং / পাঠানো / বাতিল / রেফার) ══ -->
 <div x-show="rhPill" x-cloak style="display:flex;align-items:center;gap:9px;margin:2px 0 10px;padding:7px 8px 7px 8px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:0 2px 10px var(--shadow)">
@@ -6592,16 +6552,8 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-pa"><button type="button" class="rx-wd rx-tap" @click="resellSubTab='withdraw'">উইথড্র</button><button type="button" class="rx-lo rx-tap" @click="resellMenuClick({action:'exitToSite'})" title="ইউজার সাইটে ফিরে যান" aria-label="ইউজার সাইটে ফিরে যান"><i class="fa-solid fa-arrow-right-from-bracket"></i></button></div></div>
 <div class="rx-wl">
 <div class="rx-w1"><span class="rx-wi"><i class="fa-solid fa-wallet"></i></span><div><p>মেইন ব্যালেন্স</p><b :style="netBalance<0?'color:#DC2626':''" x-text="netBalText"></b></div></div>
-<button type="button" class="rx-w2 rx-tap" x-show="reseller&&reseller.myReferralCode" x-cloak @click="refWalletOpen=true"><span class="rx-wi"><i class="fa-solid fa-users"></i></span><div><p>রেফারেল ওয়ালেট</p><b><span x-text="'৳ '+refBalance.toLocaleString()"></span> <small :class="refSalesOk?'ok':'lk'" x-text="refSalesOk?'✓ শর্ত পূরণ':'('+refSoldCount+'/'+refMinSales+' সেল)'"></small></b></div></button>
-<div class="rx-w2" x-show="!(reseller&&reseller.myReferralCode)" x-cloak><span class="rx-wi"><i class="fa-solid fa-users"></i></span><div><p>রেফারেল ওয়ালেট</p><b>৳ 0</b></div></div></div><div x-show="dueAmt>0" x-cloak style="margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:#FEF2F2;border:1.5px solid #FCA5A5;color:#B91C1C;display:flex;gap:10px;align-items:flex-start"><i class="fa-solid fa-triangle-exclamation" style="margin-top:3px"></i><div style="font-size:12px;line-height:1.6;font-weight:700"><span style="display:block;font-size:13px">সতর্কতা: বকেয়া (পাওনা) ৳<span x-text="dueAmt.toLocaleString()"></span></span>আপনার ব্যালেন্স এখন <b x-text="netBalText"></b>। এই টাকা আমাদের পাওনা — পরবর্তী প্রফিট/ব্যালেন্স থেকে কেটে নেওয়া হবে। বকেয়া বাদ দিয়ে বাকি ব্যালেন্স উইথড্র করা যাবে।</div></div>
-<section class="rx-rf" :class="refCopied?'done':''" x-show="reseller&&reseller.myReferralCode" x-cloak role="button" @click="copyRefHome()">
-<div class="rx-rtop"><span class="rx-rico"><i class="fa-solid fa-gift"></i></span><div class="min-w-0"><span class="rx-rt">প্যাসিভ ইনকাম • ৩ জেনারেশন</span><p class="rx-rc" x-text="reseller&&reseller.myReferralCode"></p></div></div>
-<p class="rx-rh" x-text="refCopied?'কপি হয়েছে ✓':'ট্যাপ করে রেফার লিংক কপি করুন এবং বন্ধুদের শেয়ার করুন'"></p>
-<div class="rx-rb"><button type="button" class="a rx-tap" @click.stop="copyRefHome()" title="কোড কপি করুন" aria-label="কোড কপি করুন"><i class="fa-solid" :class="refCopied?'fa-check':'fa-copy'"></i><span x-text="refCopied?'কপি হয়েছে':'কপি করুন'"></span></button><button type="button" class="b rx-tap" @click.stop="shareRefHome()" title="শেয়ার করুন" aria-label="শেয়ার করুন"><i class="fa-solid fa-share-nodes"></i><span>শেয়ার করুন</span></button></div></section>
-<div class="rh-ref0" x-show="reseller&&!reseller.myReferralCode" x-cloak>
-              <span class="ic"><i class="fa-solid fa-coins"></i></span>
-              <div><b>প্যাসিভ ইনকাম</b><p>অ্যাকাউন্ট অ্যাপ্রুভ হলে আপনার রেফার কোড এখানে চলে আসবে — কপি করে শেয়ার করুন, ৩ জেনারেশন পর্যন্ত কমিশন পান।</p></div>
-            </div>
+
+</div><div x-show="dueAmt>0" x-cloak style="margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:#FEF2F2;border:1.5px solid #FCA5A5;color:#B91C1C;display:flex;gap:10px;align-items:flex-start"><i class="fa-solid fa-triangle-exclamation" style="margin-top:3px"></i><div style="font-size:12px;line-height:1.6;font-weight:700"><span style="display:block;font-size:13px">সতর্কতা: বকেয়া (পাওনা) ৳<span x-text="dueAmt.toLocaleString()"></span></span>আপনার ব্যালেন্স এখন <b x-text="netBalText"></b>। এই টাকা আমাদের পাওনা — পরবর্তী প্রফিট/ব্যালেন্স থেকে কেটে নেওয়া হবে। বকেয়া বাদ দিয়ে বাকি ব্যালেন্স উইথড্র করা যাবে।</div></div>
 <div class="rg-home" x-show="intlProducts.length>0" x-cloak role="button" tabindex="0" @click="rgOpen()" @keydown.enter="rgOpen()">
 <span class="rg-ic"><i class="fa-solid fa-earth-asia"></i></span>
 <div class="rg-tx"><b>GLOBAL</b><small><template x-for="c in intlCountries.slice(0,7)" :key="'rgf'+c.code"><span x-text="c.flag||'🌍'"></span></template><em x-text="'· '+intlCountries.length+' দেশে ডেলিভারি'"></em></small></div>
@@ -6609,13 +6561,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 </div>
 </section>
 
-<template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 0 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
-
-<section class="rx-al" x-show="pendingLinkOrders.length>0" x-cloak>
-<div class="rx-ai"><span><i class="fa-solid fa-bell"></i></span><div><h3 x-text="'নতুন লিংক অর্ডার ('+pendingLinkOrders.length+')'"></h3><p>আপনার লিংক থেকে অর্ডার এসেছে — এপ্রুভ করুন</p></div></div>
-<button type="button" class="rx-tap" @click="resellOrdersSubTab='link';resellSubTab='orders'">দেখুন</button></section>
-
-            <!-- কাজের ভিডিও (চিকন কার্ড) — অ্যাডমিন থেকে লিংক + থাম্বনেইল দিলে দেখাবে -->
+<!-- কাজের ভিডিও (চিকন কার্ড) — অ্যাডমিন থেকে লিংক + থাম্বনেইল দিলে দেখাবে -->
             <template x-if="workVideo">
               <div class="rh-wv" role="button" tabindex="0" aria-label="কাজের ভিডিও দেখুন" @click="openWorkVideo()" @keydown.enter="openWorkVideo()">
                 <span class="wv-th"><img :src="wvThumb" alt="" loading="lazy" @error="if($event.target.dataset.f!=='1'){$event.target.dataset.f='1';$event.target.src=wvYtThumb}"/><i class="wv-pb"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i></span>
@@ -6624,36 +6570,40 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               </div>
             </template>
 
+<template x-if="offerOn&&settings.offerHtmlReseller!==false"><section class="dd-offer-wrap" style="margin:12px 0 0"><iframe class="dd-offer-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc="offerDoc" scrolling="no" title="অফার" style="width:100%;height:160px;border:0;border-radius:16px;display:block;background:transparent"></iframe></section></template>
+
+<section class="rx-al" x-show="pendingLinkOrders.length>0" x-cloak>
+<div class="rx-ai"><span><i class="fa-solid fa-bell"></i></span><div><h3 x-text="'নতুন লিংক অর্ডার ('+pendingLinkOrders.length+')'"></h3><p>আপনার লিংক থেকে অর্ডার এসেছে — এপ্রুভ করুন</p></div></div>
+<button type="button" class="rx-tap" @click="resellOrdersSubTab='link';resellSubTab='orders'">দেখুন</button></section>
+
+            
+
 <div class="sc-home" x-show="sellCart.length>0" x-cloak role="button" tabindex="0" @click="resellSubTab='post';sellView=true" @keydown.enter="resellSubTab='post';sellView=true"><span class="ic"><i class="fa-solid fa-basket-shopping"></i></span><div class="tx"><b>অর্ডার তালিকায় <span x-text="sellCart.length"></span>টি প্রোডাক্ট আছে</b><small><span x-text="sellCartCount"></span> পিস • প্রফিট ৳<span x-text="sellCartProfit.toLocaleString()"></span></small></div><span class="go">সম্পূর্ণ করুন <i class="fa-solid fa-arrow-right"></i></span></div>
 
-<!-- ══ রিসেলার ক্যাটাগরি (অ্যাডমিন থেকে সাজানো; না সাজালে প্রথম ৮টি) ══ -->
-<section style="margin:14px 0 0" x-show="rhHomeCatGroups.some(g=>g.cats.length)" x-cloak>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p class="section-title" style="margin:0"><i class="fa-solid fa-layer-group mr-1" style="color:var(--accent)"></i>ক্যাটাগরি</p><button type="button" class="rx-lk rx-tap" @click="resellSubTab='products'">সব দেখুন →</button></div>
-  <template x-for="(g,gi) in rhHomeCatGroups" :key="'rhg'+gi">
-    <div :style="gi?'margin-top:14px':''">
-      <p x-show="g.title" class="text-xs font-bold" style="color:var(--fg2);margin:0 0 8px 2px" x-text="g.title"></p>
-      <div class="rs-grid">
-        <template x-for="c in g.cats" :key="'rhc'+gi+(c.fbKey||c.name)">
-          <div class="rs-card" role="button" @click="resellActiveCat=c.name;resellActiveSec='';resellSubTab='post'">
-            <span class="rs-cnt" x-text="Number(c.count||0).toLocaleString('bn-BD')"></span>
-            <div class="rs-img"><img x-show="c.img" :src="c.img" :alt="c.name" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="rs-ic" :style="c.img?'display:none':''"><i :class="emoFa(c.emoji,'fa-box-open')"></i></div></div>
-            <span class="rs-name" x-text="c.name"></span>
-          </div>
-        </template>
-      </div>
-    </div>
-  </template>
-</section>
+
 
 <section class="rx-card rx-rs" x-init="_rsLoadIncome()">
 <div class="rx-hd"><h3><i class="fa-solid fa-arrow-trend-up"></i> আমার রিসেলিং</h3><button type="button" class="rx-lk rx-tap" @click="rsOpenDash('dashboard')">বিস্তারিত →</button></div>
-<div class="rx-k3"><div><p>মোট অর্ডার</p><b x-text="rsStats.total"></b></div><div class="g"><p>কনফার্মড প্রফিট</p><b x-text="'৳'+rsStats.profitDone.toLocaleString()"></b></div><div class="r"><p>টিম ইনকাম</p><b x-text="'৳'+rsIncome.total.toLocaleString()"></b></div></div>
+<div class="rx-k4 rx-k4-prod">
+<button type="button" class="rx-tap" @click="resellButtonClick({action:'allproducts'})"><span class="rx-ic" style="background:#059669"><i class="fa-solid fa-shirt"></i></span><span class="t">সকল প্রোডাক্ট</span></button>
+<button type="button" class="rx-tap" @click="resellButtonClick({action:'newproducts'})"><span class="rx-ic" style="background:#EA580C"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="t">নতুন প্রোডাক্ট</span></button>
+<button type="button" class="rx-tap" @click="resellButtonClick({action:'boosting'})"><span class="rx-ic" style="background:#2563EB"><i class="fa-solid fa-bullhorn"></i></span><span class="t">বুস্টিং প্রোডাক্ট</span></button>
+<button type="button" class="rx-tap" @click="resellButtonClick({action:'search'})"><span class="rx-ic" style="background:#CA8A04"><i class="fa-solid fa-magnifying-glass"></i></span><span class="t">সার্চ প্রোডাক্ট</span></button>
+</div>
 <div class="rx-k4">
-<button type="button" class="rx-tap" @click="rsOpenDash('list')"><span class="rx-ic" style="background:#F97316"><i class="fa-solid fa-file-lines"></i></span><span class="t">অর্ডার ও প্রফিট</span></button>
+<button type="button" class="rx-tap" @click="rsOpenDash('list')"><span class="rx-ic" style="background:#F97316"><i class="fa-solid fa-receipt"></i></span><span class="t">অর্ডার লিস্ট</span></button>
 <button type="button" class="rx-tap" @click="resellOrderStatusF='কমপ্লিট';rsOpenDash('list')"><span class="rx-ic" style="background:#059669"><i class="fa-solid fa-truck-fast"></i></span><span class="t">ডেলিভারি স্ট্যাটাস</span></button>
 <button type="button" class="rx-tap" @click="rsOpenDash('team')"><span class="rx-ic" style="background:#2563EB"><i class="fa-solid fa-users"></i></span><span class="t">আমার টিম</span></button>
 <button type="button" class="rx-tap" @click="rsOpenDash('dashboard')"><span class="rx-ic" style="background:#F59E0B"><i class="fa-solid fa-coins"></i></span><span class="t">টিম ইনকাম</span></button>
 </div></section>
+
+<section class="rx-card rx-mid" x-show="resellHomeButtons.some(b=>['freelance','recharge','ecom','referral'].includes(b.action))" x-cloak>
+<div class="rx-pg">
+<template x-for="b in ['freelance','recharge','ecom','referral'].map(a=>resellHomeButtons.find(x=>x.action===a)).filter(Boolean)" :key="b._id">
+<button type="button" @click="resellButtonClick(b)" class="rx-pb rx-tap"><span class="rx-ic" :style="'background:'+(b.bg||'#F3F4F6')+';color:'+(b.color||'#fff')"><i :class="b.icon"></i></span><span class="rx-lb" x-text="b.label"></span></button>
+</template>
+</div>
+</section>
 
 <section class="rx-sec" x-show="resellHomeButtons.length>0||rhQuick.length>0">
 <div class="rx-tabs" role="tablist">
@@ -6662,9 +6612,10 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-pn" :class="'rx-pn-'+t.k" x-show="rxTab===t.k" x-transition.opacity.duration.200ms>
 <p class="rx-pt" x-text="t.sub"></p>
 <div class="rx-pg">
-<template x-for="b in rxHomeTabs[t.k]" :key="b._id">
+<template x-for="b in (t.k==='tools'?[...rxHomeTabs.support.filter(b=>b.action==='dashboard'),...rxHomeTabs.support.filter(b=>b.action==='activeorders'),...rxHomeTabs.tools.filter(b=>!['allproducts','newproducts','boosting','search'].includes(b.action)),...rxHomeTabs.support.filter(b=>b.action==='faq')]:rxHomeTabs[t.k].filter(b=>!['allproducts','newproducts','boosting','search','orders','dashboard','activeorders','referral','faq','freelance','recharge','ecom'].includes(b.action)))" :key="b._id">
 <button type="button" @click="resellButtonClick(b)" class="rx-pb rx-tap"><span class="rx-ic" :style="'background:'+(b.bg||'#F3F4F6')+';color:'+(b.color||'#fff')"><i :class="b.icon"></i></span><span class="rx-lb" x-text="b.label"></span></button>
-</template></div></div></template>
+</template>
+<template x-if="t.k==='tools'"><button type="button" @click="resellMenuClick({action:'report'})" class="rx-pb rx-tap"><span class="rx-ic" style="background:#DBEAFE;color:#1D4ED8"><i class="fa-solid fa-chart-line"></i></span><span class="rx-lb">সেলস রিপোর্ট</span></button></template></div></div></template>
 </section>
 
 
@@ -6947,10 +6898,89 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 
         <template x-if="resellSubTab==='orders'">
           <div>
-            <button @click="resellSubTab='home'" class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
-            <div class="rso-tabs">
+            <button @click="resellSubTab='home'" class="ord-bk w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
+            <style>
+.obx-tabs{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid #e6e9f0;border-radius:8px;padding:10px;margin:0 0 12px}
+.obx-tabs button,.obx-chips button{margin:0;height:32px;padding:0 10px;border:1px solid #f2b7a5;border-radius:4px;background:#fff;color:#b92a0c;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.obx-tabs button.on,.obx-chips button.on{background:#E8300C;border-color:#E8300C;color:#fff}
+.obx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.obx-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;margin:0 0 16px;background:#fff;color:#b92a0c;border:1px solid #dde1ea;border-radius:5px}
+.obx-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#333a48;font:inherit;font-size:13px}
+.obx-search:focus-within{border-color:#f2b7a5}
+.obx-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.obx-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.obx-tabs button{padding:0 2px;font-size:12.5px}
+.obx-tabs,.obx-search,.orx,.rsd .rsd-card,.rsd .rsd-w{border:1px solid #f1ded6!important;box-shadow:none!important}
+.rso-list.rso-list>article.ocd{background:#fff!important;border:1px solid #f1ded6!important;border-radius:10px!important;box-shadow:none!important}
+.rso-list.rso-list>article.ocd .rsx-hd{background:#fff6f2!important;border-bottom:1px solid #f1ded6!important}
+.rso-list.rso-list>article.ocd .rsx-cust a{background:#fff0ea!important;color:#b92a0c!important}
+.rso-list.rso-list>article.ocd .rso-money{border:1px solid #f1ded6!important;border-radius:6px!important}
+.rso-list.rso-list>article.ocd .ocd-last{background:#fff6f2!important;color:#5c4038!important;border-radius:6px!important}
+.rso-list.rso-list>article.ocd .ocd-last i{color:#E8300C!important}
+.rso-list.rso-list>article.ocd .rsx-view,.rso-list.rso-list>article.ocd .ord-live{background:#E8300C!important;border-radius:6px!important;box-shadow:none!important;color:#fff!important}
+.rso-list.rso-list>article.ocd .ord-live-off{background:#8c817c!important}
+.sdb-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:6px;background:#fff;border:1px solid #f1ded6;border-radius:8px;padding:10px;margin-bottom:10px}
+.sdb-f input{min-width:0;width:100%;height:36px;box-sizing:border-box;border:1px solid #e8ddd8;border-radius:5px;background:#fff;color:#333;font:inherit;font-size:12.5px;padding:0 6px}
+.sdb-f button{border:0;border-radius:5px;background:#E8300C;color:#fff;cursor:pointer}
+.sdb-c{display:flex;align-items:center;gap:14px;background:#fff;color:#333;border:1px solid #f1ded6;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.sdb-c>i{width:44px;flex:none;text-align:center;font-size:24px;border-right:1px solid #f1ded6;padding-right:8px}
+.sdb-c div{flex:1;min-width:0}.sdb-c p{margin:0;font-size:14px;font-weight:600}.sdb-c small{font-size:12px;color:#6b5f5a}
+.sdb-c>b{font-size:19px}
+/* হোম পেজের রং: গাঢ় বাদামি, কমলা, সোনালি */
+.obx-tabs{background:linear-gradient(135deg,#1c0f0a,#3d190f)!important;border:0!important;border-radius:14px!important;padding:8px!important}
+.obx-tabs button{height:36px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.07);color:#f7e9e2}
+.obx-tabs button.on{background:linear-gradient(135deg,#E8300C,#FF6A3D);border-color:transparent;color:#fff}
+.obx-chips button{border:1px solid #ead9d0;border-radius:999px;background:#fff;color:#3b241c}
+.obx-chips button.on{background:#2b140d;border-color:#2b140d;color:#F5D27A}
+.obx-search{color:#B8860B;border-radius:999px!important}
+.rso-list.rso-list{gap:12px!important}
+.rso-list.rso-list>article.ocd{border:1.5px solid #f3b49d!important;border-radius:14px!important;box-shadow:0 6px 14px -10px rgba(61,25,15,.45)!important}
+.rso-list.rso-list>article.ocd .rsx-hd{background:linear-gradient(135deg,#1c0f0a,#45190e)!important;border:0!important;padding-top:7px!important;padding-bottom:7px!important}
+.rso-list.rso-list>article.ocd .rsx-hd p,.rso-list.rso-list>article.ocd .rsx-hd p span{color:#fff!important}
+.rso-list.rso-list>article.ocd .rsx-hd .ord-chev{color:#F5D27A!important}
+.rso-list.rso-list>article.ocd .rsx-cust a{background:#FFEDE6!important}
+.rso-list.rso-list>article.ocd .ocd-last{background:#FFF8E8!important}
+.rso-list.rso-list>article.ocd .ocd-last i{color:#B8860B!important}
+.rso-list.rso-list>article.ocd .rsx-view{background:linear-gradient(135deg,#E8300C,#FF6A3D)!important}
+.rso-list.rso-list>article.ocd .ord-live{background:#2b140d!important}
+.orx{border-radius:14px!important}
+.orx-go,.sdb-f button{background:linear-gradient(135deg,#E8300C,#FF6A3D)}
+.orx table th{background:#2b140d;color:#F5D27A;border-color:#4a2a1f}
+.orx tbody tr:nth-of-type(odd){background:#FFF6F1}
+.orx-v{background:#2b140d;color:#F5D27A}
+.sdb-f{border-radius:14px}
+.sdb-c{border-radius:14px;margin-bottom:8px}
+.sdb-c>i{height:42px;width:42px;padding:0;border:0;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#FFEDE6}
+.sdb-f+template+.sdb-c{background:linear-gradient(135deg,#1c0f0a,#45190e);color:#fff;border-color:transparent}
+.sdb-f+template+.sdb-c small{color:#F5D27A}.sdb-f+template+.sdb-c>i{background:#fff}
+/* টিম, অ্যাক্টিভ ও লিংক অর্ডার */
+.tm-today.tm-today>div{background:#fff!important;border:1px solid #f3d9a8!important;border-radius:12px!important;padding:8px 4px!important}
+.tm-tabs.tm-tabs{background:#fff!important;border:1px solid #f1ded6!important;border-radius:14px!important;padding:5px!important;gap:5px!important}
+.tm-tabs.tm-tabs .tm-tab{border-radius:9px!important;padding:5px 2px!important;box-shadow:none!important}
+.tm-tabs.tm-tabs .tm-tab.on{background:#2b140d!important;color:#F5D27A!important}
+.tm-tabs.tm-tabs .tm-tab.on *{color:#F5D27A!important}
+.tm-card.tm-card{border:1.5px solid #f3b49d!important;border-radius:14px!important;padding:10px!important;box-shadow:none!important}
+.tm-av.tm-av{width:36px;height:36px;font-size:15px;flex:none;box-shadow:none!important;background:linear-gradient(135deg,#1c0f0a,#45190e)!important;color:#F5D27A!important;border:1.5px solid #D4A017!important}
+.tm-card-stats.tm-card-stats>div{background:#FFF6F1!important;padding:5px 2px!important;border-radius:9px!important}
+.tm-view.tm-view{width:auto!important;min-height:0!important;height:32px;padding:0 16px!important;margin:8px 0 0 auto!important;display:flex!important;align-items:center;gap:6px;background:linear-gradient(135deg,#E8300C,#FF6A3D)!important;border-radius:999px!important;box-shadow:none!important;font-size:12px!important}
+.tm-prof.tm-prof{background:linear-gradient(135deg,#1c0f0a,#45190e)!important;color:#fff!important;border:1.5px solid #D4A017!important;border-radius:14px!important}
+.tm-st6.tm-st6>div{background:#fff!important;border:1px solid #f1ded6!important;border-radius:10px!important}
+.act .rso-profit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act .rso-profit>div{background:#fff!important;border:1px solid #f1ded6!important;border-radius:12px!important;padding:8px 10px!important}
+.act .rso-card,.lnk>.dd-card{background:#fff!important;border:1.5px solid #f3b49d!important;border-radius:14px!important;box-shadow:none!important;overflow:hidden}
+.act .rso-hd,.lnk>.dd-card>div:first-child{background:linear-gradient(135deg,#1c0f0a,#45190e)!important;color:#fff!important;padding:7px 12px!important;border:0!important}
+.act .rso-hd .rso-no,.act .rso-hd .rso-date,.lnk>.dd-card>div:first-child>p{color:#fff!important}
+.act .rso-thumbs{display:flex;flex-wrap:wrap;align-items:center}
+.act .rso-thumbs img{width:40px!important;height:40px!important}
+.act .rso-names{width:auto!important;flex:1;min-width:0;font-size:12.5px}
+.act .rso-money>div{padding:4px!important}
+.act .rso-ft button{width:auto!important;min-height:32px!important;height:32px;margin-left:auto;display:block;padding:0 16px!important;font-size:12px!important;border-radius:999px!important;background:linear-gradient(135deg,#E8300C,#FF6A3D)!important;color:#fff!important;box-shadow:none!important}
+.lnk>.dd-card>div:nth-child(2){padding-top:8px!important;padding-bottom:8px!important}
+.lnk-eye{flex:none;width:30px;height:28px;margin-left:8px;border:0;border-radius:8px;background:#F5D27A;color:#2b140d;cursor:pointer}
+.lnk>.dd-card>div:first-child>p{flex:1;min-width:0}
+</style>
+            <div class="obx-tabs">
               <template x-for="t in [{id:'list',ic:'fa-receipt',l:'অর্ডার লিস্ট'},{id:'report',ic:'fa-chart-pie',l:'অর্ডার রিপোর্ট'},{id:'dashboard',ic:'fa-gauge-high',l:'সেলস ড্যাশবোর্ড'},{id:'team',ic:'fa-users',l:'আমার টিম'},{id:'active',ic:'fa-bolt',l:'অ্যাক্টিভ অর্ডার'},{id:'link',ic:'fa-link',l:'লিংক অর্ডার'+(pendingLinkOrders.length?' ('+pendingLinkOrders.length+')':'')}]" :key="t.id">
-                <button type="button" @click="resellOrdersSubTab=t.id" :class="resellOrdersSubTab===t.id?'on':''" class="rso-tab"><i class="fa-solid" :class="t.ic"></i><span x-text="t.l"></span></button>
+                <button type="button" @click="resellOrdersSubTab=t.id" :class="resellOrdersSubTab===t.id?'on':''" x-text="t.l"></button>
               </template>
             </div>
 
@@ -6966,12 +6996,12 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <div class="rso-pf"><p>কনফার্মড প্রফিট (ডেলিভার্ড)</p><b class="rso-mono" x-text="'৳'+rsStats.profitDone.toLocaleString()"></b></div>
                   <div class="rso-pf warn"><p>চলমান অর্ডারের প্রফিট</p><b class="rso-mono" x-text="'৳'+rsStats.profitPending.toLocaleString()"></b></div>
                 </div>
-                <div class="rso-chips">
+                <div class="obx-chips">
                   <template x-for="s in ['সব','পেন্ডিং','প্রসেসিং','কমপ্লিট']" :key="s">
                     <button type="button" @click="resellOrderStatusF=s" :class="resellOrderStatusF===s?'on':''" x-text="s"></button>
                   </template>
                 </div>
-                <div class="rso-search"><i class="fa-solid fa-magnifying-glass"></i><input x-model="resellOrderSearch" placeholder="কাস্টমারের নাম বা নম্বর দিয়ে খুঁজুন..."/></div>
+                <div class="obx-search"><i class="fa-solid fa-magnifying-glass"></i><input x-model="resellOrderSearch" placeholder="কাস্টমারের নাম বা নম্বর দিয়ে খুঁজুন..."/></div>
                 <div x-show="resellOrdersFiltered.length===0" class="rso-empty"><i class="fa-solid fa-receipt"></i><p class="text-sm font-semibold">কোনো অর্ডার নেই</p></div>
                 <div class="rso-list">
                   <template x-for="o in resellOrdersFiltered.map(x=>({...x,trackLog:_normLog(x.trackLog)}))" :key="o.fbKey||o.id">
@@ -7021,7 +7051,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             </template>
 
             <template x-if="resellOrdersSubTab==='link'">
-              <div class="space-y-3">
+              <div class="space-y-3 lnk">
                 <div class="flex items-center justify-between gap-2"><p class="text-xs" style="color:var(--fg3)">আপনার শেয়ার করা লিংক থেকে কাস্টমার অর্ডার দিলে এখানে আসবে। যাচাই করে এপ্রুভ করলে অর্ডারটি আমাদের কাছে ডেলিভারির জন্য যাবে।</p>
                   <button @click="_rsRefresh(false)" :disabled="rsRefreshing" class="text-xs font-bold px-3 py-2 rounded-xl flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer"><i class="fa-solid fa-rotate-right" :class="rsRefreshing?'fa-spin':''"></i> রিফ্রেশ</button></div>
                 <div x-show="myResellOrders.filter(o=>o.linkOrder).length===0" class="text-center py-14" style="color:var(--fg3)"><i class="fa-solid fa-link text-5xl mb-4 opacity-25"></i><p class="text-sm font-semibold">কোনো লিংক অর্ডার নেই</p></div>
@@ -7030,6 +7060,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                     <div class="flex items-center justify-between px-4 py-3" style="background:var(--bg2);border-bottom:1px solid var(--border)">
                       <p class="font-mono text-xs font-bold">#<span x-text="o.id"></span> · <span x-text="o.date"></span></p>
                       <span class="text-xs font-bold px-3 py-1 rounded-full" :style="o.status==='রিসেলার অ্যাপ্রুভাল'?'background:#FEF3C7;color:#B45309':o.status==='বাতিল'?'background:#FEE2E2;color:#B91C1C':'background:#D1FAE5;color:#047857'" x-text="o.status==='রিসেলার অ্যাপ্রুভাল'?'আপনার অ্যাপ্রুভালের অপেক্ষায়':o.status"></span>
+                      <button type="button" class="lnk-eye" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><i class="fa-solid fa-eye"></i></button>
                     </div>
                     <div class="px-4 py-3 space-y-1.5 text-xs" style="color:var(--fg2)">
                       <template x-for="it in (o.items||[])"><p class="font-semibold" style="color:var(--fg)" x-text="it.name+' × '+it.qty+(it.size?' ('+it.size+')':'')"></p></template>
@@ -7057,53 +7088,54 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 
             <template x-if="resellOrdersSubTab==='report'">
               <div>
-                <p class="rso-sec"><i class="fa-solid fa-list-check"></i> অর্ডার অনুযায়ী রিপোর্ট</p>
-                <div class="rso-tablewrap">
-                  <table class="rso-tb">
-                    <thead><tr><th>তারিখ</th><th>অর্ডার</th><th>কাস্টমার</th><th>স্ট্যাটাস</th><th class="r">বিক্রয়</th><th class="r">প্রফিট</th><th class="c">ইনভয়েস</th></tr></thead>
-                    <tbody>
-                      <template x-for="o in myResellOrders" :key="'rr'+(o.fbKey||o.id)">
-                        <tr>
-                          <td x-text="o.date||'—'"></td>
-                          <td><b class="rso-mono" x-text="'#'+o.id"></b></td>
-                          <td x-text="o.customerName||'—'"></td>
-                          <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status"></span></td>
-                          <td class="r rso-mono" x-text="'৳'+(o.total||0).toLocaleString()"></td>
-                          <td class="r rso-mono pf" x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></td>
-                          <td class="c"><button type="button" class="ivx-thumb" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button></td>
-                        </tr>
-                      </template>
-                    </tbody>
-                  </table>
-                  <p class="rso-note" x-show="myResellOrders.length===0">কোনো অর্ডার নেই</p>
-                </div>
-                <p class="rso-sec"><i class="fa-solid fa-calendar-day"></i> দৈনিক সারাংশ</p>
-                <div class="rso-tablewrap">
-                  <table class="rso-tb">
-                    <thead><tr><th>তারিখ</th><th class="c">পিচ</th><th class="r">ক্রয়</th><th class="r">বিক্রয়</th><th class="r">প্রফিট</th></tr></thead>
-                    <tbody>
-                      <template x-for="(row,i) in resellSalesReport" :key="'dr'+i">
-                        <tr>
-                          <td x-text="row.date"></td>
-                          <td class="c" x-text="row.qty"></td>
-                          <td class="r rso-mono" x-text="'৳'+row.buy.toLocaleString()"></td>
-                          <td class="r rso-mono" x-text="'৳'+row.sell.toLocaleString()"></td>
-                          <td class="r rso-mono pf" x-text="'৳'+row.profit.toLocaleString()"></td>
-                        </tr>
-                      </template>
-                    </tbody>
-                    <tfoot x-show="resellSalesReport.length>0">
-                      <tr>
-                        <td>মোট</td>
-                        <td class="c" x-text="resellSalesReport.reduce((t,r)=>t+(Number(r.qty)||0),0)"></td>
-                        <td class="r rso-mono" x-text="'৳'+resellSalesReport.reduce((t,r)=>t+(Number(r.buy)||0),0).toLocaleString()"></td>
-                        <td class="r rso-mono" x-text="'৳'+resellSalesReport.reduce((t,r)=>t+(Number(r.sell)||0),0).toLocaleString()"></td>
-                        <td class="r rso-mono pf" x-text="'৳'+resellSalesReport.reduce((t,r)=>t+(Number(r.profit)||0),0).toLocaleString()"></td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                  <p class="rso-note" x-show="resellSalesReport.length===0">কোনো ডাটা নেই</p>
-                </div>
+                <style>
+.orx{background:#fff;color:#333a48;border:1px solid #e6e9f0;border-radius:8px;margin:0 0 18px;overflow:hidden}
+.orx-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+.orx-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:0}
+.orx-f .orx-w{grid-column:1/-1}
+.orx-f input,.orx-f select{height:36px;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:0 8px;border:1px solid #dde1ea;border-radius:5px;background:#fff;color:#333a48;font:inherit;font-size:13px}
+.orx-go{justify-self:start;height:32px;padding:0 18px;border:0;border-radius:4px;background:#E8300C;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.orx-tw{border-top:1px solid #dee2e6;padding:10px 6px;overflow-x:auto}
+.orx table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px}
+.orx th,.orx td{border:1px solid #dee2e6;padding:7px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;color:#333a48}
+.orx th{font-weight:700;background:#fff}
+.orx tbody tr:nth-of-type(odd){background:#f2f2f2}
+.orx td.orx-s{font-weight:600;color:#0f7f99}
+.orx td.orx-s.p{color:#9a6200}.orx td.orx-s.d{color:#15803d}.orx td.orx-s.c{color:#c0261c}
+.orx-v{width:28px;height:24px;padding:0;border:0;border-radius:4px;background:#E8300C;color:#fff;font-size:11px;cursor:pointer}
+.orx-n{text-align:center;padding:16px;font-size:12px}
+</style>
+<div class="orx" x-data="{f:{st:'',mob:'',id:'',from:'',to:''},q:{st:'',mob:'',id:'',from:'',to:''},
+  day(o){const d=new Date(o.timestamp||0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+  match(o){const q=this.q;return (!q.st||o.status===q.st)&&(!q.mob||String(o.phone||'').includes(q.mob.trim()))&&(!q.id||String(o.id||'').includes(q.id.replace('#','').trim()))&&(!q.from||this.day(o)>=q.from)&&(!q.to||this.day(o)<=q.to)}}">
+  <div class="orx-f" @keydown.enter="q={...f}">
+    <label>অর্ডার স্ট্যাটাস<select x-model="f.st"><option value="">সব</option><template x-for="s in ['রিসেলার অ্যাপ্রুভাল','পেন্ডিং','প্রসেসিং','পাঠানো হচ্ছে','ডেলিভার্ড','বাতিল','রিটার্ন']" :key="s"><option :value="s" x-text="s"></option></template></select></label>
+    <label>কাস্টমার মোবাইল<input type="tel" x-model="f.mob"></label>
+    <label class="orx-w">অর্ডার আইডি<input type="text" x-model="f.id"></label>
+    <label>শুরুর তারিখ<input type="date" x-model="f.from"></label>
+    <label>শেষ তারিখ<input type="date" x-model="f.to"></label>
+    <button type="button" class="orx-go" @click="q={...f}">সার্চ</button>
+  </div>
+  <div class="orx-tw">
+    <table>
+      <colgroup><col style="width:72px"><col><col style="width:30px"><col style="width:52px"><col style="width:68px"><col style="width:38px"></colgroup>
+      <thead><tr><th>তারিখ</th><th>অর্ডার</th><th>পিস</th><th>লাভ</th><th>স্ট্যাটাস</th><th>দেখুন</th></tr></thead>
+      <tbody>
+        <template x-for="o in myResellOrders.filter(x=>match(x))" :key="'rr'+(o.fbKey||o.id)">
+          <tr>
+            <td x-text="o.date||'—'"></td>
+            <td><b x-text="'#'+o.id"></b><br><span x-text="o.customerName||''"></span><br><span x-text="o.phone||''"></span></td>
+            <td x-text="(o.items||[]).reduce((s,it)=>s+(Number(it.qty)||0),0)"></td>
+            <td x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></td>
+            <td class="orx-s" :class="{p:o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল',d:o.status==='ডেলিভার্ড',c:o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status"></td>
+            <td><button type="button" class="orx-v" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><i class="fa-solid fa-eye"></i></button></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <p class="orx-n" x-show="myResellOrders.filter(x=>match(x)).length===0">কোনো অর্ডার নেই</p>
+  </div>
+</div>
               </div>
             </template>
 
@@ -7226,60 +7258,36 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <button type="button" class="rsd-refresh" @click="_rsLoadIncome(true);_rsRefresh(false)"><i class="fa-solid fa-rotate-right" :class="(rsIncLoading||rsRefreshing)?'fa-spin':''"></i> রিফ্রেশ</button>
                 </div>
 
-                <div class="rsd-kpis">
-                  <div class="rsd-kpi"><span class="rsd-ic" style="--c:#F97316"><i class="fa-solid fa-file-lines"></i></span><div><p>মোট অর্ডার</p><b x-text="myResellOrders.length"></b></div></div>
-                  <div class="rsd-kpi"><span class="rsd-ic" style="--c:#16A34A"><i class="fa-solid fa-circle-check"></i></span><div><p>ডেলিভার্ড</p><b x-text="myResellOrders.filter(o=>o.status==='ডেলিভার্ড').length"></b></div></div>
-                  <div class="rsd-kpi"><span class="rsd-ic" style="--c:#2563EB"><i class="fa-solid fa-bolt"></i></span><div><p>অ্যাক্টিভ</p><b x-text="myActiveResellOrders.length"></b></div></div>
-                  <div class="rsd-kpi"><span class="rsd-ic" style="--c:#7C3AED"><i class="fa-solid fa-coins"></i></span><div><p>মোট প্রফিট</p><b class="g" x-text="'৳'+resellSalesReport.reduce((s,r)=>s+r.profit,0).toLocaleString()"></b></div></div>
-                </div>
+                <div x-data="{f:{from:'',to:''},q:{from:'',to:''},
+  day(o){const d=new Date(o.timestamp||0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+  sum(st){const l=this.myResellOrders.filter(o=>(!st||st.includes(o.status))&&(!this.q.from||this.day(o)>=this.q.from)&&(!this.q.to||this.day(o)<=this.q.to));
+    let qty=0,profit=0,charge=0;l.forEach(o=>{if(o.dueReason==='return')charge+=Number(o.dueAmount)||0;(o.items||[]).forEach(it=>{const n=Number(it.qty)||1;qty+=n;
+    if(it.itemStatus!=='returned'&&(st||(o.status!=='বাতিল'&&o.status!=='রিটার্ন')))profit+=((Number(it.resellerSellPrice)||Number(it.price)||0)-(Number(it.resellerPrice)||0))*n})});
+    return{count:l.length,qty,profit,charge}}}">
+<div class="sdb-f">
+<input type="date" x-model="f.from" aria-label="শুরুর তারিখ">
+<input type="date" x-model="f.to" aria-label="শেষ তারিখ">
+<button type="button" @click="q={...f}" aria-label="সার্চ"><i class="fa-solid fa-magnifying-glass"></i></button>
+</div>
+<template x-for="c in [
+  {l:'মোট অর্ডার',ic:'fa-box',col:'#E8300C',st:null},
+  {l:'পেন্ডিং',ic:'fa-list-check',col:'#B45309',st:['পেন্ডিং','রিসেলার অ্যাপ্রুভাল']},
+  {l:'প্রসেসিং',ic:'fa-gears',col:'#1D4ED8',st:['প্রসেসিং']},
+  {l:'পাঠানো হচ্ছে',ic:'fa-truck-fast',col:'#D97706',st:['পাঠানো হচ্ছে']},
+  {l:'ডেলিভার্ড',ic:'fa-square-check',col:'#15803D',st:['ডেলিভার্ড']},
+  {l:'রিটার্ন',ic:'fa-rotate-left',col:'#BE123C',st:['রিটার্ন'],ret:true},
+  {l:'বাতিল',ic:'fa-circle-xmark',col:'#B91C1C',st:['বাতিল'],cxl:true}]" :key="c.l">
+<div class="sdb-c" x-data="{get v(){return sum(c.st)}}">
+<i class="fa-solid" :class="c.ic" :style="'color:'+c.col"></i>
+<div><p x-text="c.l"></p><small x-text="'পিস: '+v.qty+(c.cxl?'':c.ret?' | চার্জ: ৳'+v.charge.toLocaleString():' | প্রফিট: ৳'+v.profit.toLocaleString())"></small></div>
+<b x-text="v.count"></b>
+</div>
+</template>
+</div>
 
-                <div class="rsd-wide">
+<div class="rsd-wide">
                   <div class="rsd-w"><p>মোট বিক্রয়</p><b x-text="'৳'+rsStats.sales.toLocaleString()"></b></div>
                   <div class="rsd-w dark"><p>ওয়ালেট ব্যালেন্স</p><b :style="netBalance<0?'color:#FCA5A5':''" x-text="netBalText"></b></div>
-                </div>
-
-                <div class="rsd-mini">
-                  <div><p>কনফার্মড প্রফিট</p><b class="g" x-text="'৳'+rsStats.profitDone.toLocaleString()"></b><small>ডেলিভার্ড অর্ডার থেকে</small></div>
-                  <div><p>চলমান প্রফিট</p><b class="w" x-text="'৳'+rsStats.profitPending.toLocaleString()"></b><small>প্রক্রিয়াধীন অর্ডার থেকে</small></div>
-                </div>
-
-                <div class="rsd-card">
-                  <div class="rsd-ch">
-                    <p><span class="rsd-chi"><i class="fa-solid fa-sitemap"></i></span> টিম ইনকাম <span class="rsd-gl">(৩ জেনারেশন)</span></p>
-                    <b class="g" x-text="'৳'+rsIncome.total.toLocaleString()"></b>
-                  </div>
-                  <div class="rsd-gens">
-                    <template x-for="g in rsIncome.gens" :key="g.g">
-                      <div class="rsd-gen"><span x-text="g.label+' জেনারেশন'"></span><b x-text="'৳'+g.amount.toLocaleString()"></b><small x-text="g.count+'টি কমিশন'"></small></div>
-                    </template>
-                  </div>
-                  <p class="rsd-note">নিজের বিক্রয় থেকে ওয়ালেটে জমা প্রফিট: <b class="g" x-text="'৳'+rsIncome.profitCredited.toLocaleString()"></b></p>
-                </div>
-
-                <div class="rsd-card">
-                  <div class="rsd-ch"><p><span class="rsd-chi"><i class="fa-solid fa-users"></i></span> কার কত ইনকাম হয়েছে</p></div>
-                  <div x-show="rsIncome.members.length===0" class="rsd-empty"><i class="fa-solid fa-users"></i><p>এখনো টিম থেকে কোনো কমিশন আসেনি</p></div>
-                  <template x-for="m in rsIncome.members" :key="m.key">
-                    <div class="rsd-mem">
-                      <span class="rsd-av" x-text="m.old?'?':String(m.name||'র').trim().charAt(0).toUpperCase()"></span>
-                      <div class="rsd-mi">
-                        <p class="rsd-mn" x-text="m.name"></p>
-                        <p class="rsd-mt"><span x-show="m.phone" x-text="maskPh(m.phone)+' · '"></span><span x-text="m.count+'টি অর্ডার'"></span><span x-show="m.g[0]>0" x-text="' · ১ম ৳'+m.g[0]"></span><span x-show="m.g[1]>0" x-text="' · ২য় ৳'+m.g[1]"></span><span x-show="m.g[2]>0" x-text="' · ৩য় ৳'+m.g[2]"></span></p>
-                      </div>
-                      <p class="rsd-amt" x-text="'+৳'+m.amount.toLocaleString()"></p>
-                    </div>
-                  </template>
-                  <p x-show="rsIncome.hasOld" class="rsd-note">আগের কিছু কমিশনে সদস্যের নাম সংরক্ষিত ছিল না — নতুন কমিশন থেকে নামসহ দেখাবে।</p>
-                </div>
-
-                <div class="rsd-card" x-show="rsIncome.recent.length>0">
-                  <div class="rsd-ch"><p><span class="rsd-chi"><i class="fa-solid fa-clock-rotate-left"></i></span> সাম্প্রতিক কমিশন</p></div>
-                  <template x-for="t in rsIncome.recent" :key="t.fbKey">
-                    <div class="rsd-rec">
-                      <div class="rsd-mi"><p class="rsd-mn" x-text="t.note||'কমিশন'"></p><p class="rsd-mt" x-text="rsDate(t.timestamp)"></p></div>
-                      <p class="rsd-amt" x-text="'+৳'+(Number(t.amount)||0).toLocaleString()"></p>
-                    </div>
-                  </template>
                 </div>
 
                 <button type="button" class="rsd-cta" @click="resellOrdersSubTab='list'"><i class="fa-solid fa-file-invoice"></i> সব অর্ডার ও ইনভয়েস দেখুন</button>
@@ -7288,7 +7296,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             </template>
 
             <template x-if="resellOrdersSubTab==='active'">
-              <div>
+              <div class="act">
                 <div class="rso-profit">
                   <div class="rso-kpi"><i class="fa-solid fa-box k-all"></i><div><p>অ্যাক্টিভ অর্ডার</p><b class="rso-mono" x-text="myActiveResellOrders.length"></b></div></div>
                   <div class="rso-pf"><p>অ্যাক্টিভ অর্ডারের প্রফিট</p><b class="rso-mono" x-text="'৳'+myActiveResellOrders.reduce((s,o)=>s+(o.items||[]).reduce((a,it)=>a+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0),0).toLocaleString()"></b></div>
@@ -7336,8 +7344,15 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="flex items-center gap-2">
                 <p class="font-mono font-bold text-lg flex-1" style="color:var(--accent)" x-text="reseller?.myReferralCode||'—'"></p>
                 <button @click="copyReferralCode()" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer"><i class="fa-solid fa-copy text-xs"></i></button>
+                <button type="button" @click="shareRefHome()" x-show="reseller?.myReferralCode" aria-label="শেয়ার করুন" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--accentL);color:var(--accent);border:none;cursor:pointer"><i class="fa-solid fa-share-nodes"></i></button>
               </div>
             </div>
+            <button type="button" @click="refWalletOpen=true" x-show="reseller&&reseller.myReferralCode" class="dd-card p-3 mb-3 w-full flex items-center gap-3 text-left" style="cursor:pointer;border:1px solid #DDD6FE;background:linear-gradient(135deg,#F5F3FF,#EDE9FE)">
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#7C3AED;color:#fff"><i class="fa-solid fa-user-group"></i></span>
+              <span class="flex-1 min-w-0"><span class="block text-xs" style="color:#6D28D9">রেফারেল ওয়ালেট</span><span class="block font-display text-lg" style="color:#5B21B6" x-text="'৳'+refBalance.toLocaleString()"></span></span>
+              <span class="text-xs font-bold" style="color:#6D28D9">দেখুন <i class="fa-solid fa-chevron-right"></i></span>
+            </button>
+            <p x-show="reseller&&reseller.myReferralCode" class="text-xs font-bold mb-3" style="color:var(--fg2)">রেফার শর্ত: <span x-text="refSalesOk?'✓ পূরণ হয়েছে':refSoldCount+'/'+refMinSales+' সেল'"></span></p>
             <div class="dd-card p-4 space-y-2 text-xs" style="color:var(--fg2)">
               <p><i class="fa-solid fa-user-group" style="margin-right:6px;color:var(--accent)"></i>এই কোড শেয়ার করে নতুন রিসেলার যোগ করুন — তারা রেজিস্ট্রেশনের সময় আপনার কোড ব্যবহার করলে তারা আপনার আন্ডারে যুক্ত হবে।</p>
               <p><i class="fa-solid fa-sack-dollar" style="margin-right:6px;color:var(--accent)"></i>আপনার আন্ডারে থাকা রিসেলার (এবং তাদের আন্ডারের রিসেলার, ৩ লেভেল পর্যন্ত) যখন কোনো প্রোডাক্ট বিক্রি করবে, আপনি স্বয়ংক্রিয়ভাবে কমিশন পাবেন — কোনো বাড়তি কাজ ছাড়াই!</p>
@@ -8410,9 +8425,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <nav class="bottom-nav" x-show="activeTab==='resell'&&resellStatus==='approved'" x-cloak>
   <template x-if="activeTab==='resell'&&resellStatus==='approved'">
     <template x-for="n in resellNavItems" :key="n.id">
-      <button @pointerdown="resellSubTab=n.id" @click="resellSubTab=n.id" class="nav-btn" :class="resellSubTab===n.id?'active':''">
+      <button @pointerdown="n.id==='global'?rgOpen():(resellSubTab=n.id)" @click="n.id==='global'?rgOpen():(resellSubTab=n.id)" :aria-label="n.label" :data-nav="n.id" class="nav-btn" :class="resellSubTab===n.id?'active':''">
         <div class="nav-icon-wrap relative"><i :class="n.icon"></i><span x-show="n.id==='inbox'&&fbResellerMessages.filter(m=>m.resellerPhone===resellSession).length>0" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full" style="background:var(--accent)"></span></div>
-        <span x-text="n.label"></span>
+        <span x-show="n.id!=='global'" x-text="n.label"></span>
       </button>
     </template>
   </template>
@@ -8632,6 +8647,7 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
   resellNavItems:[
     {id:'home',icon:'fa-solid fa-house',label:'হোম'},
     {id:'post',icon:'fa-brands fa-facebook',label:'পোস্ট'},
+    {id:'global',icon:'fa-solid fa-earth-asia',label:'গ্লোবাল'},
     {id:'products',icon:'fa-solid fa-folder',label:'প্রোডাক্টস'},
     {id:'inbox',icon:'fa-solid fa-envelope',label:'ইনবক্স'},
   ],
@@ -8695,7 +8711,7 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
     const extra=this._arr(this.rcfg.buttons).filter(b=>b&&b.zone===zone&&b.active!==false&&b.label).map((b,i)=>({label:b.label,icon:b.icon||'fa-solid fa-link',bg:b.bg||'#E0F2FE',color:b.color||'#0369A1',type:b.type||'link',target:b.target||'',openIn:b.openIn||'new',_id:'c_'+(b.id||i),_ord:(b.order!==undefined&&b.order!==''&&!isNaN(Number(b.order)))?Number(b.order):9999}));
     return L.concat(extra).filter(b=>!b._off).sort((a,b)=>a._ord-b._ord);
   },
-  get resellHomeButtons(){return this._ovList(this.resellHomeButtonsBase,b=>'h_'+b.action,'home')},
+  get resellHomeButtons(){return this._ovList(this.resellHomeButtonsBase,b=>'h_'+b.action,'home').filter(b=>b.action!=='referral')},
   rxTabDefs:[
     {k:'tools',label:'টুলস',icon:'fa-solid fa-toolbox',sub:'প্রোডাক্ট ও সেলিং টুলস'},
     {k:'wallet',label:'ওয়ালেট ও আয়',icon:'fa-solid fa-wallet',sub:'রিচার্জ, স্টেটমেন্ট ও আয়ের সুযোগ'},
@@ -14871,6 +14887,20 @@ nav.bottom-nav .nav-btn.active span{color:var(--accent)}
 .rd-stp:last-child{align-items:flex-end;text-align:right}
 .rd-stp:nth-child(2)::before{display:block;left:calc(-100% + 12px);right:auto;width:calc(150% - 12px);top:11px}
 .rd-stp:nth-child(3)::before{left:-50%;right:auto;width:calc(150% - 12px);top:11px}
+.rx-prof .rx-wl{grid-template-columns:1fr}
+.rx .rx-prof .rx-wl{margin-top:6px!important;padding-top:6px!important}
+.rx .rx-prof .rx-w1{padding:3px 10px!important;gap:8px;border-radius:10px}
+.rx .rx-prof .rx-w1 .rx-wi{width:22px;height:22px;font-size:11px;border-radius:6px}
+.rx .rx-prof .rx-w1>div{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rx .rx-mr .rx-menu i{font-size:17px}
+nav.bottom-nav .nav-btn[data-nav="global"] .nav-icon-wrap{width:44px!important;height:40px!important;font-size:21px!important}
+@media(max-width:767px){.rx .rg-home{display:none!important}}
+.rx-dr .rx-dn{display:block;padding:0;background:#fff}
+.rx-dr .sb-it{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:7px 14px;border-bottom:1px dashed #EEE;text-align:left;color:#333}
+.rx-dr .sb-it.on{color:#7B3FA0;background:#FFF7ED}
+.sb-ic{width:32px;height:32px;border-radius:8px;background:#F1F1F1;color:#EA580C;display:grid;place-items:center;flex:none;font-size:15px}
+.sb-lb{flex:1;min-width:0;font-size:15px;font-weight:500}.sb-ar{font-size:10px;color:#999}
+.rx-dr .rx-dh{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
 </style>
 <style id="dd-ui3-css">
 /* গ্লোবাল (নরমাল): সাব-ক্যাটাগরি কমপ্যাক্ট সারি — শুধু নরমাল সাইটের গ্লোবাল অংশ */
@@ -15094,5 +15124,57 @@ header.rx-slim .rx-hr .rx-pf{width:38px;height:38px;border:2px solid #fff!import
     <button type="button" @click="balPop.open=false" style="width:100%;padding:12px;border-radius:14px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-weight:700;font-size:14px;cursor:pointer">ঠিক আছে</button>
   </div>
 </div>
+<style id="dd-layout-v1">
+/* ═══ লেআউট আপডেট (v1) — শুধু UI; লজিক, ডাটা ও রাউটিং অপরিবর্তিত ═══ */
+
+/* রিসেলিং কার্ড: প্রোডাক্ট অ্যাকশন সারি (আগের ৩টি স্ট্যাট বক্সের জায়গায়) */
+.rx-rs .rx-k4.rx-k4-prod{margin-top:0!important}
+
+/* অর্ডার সেকশন: উপরে বাম কোণের ব্যাক বাটন */
+.ord-bk{display:flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;border-radius:11px!important;border:1px solid #ecd3c8!important;background:#fff!important;color:#1c0f0a!important;box-shadow:0 1px 2px rgba(61,25,15,.08)!important;margin-bottom:10px!important;cursor:pointer}
+.ord-bk i{color:#1c0f0a!important}
+.ord-bk:active{transform:scale(.94)}
+
+/* সার্চ বার: স্লিম ও পরিপাটি (প্লেসহোল্ডার ও সার্চ ফাংশন অপরিবর্তিত) */
+.obx-search{height:34px!important;padding:0 12px!important;margin:0 0 12px!important;gap:7px!important;border-radius:10px!important;border:1px solid #ecd3c8!important;background:#fff!important;box-shadow:0 1px 2px rgba(61,25,15,.05)!important}
+.obx-search:focus-within{border-color:#E8300C!important;box-shadow:0 0 0 3px rgba(232,48,12,.12)!important}
+.obx-search i{font-size:12px!important}
+.obx-search input{font-size:12.5px!important;line-height:1.2}
+.obx-search input::placeholder{color:#9c8178;opacity:1}
+
+/* অর্ডার কার্ড: কম্প্যাক্ট উচ্চতা, স্পষ্ট বর্ডার ও আলাদা ভার্টিক্যাল স্পেসিং */
+.rso-list.rso-list{gap:14px!important}
+.rso-list.rso-list>article.ocd{height:auto!important;min-height:0!important;margin:0!important;border:1px solid #e3c4b6!important;border-left:4px solid var(--sc)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(61,25,15,.06),0 6px 12px -10px rgba(61,25,15,.45)!important}
+.rso-list.rso-list>article.ocd>*{margin-top:0!important;margin-bottom:0!important}
+.rso-list.rso-list>article.ocd .rsx-hd{padding:6px 10px!important}
+.rso-list.rso-list>article.ocd .rsx-cust{padding:6px 10px 0!important;font-size:12px!important}
+.rso-list.rso-list>article.ocd .ord-it{padding:4px 10px!important}
+.rso-list.rso-list>article.ocd .ord-it-img{width:34px!important;height:34px!important}
+.rso-list.rso-list>article.ocd .ord-it-n{font-size:12px!important}
+.rso-list.rso-list>article.ocd .rso-money{margin:4px 10px!important}
+.rso-list.rso-list>article.ocd .rso-money b{font-size:12.5px!important}
+.rso-list.rso-list>article.ocd .ocd-last{margin:4px 10px!important;padding:4px 9px!important;font-size:11.5px!important}
+.rso-list.rso-list>article.ocd .ord-ft{padding:5px 10px 8px!important}
+.rso-list.rso-list>article.ocd .ord-ft-tot{font-size:14px!important}
+.rso-list.rso-list>article.ocd .rsx-view,.rso-list.rso-list>article.ocd .ord-live{font-size:11px!important}
+
+/* রিসেলিং: মাঝের সার্ভিস ব্লক (উপরের কার্ড ও নিচের টুলসের মাঝখানে) */
+.rx-card.rx-mid{margin:12px 0!important;padding:12px!important}
+
+/* ══ বাটন কার্ড ও মিডল সার্ভিস ব্লক (UI only) ══ */
+.rx .rx-rs .rx-k4{gap:8px}
+.rx .rx-rs .rx-k4 button,.rx .rx-sec .rx-pb,.rx .rx-mid .rx-pb{background:#FFF!important;border:1px solid rgba(15,23,42,.08)!important;border-radius:12px!important;box-shadow:0 1px 4px rgba(15,23,42,.06)!important;padding:11px 4px 9px!important;gap:7px;justify-content:flex-start;min-height:92px}
+.rx .rx-rs .rx-k4 .rx-ic,.rx .rx-sec .rx-pb .rx-ic,.rx .rx-mid .rx-pb .rx-ic{width:42px;height:42px;flex:none;border-radius:13px;font-size:18px;background-image:none!important;box-shadow:none!important}
+.rx .rx-rs .rx-k4 span.t,.rx .rx-sec .rx-pb .rx-lb,.rx .rx-mid .rx-pb .rx-lb{color:#1E293B!important;font-size:11px;font-weight:600;line-height:1.4;text-align:center;overflow-wrap:break-word;-webkit-line-clamp:3}
+.rx .rx-rs .rx-k4 button:nth-child(1) .rx-ic{background:#D1FAE5!important;color:#047857}
+.rx .rx-rs .rx-k4 button:nth-child(2) .rx-ic{background:#FFEDD5!important;color:#C2410C}
+.rx .rx-rs .rx-k4 button:nth-child(3) .rx-ic{background:#DBEAFE!important;color:#1D4ED8}
+.rx .rx-rs .rx-k4 button:nth-child(4) .rx-ic{background:#FEF3C7!important;color:#B45309}
+.rx .rx-rs .rx-k4:not(.rx-k4-prod) button:nth-child(1) .rx-ic{background:#FEE2E2!important;color:#B91C1C}
+.rx .rx-rs .rx-k4:not(.rx-k4-prod) button:nth-child(2) .rx-ic{background:#CCFBF1!important;color:#0F766E}
+.rx .rx-card.rx-mid{background:#FFF8F1!important;border:0!important;box-shadow:none!important;border-radius:14px!important;padding:10px!important}
+.rx .rx-mid .rx-pg{display:flex;justify-content:center;align-items:stretch;gap:8px}
+.rx .rx-mid .rx-pb{flex:1 1 0;max-width:33.333%}
+</style>
 </body>
 </html>
