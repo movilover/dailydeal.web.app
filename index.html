@@ -446,7 +446,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
 };
 Object.assign(window.$db,{
   listenResellerConfig:(cb)=>_onV('resellerConfig',v=>v||{},cb),
-  listenServices:(cb)=>onValue(ref(db,'freelanceServices'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])}),
+  listenServices:(cb)=>_onV('freelanceServices',v=>v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[],cb),
   pushSharedLink:async(d)=>{const r=push(ref(db,'sharedLinks'));await set(r,d);return r.key},
   setSharedLink:async(id,d)=>{try{await authReady}catch(e){}if(!auth.currentUser)await new Promise(r=>setTimeout(r,1000));try{await auth.currentUser.getIdToken()}catch(e){}await set(ref(db,'sharedLinks/'+id),d);return id},
   getBlock:(ph)=>window.$db.getOnce('blocklist/'+ph),
@@ -8712,7 +8712,7 @@ function App(){return{
   comingSoon:{open:false,label:''},
   helplineOpen:false,
   // ══ v5: লিংক, সার্চ, রিচার্জ, ফ্রিল্যান্সিং, কনটেন্ট ══
-  rcfg:{},mcShow:false,mcStep:1,mcCat:'',mcItem:'',mcP:'',mcM:'',mcOk:false,mcRow:'',learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:[],fbMyServiceOrders:[],
+  rcfg:{},mcShow:false,mcStep:1,mcCat:'',mcItem:'',mcP:'',mcM:'',mcOk:false,mcRow:'',learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:(()=>{try{return JSON.parse(localStorage.getItem('dd_c_svcs'))||[]}catch(e){return []}})(),fbMyServiceOrders:[],
   sellLinkModal:{open:false,url:'',price:0,p:null,busy:false,saving:false,saveErr:''},
   resellBlocked:false,activeLinkRec:null,
   resellGate:false,rgPop:false,otpUi:{open:false,phone:'',purpose:'',step:'send',code:'',pin:'',pin2:'',busy:false,err:'',left:null,cool:0,resolve:null},
@@ -9773,7 +9773,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       (async()=>{let uidW=localStorage.getItem('dd_uid')||'';try{const _m=await window.$db.getUidMap();if(_m)uidW=String(_m)}catch(e){}if(uidW){window.$db.listenMyWallet(uidW,w=>{this.myWallet={balance:Number(w.balance)||0}});window.$db.listenMyWalletTx(uidW,l=>{this.walletTx=l})}})();
       this._captureReferral();this._refLanding();
       window.$db.listenResellerConfig(c=>{this.rcfg=c||{};try{localStorage.setItem('dd_c_rcfg',JSON.stringify(c||{}))}catch(e){}this._checkRPop()});
-      window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0))});
+      window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0));try{localStorage.setItem('dd_c_svcs',JSON.stringify(this.fbServices))}catch(e){}});
       window.$db.listenCategories(cats=>{(window.__ddGot=window.__ddGot||{}).cat=1;this._stage('cat',()=>{this.fbCategories=cats;try{localStorage.setItem('dd_c_cats',JSON.stringify(cats))}catch(e){}})});window.$db.listenIntlConfig(c=>{this.intlCfg=c||{}});window.$db.listenReviews(r=>{this.fbReviews=r});
       window.$db.listenSections(sections=>{(window.__ddGot=window.__ddGot||{}).sec=1;this._stage('sec',()=>{this.fbSections=sections.filter(s=>s.active!==false);this.secLoaded=true;try{localStorage.setItem('dd_c_secs',JSON.stringify(this.fbSections))}catch(e){}})});
       setTimeout(()=>{this.prodsFull=true;this.secLoaded=true},9000);
@@ -12293,8 +12293,8 @@ get holdTotal(){return this.fbRecharges.filter(r=>r.status==='pending'&&!r.daily
     }catch(e){this.showToast(e&&e.message==='insufficient'?'Daily Pay ব্যালেন্স অপর্যাপ্ত!':e&&e.message==='timeout'?'নেটওয়ার্ক ধীর — আবার চেষ্টা করুন':'ব্যর্থ! আবার চেষ্টা করুন','error')}
     this.rechargeBusy=false},
   // ── ফ্রিল্যান্সিং মার্কেটপ্লেস ──
-  get svcActive(){const a=this.fbServices.filter(s=>s.active!==false);return (this.fbServices.length===0)?[({fbKey:'demo',demo:true,title:'ফেইসবুক বুস্টিং সার্ভিস',cat:'Boosting',providerName:'Shakil Ahmed',provider:'Shakil Ahmed | Expert Level',unitPrice:155,unitLabel:'Dollar',minQty:7,maxQty:100,banner:'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20450%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231D4ED8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E3A8A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20y%3D%22370%22%20width%3D%22800%22%20height%3D%2280%22%20fill%3D%22%23FBBF24%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22150%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%20fill%3D%22%23FBBF24%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%AB%E0%A7%87%E0%A6%B8%E0%A6%AC%E0%A7%81%E0%A6%95%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A1%3C/text%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%95%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%AE%E0%A7%8D%E0%A6%AA%E0%A7%87%E0%A6%87%E0%A6%A8%20%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AD%E0%A6%BF%E0%A6%B8%3C/text%3E%3Crect%20x%3D%22150%22%20y%3D%22260%22%20width%3D%22500%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22304%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20fill%3D%22%23DC2626%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A7%A7%E0%A7%A6%E0%A7%A6%25%20%E0%A6%B0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%B2%20%E0%A6%A1%E0%A6%B2%E0%A6%BE%E0%A6%B0%E0%A7%87%20%E0%A6%AC%E0%A7%81%E0%A6%B8%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%82%20%E0%A6%A8%E0%A6%BF%E0%A6%B6%E0%A7%8D%E0%A6%9A%E0%A6%BF%E0%A6%A4%3C/text%3E%3Ctext%20x%3D%22400%22%20y%3D%22420%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20fill%3D%22%231E3A8A%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%B8%E0%A6%BE%E0%A6%B0%20%E0%A6%AC%E0%A6%BF%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BF%20%E0%A6%93%20%E0%A6%AC%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%A1%E0%A6%BF%E0%A6%82%20%E0%A6%AC%E0%A6%BE%E0%A6%A1%E0%A6%BC%E0%A6%BE%E0%A6%A4%E0%A7%87%20%E0%A6%86%E0%A6%9C%E0%A6%87%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A7%81%E0%A6%A8%3C/text%3E%3C/svg%3E',details:'📢 আমাদের ফেইসবুক অ্যাড ক্যাম্পেইন সার্ভিস 💼\n\nঅর্ডার প্লেস করার পর আপনার সাথে যোগাযোগ করে বিস্তারিত আলোচনা করে সঠিক টার্গেট সেটআপ করে বুস্ট করে দেবো।\n\n🎯 আপনার বিজ্ঞাপন পৌঁছাবে সঠিক কাস্টমারের কাছে\n\n🔹 অডিয়েন্স রিসার্চের মাধ্যমে টার্গেটেড মার্কেটিং\n🔹 বুস্টিং-এর চেয়ে আরও ভালো রেজাল্ট গ্যারান্টি\n🔹 প্রফেশনাল সেটআপ ও ক্যাম্পেইন ম্যানেজমেন্ট\n🔹 ১০০% রিয়েল ডলার ব্যবহার নিশ্চিত\n\n🚀 ব্যবসার বিক্রি ও ব্র্যান্ডিং বাড়াতে আজই অর্ডার করুন!'})]:a},
-  get svcCats(){return [...new Set(this.svcActive.map(s=>s.cat).filter(Boolean))]},
+  get svcActive(){return this.fbServices.filter(s=>s.active!==false)},
+get svcCats(){return [...new Set(this.svcActive.map(s=>s.cat).filter(Boolean))]},
   get svcFiltered(){return this.svcCat==='সব'?this.svcActive:this.svcActive.filter(s=>s.cat===this.svcCat)},
   get svcTotal(){const s=this.svcView;return s?(Number(s.unitPrice)||0)*(s.priceType==='fixed'?1:(Number(this.svcQty)||0)):0},
 svcStepNo(o){return o.status==='completed'||o.status==='approved'?3:o.status==='processing'?2:1},
