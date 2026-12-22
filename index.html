@@ -68,7 +68,7 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script id="dd-app-fresh">
 /* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
 (function(){
-  var B='20261222-1';window.__ddBuild=B;
+  var B='20261222-2';window.__ddBuild=B;
   var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
   if(!APP)return;
   /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
@@ -137,13 +137,13 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Daily Deal","alternateName":"ডেইলি ডিল","url":"https://dailydeal.world/","logo":{"@type":"ImageObject","url":"https://dailydeal.world/icon-512.png","width":512,"height":512},"image":"https://dailydeal.world/og-image.png","description":"Daily Deal is an online reselling platform in Bangladesh. Resellers buy products at special reseller prices, set their own selling price and earn profit in their wallet, with 3-generation referral commission. ডেইলি ডিল একটি অনলাইন রিসেলিং প্ল্যাটফর্ম — রিসেলাররা কম দামে পণ্য নিয়ে নিজের দামে বিক্রি করে লাভ আয় করেন।","slogan":"কম দামে নিন, নিজের দামে বিক্রি করুন","sameAs":["https://www.tiktok.com/@daily_deal_world"],"areaServed":[{"@type":"Country","name":"Bangladesh"},"Worldwide"],"knowsLanguage":["bn","en"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Daily Deal কী? / What is Daily Deal?","acceptedAnswer":{"@type":"Answer","text":"Daily Deal বাংলাদেশের একটি অনলাইন রিসেলিং প্ল্যাটফর্ম। এখানে কম দামে পণ্য নিয়ে নিজের পছন্দমতো দামে বিক্রি করা যায়। Daily Deal is an online reselling platform in Bangladesh where you buy products at reseller price and sell them at your own price."}},{"@type":"Question","name":"রিসেলিং কীভাবে কাজ করে? / How does reselling work?","acceptedAnswer":{"@type":"Answer","text":"রিসেলার হিসেবে রেজিস্ট্রেশন করে পণ্য বেছে নিন, নিজের বিক্রয়মূল্য ঠিক করুন এবং কাস্টমারের অর্ডার দিন। ডেলিভারি হলে আপনার লাভ ওয়ালেটে জমা হয়। Register as a reseller, pick products, set your selling price and place customer orders — your profit is added to your wallet after delivery."}},{"@type":"Question","name":"কীভাবে আয় করা যায়? / How can I earn?","acceptedAnswer":{"@type":"Answer","text":"বিক্রির লাভ ছাড়াও রেফারেলের মাধ্যমে ৩ জেনারেশন পর্যন্ত কমিশন এবং সাইন-আপ বোনাসের সুযোগ আছে। Besides selling profit, you can earn up to 3-generation referral commission and a sign-up bonus."}},{"@type":"Question","name":"Daily Deal অ্যাপ আছে কি? / Is there an Android app?","acceptedAnswer":{"@type":"Answer","text":"হ্যাঁ, রিসেলারদের জন্য Daily Deal অ্যান্ড্রয়েড অ্যাপ আছে। রিসেলার লগইন করার পর সাইট থেকেই অ্যাপ ডাউনলোড করা যায়। Yes — a free Android app for resellers can be downloaded after logging in."}}]}</script>
 <script>/* v6: রিসেলার লিংকে ক্লিক করলে Firebase SDK লোডের অপেক্ষা না করে সঙ্গে সঙ্গে REST দিয়ে লিংক+প্রোডাক্ট আনা শুরু */
-(function(){try{var l=new URLSearchParams(location.search).get('l');if(!l)return;var DB='https://daily-deal-online-shopping-default-rtdb.firebaseio.com';var g=function(p){return fetch(DB+'/'+p+'.json').then(function(r){if(!r.ok)throw new Error('http'+r.status);return r.json()})};var pk=new URLSearchParams(location.search).get('k');window.__ddL=g('sharedLinks/'+encodeURIComponent(l));var p0=pk?g('products/'+encodeURIComponent(pk)):null;if(p0)p0.catch(function(){});window.__ddP=window.__ddL.then(function(k){return k&&k.productKey?((p0&&String(k.productKey)===pk)?p0:g('products/'+encodeURIComponent(k.productKey))):null});window.__ddL.catch(function(){});window.__ddP.catch(function(){});document.documentElement.classList.add('dd-lk');document.documentElement.classList.add('dd-lkp');setTimeout(function(){document.documentElement.classList.remove('dd-lk')},6000);setTimeout(function(){document.documentElement.classList.remove('dd-lkp')},20000)}catch(e){}})();
+(function(){try{var l=new URLSearchParams(location.search).get('l');if(!l)return;var DB='https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app';var g=function(p){return fetch(DB+'/'+p+'.json').then(function(r){if(!r.ok)throw new Error('http'+r.status);return r.json()})};var pk=new URLSearchParams(location.search).get('k');window.__ddL=g('sharedLinks/'+encodeURIComponent(l));var p0=pk?g('products/'+encodeURIComponent(pk)):null;if(p0)p0.catch(function(){});window.__ddP=window.__ddL.then(function(k){return k&&k.productKey?((p0&&String(k.productKey)===pk)?p0:g('products/'+encodeURIComponent(k.productKey))):null});window.__ddL.catch(function(){});window.__ddP.catch(function(){});document.documentElement.classList.add('dd-lk');document.documentElement.classList.add('dd-lkp');setTimeout(function(){document.documentElement.classList.remove('dd-lk')},6000);setTimeout(function(){document.documentElement.classList.remove('dd-lkp')},20000)}catch(e){}})();
 (function(){var t,on=false,ps=[];addEventListener('scroll',function(){if(!on){on=true;try{ps=document.getAnimations().filter(function(a){try{return a.playState==='running'&&a.effect.getComputedTiming().iterations===Infinity}catch(e){return false}});ps.forEach(function(a){a.pause()})}catch(e){ps=[]}}clearTimeout(t);t=setTimeout(function(){on=false;ps.forEach(function(a){try{a.play()}catch(e){}});ps=[]},160)},{passive:true,capture:true})})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="preconnect" href="https://www.gstatic.com"/>
-<link rel="preconnect" href="https://daily-deal-online-shopping-default-rtdb.firebaseio.com"/>
+<link rel="preconnect" href="https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app"/>
 <link rel="preconnect" href="https://res.cloudinary.com"/>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin/>
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin/>
@@ -158,19 +158,20 @@ window.addEventListener('load',function(){(window.requestIdleCallback||function(
 
 <!-- Firebase -->
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{initializeApp,getApps,getApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getDatabase,ref,push,set,update,remove,onValue,get,query,orderByChild,equalTo,limitToLast,orderByKey,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import{getAuth,signInAnonymously,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,deleteUser,linkWithCredential,sendPasswordResetEmail,sendEmailVerification}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 const cfg={
-  apiKey:"AIzaSyCQVlbjApQYtyc86ZTVPsBjOZ3J-RHv_vI",
-  authDomain:"daily-deal-online-shopping.firebaseapp.com",
-  projectId:"daily-deal-online-shopping",
-  storageBucket:"daily-deal-online-shopping.firebasestorage.app",
-  messagingSenderId:"373309508928",
-  appId:"1:373309508928:web:93afabc9aff316cc427ea5",
-  databaseURL:"https://daily-deal-online-shopping-default-rtdb.firebaseio.com"
+  apiKey:"AIzaSyBLE8s_h-1BH8EtzF6gCD8t6YgItapMBgM",
+  authDomain:"deal-deal-1be31.firebaseapp.com",
+  projectId:"deal-deal-1be31",
+  storageBucket:"deal-deal-1be31.firebasestorage.app",
+  messagingSenderId:"425855763965",
+  appId:"1:425855763965:web:f226db12199d335937c594",
+  measurementId:"G-7DKQ5ZHL35",
+  databaseURL:"https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app"
 };
-const app=initializeApp(cfg);
+const app=getApps().length?getApp():initializeApp(cfg);
 /* App Check (reCAPTCHA v3, ফ্রি) — সাইট-কী বসালেই চালু হয়; খালি থাকলে সাইট আগের মতোই চলে।
    কনসোলে প্রথমে "মনিটর মোড", ১–২ সপ্তাহ পরে শুধু Realtime Database-এ Enforce করুন। */
 window.DD_API_BASE=window.DD_API_BASE||'';   // ঐচ্ছিক ডিফল্ট Railway URL (অ্যাডমিন সেটিংসের apiBase এটাকে ওভাররাইড করে)
@@ -8743,7 +8744,7 @@ function App(){return{
   resellShow:12,cgShow:24,resellFeedMode:'all',resellSearchMode:'name',
   imgSearch:{busy:false,done:false,pct:0,ids:[],preview:''},
   rechargeTab:'home',rechargeForm:{number:'',operator:'',type:'',amount:''},rechargeBusy:false,
-  dpMethod:'wallet',dpSrc:'main',dpAmt:'',dpBusy:false,dpSender:'',dpSim:'Pre-Paid',dpOfferPay:'balance',dpOfferPm:'',dpOfferTrx:'',dpOfferSender:'',dpPkg:null,dpCat:'all',dpOpF:'',dpMenu:false,dpPct:1,
+  dpMethod:'wallet',dpSrc:'main',dpAmt:'',dpBusy:false,dpSender:'',dpSim:'Pre-Paid',dpOfferPay:'balance',dpOfferPm:'',dpOfferTrx:'',dpOfferSender:'',dpPkg:null,dpCat:'all',dpOpF:'',dpMenu:false,
   dpCats:[['all','সব প্যাকেজ'],['internet','ইন্টারনেট'],['minute','মিনিট'],['combo','কম্বো'],['special','স্পেশাল অফার']],
   dpPackages:[
     {id:1,cat:'internet',t:'১.৫ জিবি ইন্টারনেট',v:'৭ দিন',p:69,tag:'জনপ্রিয়'},
@@ -9368,7 +9369,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       if(t){
         const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
         try{
-          const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/orders/'+encodeURIComponent(key)+'.json?auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
+          const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/orders/'+encodeURIComponent(key)+'.json?auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
           if(r.ok){const v=await r.json();return v||null}   // REST সফল: null মানে অর্ডারটি আর নেই — SDK-র জন্য অপেক্ষা নয়
         }finally{clearTimeout(to)}
       }
@@ -9686,7 +9687,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     // এখন: যেকোনো উৎস থেকে নন-null এলে সঙ্গে সঙ্গে গ্রহণ; null শুধু তখনই গ্রহণ যখন REST নিশ্চিত করে (সফল রেসপন্স = সত্যিই নেই); নইলে নেটওয়ার্ক-ত্রুটি।
     const ok=v=>{if(!done){done=true;res({v})}},bad=()=>{if(++fails>=2&&!done){done=true;res({err:1,why})}};
     let restNull=false,sdkNull=false,why='';const both=()=>{if(done)return;if(restNull)return ok(null);if(sdkNull&&fails>=1)bad()};
-    (pre||fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/'+path+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http'+r.status);return r.json()})).then(v=>{if(v!=null)return ok(v);restNull=true;both()},e=>{why='REST '+((e&&e.message)||'fail');bad();both()});
+    (pre||fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http'+r.status);return r.json()})).then(v=>{if(v!=null)return ok(v);restNull=true;both()},e=>{why='REST '+((e&&e.message)||'fail');bad();both()});
     (async()=>{for(let i=0;i<150&&!(window.$db&&window.$db.getOnce);i++)await new Promise(r=>setTimeout(r,100));return window.$db.getOnce(path)})().then(v=>{if(v!=null)return ok(v);sdkNull=true;both()},()=>{bad();both()});
     setTimeout(()=>{if(!done){done=true;res({err:1,why:why||'timeout'})}},9000)})},
   async _earlyLink(){
@@ -10734,7 +10735,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   },
   /* রিসেলার রেকর্ড সেভ: SDK ও REST (auth টোকেনসহ) একসাথে — যেটা আগে সফল হয় সেটাই; ধীর/আটকে থাকা SDK কানেকশনেও সাইনআপ ১-২ সেকেন্ডে শেষ হয় */
   _saveResellerFast(phone,rec){
-    const DB='https://daily-deal-online-shopping-default-rtdb.firebaseio.com';
+    const DB='https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app';
     const sdk=Promise.resolve().then(()=>window.$db.saveResellerApp(phone,rec));sdk.catch(()=>{});
     const rest=(async()=>{
       const t=await this._wt(window.$auth.idToken(),4000,null);
@@ -10773,13 +10774,13 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     this._rrApply=apply;
     window.$db.listenReseller(ph,r=>{this._rrLive=ph;apply(r)});
     /* দ্রুত পথ: ওয়েবসকেট ব্যস্ত থাকলেও REST দিয়ে রিসেলারের রেকর্ড সঙ্গে সঙ্গে আনা */
-    (async()=>{try{const t=await this._wt(window.$auth.idToken(),4000,null);if(!t)return;const res=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/resellers/'+encodeURIComponent(ph)+'.json?auth='+encodeURIComponent(t));if(!res.ok)return;const v=await res.json();if(v&&this.resellSession===ph&&this._rrLive!==ph)apply(v)}catch(e){}})();
+    (async()=>{try{const t=await this._wt(window.$auth.idToken(),4000,null);if(!t)return;const res=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/resellers/'+encodeURIComponent(ph)+'.json?auth='+encodeURIComponent(t));if(!res.ok)return;const v=await res.json();if(v&&this.resellSession===ph&&this._rrLive!==ph)apply(v)}catch(e){}})();
   },
   /* স্ট্যাটাস হাতে/স্বয়ংক্রিয়ভাবে রিফ্রেশ — অনুমোদন হয়ে গেলে পেন্ডিং পেজ থেকে নিজে বেরিয়ে আসে */
   async resellRefreshStatus(){
     const ph=this.resellSession;if(!ph)return;
     try{const t=await this._wt(window.$auth.idToken(),4000,null);if(!t)return;
-      const res=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/resellers/'+encodeURIComponent(ph)+'.json?auth='+encodeURIComponent(t));if(!res.ok)return;
+      const res=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/resellers/'+encodeURIComponent(ph)+'.json?auth='+encodeURIComponent(t));if(!res.ok)return;
       const v=await res.json();if(!v||this.resellSession!==ph)return;
       const old=this.reseller&&this.reseller.status;
       if(this._rrApply)this._rrApply(v);else{this.reseller=v;this.resellRecLoaded=true}
@@ -11510,7 +11511,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   async _rsRest(path,qs){
     const t=await this._wt(window.$auth.idToken(),5000,null);if(!t)throw new Error('auth');
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-    try{const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/'+path+'.json?'+(qs?qs+'&':'')+'auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
+    try{const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json?'+(qs?qs+'&':'')+'auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
       if(!r.ok){const e=new Error('http'+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(to)}
   },
   rsEarnFrom(ph){const m=((this.rsIncome&&this.rsIncome.members)||[]).find(x=>x.phone===ph);return m?m.amount:0},
@@ -11557,7 +11558,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       const t=await this._wt(window.$auth.idToken(),5000,null);if(!t)return;
       const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
       try{
-        const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/walletTx.json?orderBy='+encodeURIComponent('"resellerPhone"')+'&equalTo='+encodeURIComponent('"'+ph+'"')+'&auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
+        const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/walletTx.json?orderBy='+encodeURIComponent('"resellerPhone"')+'&equalTo='+encodeURIComponent('"'+ph+'"')+'&auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
         if(r.ok){const v=await r.json();const list=v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[];const map=new Map((this.fbWalletTx||[]).map(x=>[x.fbKey,x]));list.forEach(x=>map.set(x.fbKey,x));this.fbWalletTx=[...map.values()]}
       }finally{clearTimeout(to)}
     }catch(e){}finally{this.rsIncLoading=false}
@@ -11862,7 +11863,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!t)throw Object.assign(new Error('no-auth'),{code:'no-auth'});
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
     try{
-      const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/'+path+'.json?auth='+encodeURIComponent(t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});
+      const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json?auth='+encodeURIComponent(t),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});
       if(!r.ok){let m='';try{m=String((await r.json()).error||'')}catch(e){}throw Object.assign(new Error('HTTP '+r.status+' '+m),{code:(r.status===401||r.status===403)?'PERMISSION_DENIED':('http'+r.status)})}
       return true;
     }finally{clearTimeout(to)}
@@ -11897,7 +11898,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       const perm=/permission/i.test(code);
       let hint='';
       if(perm){try{
-        const rr=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/products/'+encodeURIComponent(rec.productKey)+'/resellerPrice.json',{cache:'no-store'});
+        const rr=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/products/'+encodeURIComponent(rec.productKey)+'/resellerPrice.json',{cache:'no-store'});
         if(rr.ok){const rv=await rr.json();if(typeof rv!=='number')hint=' | সম্ভাব্য কারণ: এই প্রোডাক্টের resellerPrice ডাটাবেসে '+(rv==null?'নেই':'সংখ্যা নয় (টেক্সট: "'+rv+'")')+' — Rules শুধু সংখ্যা মেলাতে পারে'}
       }catch(e){}}
       return fail((perm?'সার্ভার লিংক সেভ করতে দিচ্ছে না (Firebase Rules/লগইন)':'লিংক সার্ভারে সেভ হয়নি — ইন্টারনেট চেক করুন')+' | কোড: '+code+' | লগইন: '+au+' | ফোন: '+ph+hint);
@@ -11908,7 +11909,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     let v=null,st='';
     try{
       for(let t=0;t<3&&!v;t++){
-        const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/sharedLinks/'+encodeURIComponent(id)+'.json',{cache:'no-store'});
+        const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/sharedLinks/'+encodeURIComponent(id)+'.json',{cache:'no-store'});
         st=r.ok?'ডাটাবেসে নেই':'HTTP '+r.status;v=r.ok?await r.json():null;
         if(!v&&t<2)await new Promise(z=>setTimeout(z,1200));
       }
@@ -12075,7 +12076,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     const t=await this._wt(window.$auth.idToken(),5000,null);if(!t)return null;
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
     try{
-      const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/orders.json?orderBy='+encodeURIComponent('"resellerPhone"')+'&equalTo='+encodeURIComponent('"'+phone+'"')+'&limitToLast=15&auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
+      const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/orders.json?orderBy='+encodeURIComponent('"resellerPhone"')+'&equalTo='+encodeURIComponent('"'+phone+'"')+'&limitToLast=15&auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
       if(!r.ok)return null;const v=await r.json();return v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[];
     }catch(e){return null}finally{clearTimeout(to)}
   },
@@ -12122,7 +12123,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       if(t){
         const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
         try{
-          const r=await fetch('https://daily-deal-online-shopping-default-rtdb.firebaseio.com/orders/'+encodeURIComponent(key)+'.json?auth='+encodeURIComponent(t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});
+          const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/orders/'+encodeURIComponent(key)+'.json?auth='+encodeURIComponent(t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});
           if(r.ok)return true;
           if(r.status===401||r.status===403)throw Object.assign(new Error('permission'),{code:'PERMISSION_DENIED'});
         }finally{clearTimeout(to)}
@@ -12261,6 +12262,7 @@ get holdTotal(){return this.fbRecharges.filter(r=>r.status==='pending'&&!r.daily
   get dpRecTotal(){return this.dpRecs.filter(r=>r.status!=='rejected').reduce((s,r)=>s+(r.amount||0),0)},
   get dpCommTotal(){return Math.round(this.dpRecs.filter(r=>r.status!=='rejected').reduce((s,r)=>s+(r.commission||0),0)*100)/100},
   get dpCommEst(){const pc=this.dpPkg&&this.dpPkg.pct!=null?this.dpPkg.pct:this.dpPct;return Math.round((Number(this.rechargeForm.amount)||0)*pc)/100},
+  get dpPct(){const v=this.rcfg&&this.rcfg.dpPer1000;return v!==undefined&&v!==null&&v!==''&&Number(v)>=0?Number(v)/10:1.5},
   get dpOfferAll(){return ((this.rcfg&&this.rcfg.dpOffers)||[]).filter(o=>o&&o.active!==false&&Number(o.price)>0).map((o,i)=>({id:o.id||('o'+i),cat:o.cat||'special',t:o.title||'',v:o.validity||'',p:Number(o.price),tag:o.tag||'',op:o.op||'',pct:(o.comm===0||o.comm)&&o.comm!==''?Number(o.comm):null}))},
   get dpPkgList(){return this.dpOfferAll.filter(p=>(this.dpCat==='all'||p.cat===this.dpCat)&&(!this.dpOpF||p.op===this.dpOpF))},
   get dpStatement(){
@@ -14164,7 +14166,7 @@ html[data-dd-app] #ddApk{display:none!important}
 <script id="dd-app-js">
 (function(){
 'use strict';
-var DB='https://daily-deal-online-shopping-default-rtdb.firebaseio.com';
+var DB='https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app';
 var LOGO='data:image/png;base64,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';
 var NATIVE=(function(){try{return !!window.DDApp&&/DailyDealApp\//.test(navigator.userAgent)}catch(e){return false}})();
 var ua=navigator.userAgent||'';
