@@ -68,7 +68,7 @@ setInterval(function(){if(!document.hidden)run()},600000);
 <script id="dd-app-fresh">
 /* অ্যাপ (WebView) যাতে সবসময় সর্বশেষ সাইট দেখায় + অ্যাপের পুরনো "ড্যাশবোর্ড প্রস্তুত" লোডিং স্ক্রিন লুকানো */
 (function(){
-  var B='20261217-7';window.__ddBuild=B;
+  var B='20261222-1';window.__ddBuild=B;
   var APP=false;try{APP=/DailyDealApp\//.test(navigator.userAgent||'')}catch(e){}
   if(!APP)return;
   /* ১) নতুন ভার্সন এলে একবার রিফ্রেশ */
@@ -7972,7 +7972,12 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <button type="button" class="dp-tile" @click="resellOrdersSubTab='dashboard';resellSubTab='orders'"><span><i class="fa-solid fa-gauge"></i></span>রিসেলিং ড্যাশবোর্ড</button>
                   <button type="button" class="dp-tile" @click="withdrawTab='withdraw';resellSubTab='withdraw'"><span><i class="fa-solid fa-sack-dollar"></i></span>টাকা উত্তোলন</button>
                 </div>
-                <div class="dp-card" style="padding:14px;font-size:13px;line-height:1.7">
+                <div x-show="dpOfferAll.length" style="margin:12px 0">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">🎁 সেরা অফার</b><button type="button" style="color:#E84E1B;font-weight:700;font-size:12.5px" @click="dpOpF='';dpCat='all';rechargeTab='offers'">সব অফার ›</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><template x-for="p in dpOfferAll.slice(0,6)" :key="'hm'+p.id"><button type="button" class="dp-card" style="padding:11px;text-align:left;margin:0" @click="dpPick(p)">
+<small style="display:block;color:#8A7B6E" x-text="p.op?(rechargeOps.find(o=>o.id===p.op)||{}).label:'সব অপারেটর'"></small><b style="display:block;font-size:13px" x-text="p.t"></b><small style="display:block;color:#8A7B6E" x-text="p.v"></small><b style="color:#E84E1B;font-size:15px" x-text="'৳'+p.p"></b></button></template></div>
+</div>
+<div class="dp-card" style="padding:14px;font-size:13px;line-height:1.7">
                   <p x-show="rcfg.rechargeNotice" style="white-space:pre-line" x-text="rcfg.rechargeNotice"></p>
                   <p x-show="!rcfg.rechargeNotice">মেইন ওয়ালেট বা অনলাইন পেমেন্ট থেকে Daily Pay-তে ব্যালেন্স অ্যাড করে যেকোনো অপারেটরে রিচার্জ করুন ও প্রতিটি রিচার্জে কমিশন পান। অফার প্যাক কিনলে অ্যাডমিন যাচাই করে সেই নম্বরে অফার অ্যাক্টিভ করে দেবেন।</p>
                   <p style="color:#E84E1B;font-weight:700;margin-top:6px" x-text="'রিচার্জ কমিশন: '+dpPct+'%'"></p>
@@ -7997,7 +8002,19 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                     <input class="dd-input" type="number" inputmode="numeric" x-model="rechargeForm.amount" @input="dpAmtInput()" :placeholder="rechargeMin+' - '+rechargeMax+' (বা নিচ থেকে প্যাকেজ নিন)'"/>
                     <p class="text-xs mt-1.5" style="color:var(--fg3)">Daily Pay ব্যালেন্স: <b x-text="'৳'+dpBal.toLocaleString()"></b> · ১% কমিশন: <b style="color:#16A34A" x-text="'৳'+dpCommEst.toFixed(2)"></b></p>
                   </div>
-                  <button @click="dpSubmitRecharge()" :disabled="rechargeBusy||!rechargeOn" class="btn-primary w-full" style="justify-content:center"><span x-show="rechargeBusy"><i class="fa-solid fa-spinner fa-spin mr-2"></i>প্রসেসিং...</span><span x-show="!rechargeBusy"><i class="fa-solid fa-bolt mr-2"></i><span x-text="dpPkg?'অফার কিনুন • ৳'+dpPkg.p:'রিচার্জ সম্পন্ন করুন'"></span></span></button>
+                  <template x-if="dpPkg"><div class="space-y-2">
+<label class="dd-label">পেমেন্ট করবেন যেভাবে</label>
+<div class="dp-seg"><button type="button" :class="dpOfferPay==='balance'?'on':''" @click="dpOfferPay='balance'">Daily Pay ব্যালেন্স</button><button type="button" :class="dpOfferPay==='online'?'on':''" @click="dpOfferPay='online'">সরাসরি পেমেন্ট</button></div>
+<button type="button" x-show="dpOfferPay==='balance'&&dpPkg&&dpPkg.p>dpBal" style="color:#E84E1B;font-weight:700;font-size:12px" @click="rechargeTab='addbal'">ব্যালেন্স কম — মেইন ওয়ালেট থেকে আনুন ›</button>
+<template x-if="dpOfferPay==='online'"><div class="space-y-2">
+<div class="ck-pay"><div class="dp-card" style="padding:12px">
+<div class="pay-tiles"><template x-for="pm in mobilePms" :key="'of-'+pm.id"><button type="button" class="pay-tile" :class="dpOfferPm===pm.id?'on':''" :style="'--pmc:'+pm.c" @click="dpOfferPm=pm.id"><span class="pm-logo"><img x-show="pm.logo" :src="pm.logo" alt=""/><b x-show="!pm.logo" :style="'background:'+pm.c" x-text="pm.label.slice(0,1)"></b></span><span class="pay-tile-name" x-text="pm.label"></span><span class="pay-tile-tick"><i class="fa-solid fa-check"></i></span></button></template></div>
+<template x-for="pm in mobilePms.filter(m=>m.id===dpOfferPm)" :key="'n'+pm.id"><div class="pay-detail" :style="'--pmc:'+pm.c"><div class="pay-detail-h"><span class="pm-logo"><img x-show="pm.logo" :src="pm.logo" alt=""/></span><div><p x-text="pm.label+' — পেমেন্ট নম্বর'"></p><small x-text="'এই নম্বরে ৳'+(dpPkg?dpPkg.p:'')+' Send Money করুন'"></small></div></div><div class="pay-num"><b x-text="pm.num||'নম্বর শীঘ্রই যোগ হবে'"></b><button type="button" x-show="pm.num" class="pm-copy" @click="copyNum(pm.num,$el)" aria-label="নম্বর কপি করুন"><i class="fa-regular fa-copy"></i></button></div></div></template>
+<label class="dd-label" style="margin-top:10px;display:block">যে নম্বর থেকে পাঠিয়েছেন *</label><input class="dd-input" type="tel" inputmode="numeric" maxlength="11" x-model="dpOfferSender" placeholder="01XXXXXXXXX"/>
+<label class="dd-label" style="margin-top:8px;display:block">ট্রানজেকশন আইডি (TrxID) *</label><input class="dd-input" x-model="dpOfferTrx" placeholder="যেমন: 9K3L2M1N8P" style="text-transform:uppercase"/>
+</div></div>
+</div></template></div></template>
+<button @click="dpPkg&&dpOfferPay==='online'?dpOfferOnline():dpSubmitRecharge()" :disabled="rechargeBusy||!rechargeOn" class="btn-primary w-full" style="justify-content:center"><span x-show="rechargeBusy"><i class="fa-solid fa-spinner fa-spin mr-2"></i>প্রসেসিং...</span><span x-show="!rechargeBusy"><i class="fa-solid fa-bolt mr-2"></i><span x-text="dpPkg?(dpOfferPay==='online'?'পেমেন্ট নিশ্চিত করুন • ৳':'অফার কিনুন • ৳')+dpPkg.p:'রিচার্জ সম্পন্ন করুন'"></span></span></button>
                 </div>
                 <div class="flex items-center justify-between px-1"><p class="font-bold text-sm">জনপ্রিয় রিচার্জ প্যাকেজ</p><small style="color:var(--fg3)">ট্যাপ করলে অটো সেট</small></div>
                 <div class="flex gap-1.5 overflow-x-auto pb-1" style="scrollbar-width:none">
@@ -8022,7 +8039,8 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <div style="flex:1;min-width:0"><p style="font-weight:700;font-size:13.5px" x-text="p.t"></p><p style="font-size:11.5px;color:#8A7B6E" x-text="[p.v,p.op?(rechargeOps.find(o=>o.id===p.op)||{}).label:'সব অপারেটর',p.tag].filter(Boolean).join(' · ')"></p></div>
                   <div style="text-align:right"><b style="color:#E84E1B;font-size:15px" x-text="'৳'+p.p"></b><br><button type="button" class="dp-buy" @click="dpPick(p)">কিনুন</button></div>
                 </div></template>
-                <p style="font-size:11.5px;color:#8A7B6E;margin-top:6px">অফার কিনলে Daily Pay ব্যালেন্স থেকে টাকা কাটা হবে; অ্যাডমিন যাচাই করে আপনার দেওয়া নম্বরে অফার অ্যাক্টিভ করে দেবেন।</p>
+                <template x-for="o in fbMyServiceOrders.filter(o=>o.serviceKey==='dp_offer')" :key="o.fbKey"><div class="dp-card" style="padding:11px;font-size:12.5px"><b x-text="o.title"></b><p x-text="o.status==='completed'?'✅ অফার অ্যাক্টিভ হয়েছে':o.status==='rejected'?'বাতিল — রিফান্ডের জন্য সাপোর্টে যোগাযোগ করুন':o.status==='processing'?'প্রসেসিং হচ্ছে':'পেমেন্ট যাচাইয়ের অপেক্ষায়'"></p></div></template>
+<p style="font-size:11.5px;color:#8A7B6E;margin-top:6px">Daily Pay ব্যালেন্স অথবা সরাসরি পেমেন্টে অফার কিনতে পারবেন; অ্যাডমিন যাচাই করে আপনার দেওয়া নম্বরে অফার অ্যাক্টিভ করে দেবেন।</p>
               </div>
             </template>
             <template x-if="rechargeTab==='addbal'">
@@ -8138,7 +8156,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                       <article class="fm-post" @click="openSvc(s)">
                         <h3><i class="fa-solid fa-briefcase"></i><span x-text="s.title"></span></h3>
                         <img x-show="s.banner" :src="s.banner" loading="lazy" alt="">
-                        <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="s.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="s.unitPrice"></b> <span x-text="s.priceType==='fixed'?'(প্যাকেজ)':'Per '+(s.unitLabel||'Unit')"></span></span></div>
+                        <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="s.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="s.unitPrice"></b> <span x-text="s.priceType==='fixed'?'(প্যাকেজ)':'Per '+(s.priceType==='k'?'1K':s.unitLabel||'Unit')"></span></span></div>
                         <button class="fm-btn" type="button">Service details <i class="fa-solid fa-chevron-right"></i></button>
                       </article>
                     </template>
@@ -8149,12 +8167,13 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                     <div x-show="myServiceOrders.length===0" class="fm-empty"><i class="fa-solid fa-receipt"></i><p>কোনো অর্ডার নেই</p></div>
                     <template x-for="o in myServiceOrders" :key="o.fbKey">
                       <div class="fm-ord" x-data="{v:false}" style="display:block">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b x-text="o.title"></b><small style="display:block" x-text="(o.priceType==='fixed'?'প্যাকেজ ৳'+o.total:o.qty+' × ৳'+o.unitPrice+' = ৳'+(o.total||0))+' · '+new Date(o.requestedAt).toLocaleDateString('bn-BD')"></small></div>
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b x-text="o.title"></b><small style="display:block" x-text="(o.priceType==='fixed'?'প্যাকেজ ৳'+o.total:o.qty+(o.priceType==='k'?'K':'')+' × ৳'+o.unitPrice+' = ৳'+(o.total||0))+' · '+new Date(o.requestedAt).toLocaleDateString('bn-BD')"></small></div>
 <span class="fm-st" :class="o.status" x-text="o.status==='rejected'?'বাতিল':['পেন্ডিং','প্রসেসিং','ডেলিভারি সম্পন্ন'][svcStepNo(o)-1]"></span></div>
 <small style="display:block;margin-top:6px" x-text="svcMsg(o)"></small>
 <button type="button" style="margin-top:8px;font-weight:700;font-size:12px;color:#E8320A" @click="v=!v" x-text="v?'বন্ধ করুন ▲':'অর্ডার ভিউ ▼'"></button>
 <div x-show="v" x-cloak>
 <div class="fm-trk" x-show="o.status!=='rejected'"><template x-for="(t,i) in ['পেন্ডিং','প্রসেসিং','ডেলিভারি']" :key="i"><span :class="svcStepNo(o)>i?'on':''" x-text="t"></span></template></div>
+<div class="fm-row" x-show="o.link"><span>লিংক</span><b style="word-break:break-all" x-text="o.link"></b></div>
 <div class="fm-row"><span>যোগাযোগ</span><b x-text="o.contact"></b></div>
 <div class="fm-row"><span>পেমেন্ট</span><b x-text="o.payMethod+(o.trxId?' · '+o.trxId:'')"></b></div>
 <small style="display:block;color:#B91C1C" x-show="o.status==='rejected'&&o.note" x-text="'কারণ: '+o.note"></small>
@@ -8168,7 +8187,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="fm-card">
                 <h3 class="fm-h"><i class="fa-solid fa-briefcase"></i><span x-text="svcView.title"></span></h3>
                 <img x-show="svcView.banner" :src="svcView.banner" class="fm-ban" alt="">
-                <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="svcView.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="svcView.unitPrice"></b> <span x-text="svcView.priceType==='fixed'?'(প্যাকেজ)':'Per '+(svcView.unitLabel||'Unit')"></span></span></div>
+                <div class="fm-meta"><span class="fm-prov"><i class="fa-solid fa-circle-user"></i><span x-text="svcView.provider||'Expert'"></span></span><span class="fm-price">TK <b x-text="svcView.unitPrice"></b> <span x-text="svcView.priceType==='fixed'?'(প্যাকেজ)':'Per '+(svcView.priceType==='k'?'1K':svcView.unitLabel||'Unit')"></span></span></div>
                 <p class="fm-lbl">Service Details</p>
                 <p class="fm-desc" x-text="svcView.details||'বিস্তারিত শীঘ্রই যোগ হবে।'"></p>
                 <button class="fm-btn" @click="svcStep='order'">Order Now <i class="fa-solid fa-chevron-right"></i></button>
@@ -8177,10 +8196,11 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <template x-if="svcStep==='order'&&svcView">
               <div class="fm-card">
                 <h3 class="fm-h"><i class="fa-solid fa-briefcase"></i><span x-text="svcView.title"></span></h3>
-                <p class="fm-ok"><i class="fa-solid fa-circle-check"></i> Tk <span x-text="svcView.unitPrice"></span> <span x-text="svcView.priceType==='fixed'?'(ফিক্সড প্যাকেজ)':'Per '+(svcView.unitLabel||'Unit')"></span></p>
+                <p class="fm-ok"><i class="fa-solid fa-circle-check"></i> Tk <span x-text="svcView.unitPrice"></span> <span x-text="svcView.priceType==='fixed'?'(ফিক্সড প্যাকেজ)':'Per '+(svcView.priceType==='k'?'1K':svcView.unitLabel||'Unit')"></span></p>
                 <p class="fm-lbl">Order Details</p>
                 <label class="fm-l">Contact/WhatsApp No. <em>*</em></label><input class="fm-in" type="tel" inputmode="numeric" maxlength="11" x-model="svcContact" placeholder="01XXXXXXXXX"/>
-                <label class="fm-l">Price <em>*</em></label><input class="fm-in" disabled :value="svcView.unitPrice+' Taka'+(svcView.priceType==='fixed'?'':' Per '+(svcView.unitLabel||'Unit'))"/>
+                <template x-if="svcView.needLink"><div><label class="fm-l">Page / Post Link <em>*</em></label><input class="fm-in" type="url" x-model="svcLink" placeholder="https://facebook.com/..." autocomplete="off"/></div></template>
+<label class="fm-l">Price <em>*</em></label><input class="fm-in" disabled :value="svcView.unitPrice+' Taka'+(svcView.priceType==='fixed'?'':' Per '+(svcView.priceType==='k'?'1K':svcView.unitLabel||'Unit'))"/>
                 <label class="fm-l" x-show="svcView.priceType!=='fixed'">Quantity <em>*</em></label>
                 <template x-if="svcView.priceType!=='fixed'&&svcQtyOpts.length"><select class="fm-in" x-model.number="svcQty"><template x-for="n in svcQtyOpts" :key="n"><option :value="n" x-text="n+' '+(svcView.unitLabel||'Unit')" :selected="n===svcQty"></option></template></select></template>
                 <template x-if="svcView.priceType!=='fixed'&&!svcQtyOpts.length"><input class="fm-in" type="number" inputmode="numeric" :min="svcView.minQty||1" :max="svcView.maxQty||100000" x-model.number="svcQty"/></template>
@@ -8195,7 +8215,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                 <p class="fm-lbl">Payment Details</p>
                 <div class="fm-row"><span>Service</span><b x-text="svcView.title"></b></div>
                 <div class="fm-row" x-show="svcView.priceType!=='fixed'"><span>Quantity</span><b x-text="svcQty+' '+(svcView.unitLabel||'Unit')"></b></div>
-                <div class="fm-row" x-show="svcView.priceType!=='fixed'"><span>Rate</span><b x-text="'৳'+svcView.unitPrice+' / '+(svcView.unitLabel||'Unit')"></b></div>
+                <div class="fm-row" x-show="svcView.priceType!=='fixed'"><span>Rate</span><b x-text="'৳'+svcView.unitPrice+' / '+(svcView.priceType==='k'?'1K':svcView.unitLabel||'Unit')"></b></div>
                 <div class="fm-total">TK. <span x-text="svcTotal"></span></div>
                 <p class="fm-lbl">পেমেন্ট মেথড বেছে নিন</p>
                 <div class="sw-pm">
@@ -8712,7 +8732,7 @@ function App(){return{
   comingSoon:{open:false,label:''},
   helplineOpen:false,
   // ══ v5: লিংক, সার্চ, রিচার্জ, ফ্রিল্যান্সিং, কনটেন্ট ══
-  rcfg:{},mcShow:false,mcStep:1,mcCat:'',mcItem:'',mcP:'',mcM:'',mcOk:false,mcRow:'',learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:(()=>{try{return JSON.parse(localStorage.getItem('dd_c_svcs'))||[]}catch(e){return []}})(),fbMyServiceOrders:[],
+  rcfg:{},mcShow:false,mcStep:1,mcCat:'',mcItem:'',mcP:'',mcM:'',mcOk:false,mcRow:'',learnCat:'সব',videoModal:{open:false,src:'',title:''},rpop:{open:false,key:'',once:true},fbRecharges:[],fbServices:(()=>{try{return JSON.parse(localStorage.getItem('dd_c_svcs'))||[]}catch(e){return []}})(),fbMyServiceOrders:[],svcLink:'',
   sellLinkModal:{open:false,url:'',price:0,p:null,busy:false,saving:false,saveErr:''},
   resellBlocked:false,activeLinkRec:null,
   resellGate:false,rgPop:false,otpUi:{open:false,phone:'',purpose:'',step:'send',code:'',pin:'',pin2:'',busy:false,err:'',left:null,cool:0,resolve:null},
@@ -8723,7 +8743,7 @@ function App(){return{
   resellShow:12,cgShow:24,resellFeedMode:'all',resellSearchMode:'name',
   imgSearch:{busy:false,done:false,pct:0,ids:[],preview:''},
   rechargeTab:'home',rechargeForm:{number:'',operator:'',type:'',amount:''},rechargeBusy:false,
-  dpMethod:'wallet',dpSrc:'main',dpAmt:'',dpBusy:false,dpSender:'',dpSim:'Pre-Paid',dpPkg:null,dpCat:'all',dpOpF:'',dpMenu:false,dpPct:1,
+  dpMethod:'wallet',dpSrc:'main',dpAmt:'',dpBusy:false,dpSender:'',dpSim:'Pre-Paid',dpOfferPay:'balance',dpOfferPm:'',dpOfferTrx:'',dpOfferSender:'',dpPkg:null,dpCat:'all',dpOpF:'',dpMenu:false,dpPct:1,
   dpCats:[['all','সব প্যাকেজ'],['internet','ইন্টারনেট'],['minute','মিনিট'],['combo','কম্বো'],['special','স্পেশাল অফার']],
   dpPackages:[
     {id:1,cat:'internet',t:'১.৫ জিবি ইন্টারনেট',v:'৭ দিন',p:69,tag:'জনপ্রিয়'},
@@ -12275,7 +12295,19 @@ get holdTotal(){return this.fbRecharges.filter(r=>r.status==='pending'&&!r.daily
       this.showToast('রিকোয়েস্ট জমা হয়েছে — অ্যাডমিন যাচাইয়ের পর Daily Pay ব্যালেন্সে যোগ হবে ✅','success');
     }catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন','error')}
     this.dpBusy=false},
-  async dpSubmitRecharge(){
+  async dpOfferOnline(){const p=this.dpPkg,f=this.rechargeForm,op=this.rechargeOpObj,pm=this.mobilePms.find(m=>m.id===this.dpOfferPm),trx=this.dpOfferTrx.trim().toUpperCase(),from=this.dpOfferSender.trim();
+if(!p||this.rechargeBusy)return;
+if(!this.rechargeOn)return this.showToast('রিচার্জ সিস্টেম এখন বন্ধ আছে','error');
+if(!/^01[3-9][0-9]{8}$/.test(f.number))return this.showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন!','error');
+if(!op||(p.op&&p.op!==op.id))return this.showToast('নম্বরটি এই অফারের অপারেটরের নয়','error');
+if(!pm)return this.showToast('পেমেন্ট মেথড বেছে নিন','error');
+if(from.length<6||trx.length<6)return this.showToast('প্রেরক নম্বর ও সঠিক TrxID দিন','error');
+this.rechargeBusy=true;
+try{await window.$db.pushServiceOrder({resellerPhone:this.resellSession,serviceKey:'dp_offer',title:'অফার: '+p.t+' ('+op.en+', '+this.dpSim+') — '+f.number,unitPrice:p.p,unitLabel:'',priceType:'fixed',link:'',qty:1,total:p.p,contact:f.number,provider:'',payMode:'online',payMethod:pm.label,payMethodId:pm.id,trxId:trx,senderNo:from,status:'pending',requestedAt:Date.now()});
+this.rechargeForm={number:'',operator:'',type:'',amount:''};this.dpPkg=null;this.dpOfferTrx='';this.dpOfferSender='';this.rechargeTab='offers';this.showToast('অর্ডার পাঠানো হয়েছে ✅','success')}
+catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন','error')}
+this.rechargeBusy=false},
+async dpSubmitRecharge(){
     const f=this.rechargeForm,amt=Math.floor(Number(f.amount)),op=this.rechargeOpObj;
     if(!this.rechargeOn)return this.showToast('রিচার্জ সিস্টেম এখন বন্ধ আছে','error');
     if(!/^01[3-9][0-9]{8}$/.test(f.number))return this.showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন!','error');
@@ -12299,11 +12331,11 @@ get svcCats(){return [...new Set(this.svcActive.map(s=>s.cat).filter(Boolean))]}
   get svcTotal(){const s=this.svcView;return s?(Number(s.unitPrice)||0)*(s.priceType==='fixed'?1:(Number(this.svcQty)||0)):0},
 svcStepNo(o){return o.status==='completed'||o.status==='approved'?3:o.status==='processing'?2:1},
 svcMsg(o){if(o.status==='rejected')return 'অর্ডারটি বাতিল হয়েছে।'+(o.payMode==='online'?' পেমেন্ট রিফান্ডের জন্য সাপোর্টে যোগাযোগ করুন।':' আপনার ব্যালেন্স ফেরত/হোল্ড মুক্ত করা হয়েছে।');const n=this.svcStepNo(o),b=o.payMode!=='online';if(n===3)return 'কাজ সম্পন্ন ও ডেলিভারি হয়েছে।'+(b?' ৳'+o.total+' ব্যালেন্স থেকে কাটা হয়েছে।':'');const t=n===2?'আপনার অর্ডার কনফার্ম হয়েছে, কাজ চলছে।':'আপনার অর্ডার পাওয়া গেছে, শীঘ্রই কনফার্ম করা হবে।';return t+(!b?'':o.paidAt?' ৳'+o.total+' ব্যালেন্স থেকে কাটা হয়েছে।':' ৳'+o.total+' হোল্ডে আছে, ডেলিভারির পর কাটা হবে।')},
-  openSvc(s){this.svcView=s;this.svcStep='detail';this.svcQty=s.priceType==='fixed'?1:Number(s.minQty)||1;this.svcContact=''},
+  openSvc(s){this.svcView=s;this.svcStep='detail';this.svcQty=s.priceType==='fixed'?1:Number(s.minQty)||1;this.svcLink='';this.svcContact=''},
   get svcPm(){return this.payMethods.find(m=>m.id===this.svcPay)||null},
-  get svcQtyOpts(){const s=this.svcView;if(!s)return[];const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(mx-mn>300)return[];const a=[];for(let n=mn;n<=mx;n++)a.push(n);return a},
+  get svcQtyOpts(){const s=this.svcView;if(!s)return[];if(s.priceType==='k'&&s.qtyList&&s.qtyList.length)return s.qtyList;const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(mx-mn>300)return[];const a=[];for(let n=mn;n<=mx;n++)a.push(n);return a},
   svcBack(){if(this.svcStep==='pay')this.svcStep='order';else if(this.svcStep==='order')this.svcStep='detail';else if(this.svcStep){this.svcStep='';this.svcView=null}else this.resellSubTab='home'},
-  svcGoPay(){const s=this.svcView;if(!s)return;const q=Number(this.svcQty);if(!/^01[0-9]{9}$/.test(String(this.svcContact).trim()))return this.showToast('সঠিক ১১ ডিজিটের যোগাযোগ/হোয়াটসঅ্যাপ নম্বর দিন!','error');const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(!q||q<mn||q>mx)return this.showToast('পরিমাণ '+mn+' থেকে '+mx+' এর মধ্যে হতে হবে','error');this.svcPay='balance';this.svcSender='';this.svcTrx='';this.svcStep='pay'},
+  svcGoPay(){const s=this.svcView;if(!s)return;const q=Number(this.svcQty);if(s.needLink&&!/^\S+\.\S{2,}$/.test((this.svcLink||'').trim()))return this.showToast('সঠিক পেজ/পোস্ট লিংক দিন!','error');if(!/^01[0-9]{9}$/.test(String(this.svcContact).trim()))return this.showToast('সঠিক ১১ ডিজিটের যোগাযোগ/হোয়াটসঅ্যাপ নম্বর দিন!','error');const mn=Number(s.minQty)||1,mx=Number(s.maxQty)||100000;if(!q||q<mn||q>mx)return this.showToast('পরিমাণ '+mn+' থেকে '+mx+' এর মধ্যে হতে হবে','error');this.svcPay='balance';this.svcSender='';this.svcTrx='';this.svcStep='pay'},
   async submitServiceOrder(){
     if(this.featBlock('freelance'))return;
     const s=this.svcView;if(!s)return;if(s.demo){this.showToast('এটি ডেমো পোস্ট — আসল অর্ডার যাবে না। অ্যাডমিন থেকে সার্ভিস যোগ করুন।','success');this.svcStep='';this.svcView=null;return}const q=Number(this.svcQty);
@@ -12317,7 +12349,7 @@ svcMsg(o){if(o.status==='rejected')return 'অর্ডারটি বাতি
     if(!(await this.otpStepUp('service')))return this.showToast('ফোন যাচাই সম্পন্ন হয়নি','error')}
     this.svcBusy=true;
     try{
-      await window.$db.pushServiceOrder({resellerPhone:this.resellSession,serviceKey:s.fbKey,title:s.title,unitPrice:Number(s.unitPrice),unitLabel:s.unitLabel||'',priceType:s.priceType||'unit',qty:q,total:this.svcTotal,contact:this.svcContact.trim(),provider:s.provider||'',payMode:online?'online':'balance',payMethod:online?pm.label:'ব্যালেন্স',payMethodId:online?pm.id:'balance',trxId:online?this.svcTrx.trim().toUpperCase():'',senderNo:online?this.svcSender.trim():'',status:'pending',requestedAt:Date.now()});
+      await window.$db.pushServiceOrder({resellerPhone:this.resellSession,serviceKey:s.fbKey,title:s.title,unitPrice:Number(s.unitPrice),unitLabel:s.unitLabel||'',priceType:s.priceType||'unit',link:s.needLink?(this.svcLink||'').trim():'',qty:q,total:this.svcTotal,contact:this.svcContact.trim(),provider:s.provider||'',payMode:online?'online':'balance',payMethod:online?pm.label:'ব্যালেন্স',payMethodId:online?pm.id:'balance',trxId:online?this.svcTrx.trim().toUpperCase():'',senderNo:online?this.svcSender.trim():'',status:'pending',requestedAt:Date.now()});
       this.showToast('অর্ডার পাঠানো হয়েছে ✅','success');this.svcStep='';this.svcView=null;this.svcTab='orders';
     }catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন','error')}
     this.svcBusy=false;
