@@ -268,9 +268,13 @@ const _loadAllProducts=(force)=>{if(_allP&&!force)return _allP;
         await new Promise(r=>setTimeout(r,700*(i+1)));
       }
     }
-    try{const s=await get(ref(db,'products'));return _toArr(s.val())}catch(e){console.warn('allProducts',e&&e.code);return null}
+    try{const C=_catCacheGet();if(C)return C;const s=await get(ref(db,'products'));const arr=_toArr(s.val());_catCacheSet(arr);return arr}catch(e){console.warn('allProducts',e&&e.code);return null}
   })().then(a=>{if(!a&&_allP===p)_allP=null;return a});
   _allP=p;return p};
+/* ══ ক্যাটালগ ক্যাশ: localStorage-এ ৩ মিনিট — প্রতি নতুন ভিজিটরের পুরো ক্যাটালগ ডাউনলোড কমায়। বড়/ব্যর্থ হলে নীরবে বাদ */
+const _CAT_KEY='dd_cat_v2',_CAT_TTL=3*60*1000;
+function _catCacheGet(){try{const r=localStorage.getItem(_CAT_KEY);if(!r)return null;const o=JSON.parse(r);if(!o||!Array.isArray(o.a)||Date.now()-(+o.t||0)>_CAT_TTL)return null;return o.a}catch(e){return null}}
+function _catCacheSet(a){try{const s=JSON.stringify({t:Date.now(),a:a});if(s.length>4000000){localStorage.removeItem(_CAT_KEY);return}localStorage.setItem(_CAT_KEY,s)}catch(e){}}
 /* ══ কনফিগ নোড (ক্যাটাগরি/সেকশন/সেটিংস/রিসেলার কনফিগ): SDK লিসেনার ২.৫ সেকেন্ডে সাড়া না দিলে (অ্যাপ WebView-এ ওয়েবসকেট আটকালে) REST দিয়ে আনা ══ */
 const _cfgRest=async(path)=>{let tok=null;for(let i=0;i<2;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(DB_URL+'/'+path+'.json'+(tok?'?auth='+encodeURIComponent(tok):''),{signal:c.signal});if(r.ok)return{v:await r.json()};if((r.status===401||r.status===403)&&!tok){try{await authReady;tok=auth.currentUser?await auth.currentUser.getIdToken():null}catch(e){}if(tok)continue}return null}catch(e){return null}finally{clearTimeout(t)}}return null};
 const _onV=(path,map,cb)=>{let got=false,dead=false,last='';
@@ -379,7 +383,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   listenUserNotifs:(u,cb)=>{if(!u)return cb([]);return onValue(ref(db,'userNotifs/'+u),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},e=>{console.warn('userNotifs',e&&e.code)})},
   addUserNotif:(u,k,d)=>set(ref(db,'userNotifs/'+u+'/'+k),d),
   delUserNotif:(u,k)=>remove(ref(db,'userNotifs/'+u+'/'+k)),
-  listenNotifications:(cb)=>onValue(ref(db,'notifications'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
+  listenNotifications:(cb)=>onValue(query(ref(db,'notifications'),orderByKey(),limitToLast(100)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   listenCustomButtons:(cb)=>_onV('customButtons',_toArr,cb),
   listenPinnedProducts:(cb)=>onValue(ref(db,'pinnedProducts'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   listenHangerProducts:(cb)=>onValue(ref(db,'hangerProducts'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({k,n:Number(d&&d.n)||0})).sort((x,y)=>x.n-y.n):[])},e=>{console.warn('hangerProducts',e&&e.code)}),
@@ -436,6 +440,9 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   addWalletTx:async(uid,tx)=>{const r=push(ref(db,'customerWalletTx/'+uid));await set(r,tx);return r.key},
   pushWalletRequest:async(kind,uid,data,key)=>{const base=(kind==='withdraw'?'customerWithdrawals/':'customerDeposits/')+uid;const r=key?ref(db,base+'/'+key):push(ref(db,base));await set(r,data);return r.key},
   listenMyWallet:(uid,cb)=>_live(()=>ref(db,'customerWallets/'+uid),s=>cb(s.val()||{balance:0}),'myWallet'),
+  listenPayouts:(side,id,cb)=>{if(!id)return;const base=side==='customer'?'customerPayouts/':'resellerPayouts/';return _live(()=>ref(db,base+id),s=>cb(s.val()||{}),'pay_'+side)},
+  savePayout:async(side,id,method,data)=>{const base=side==='customer'?'customerPayouts/':'resellerPayouts/';await set(ref(db,base+id+'/'+method),data)},
+  listenCustWithdrawals:(uid,cb)=>_live(()=>ref(db,'customerWithdrawals/'+uid),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})).sort((a,b)=>(Number(b.requestedAt)||0)-(Number(a.requestedAt)||0)):[])},'custWd'),
   listenMyWalletTx:(uid,cb)=>_live(()=>ref(db,'customerWalletTx/'+uid),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})).sort((a,b)=>(b.at||0)-(a.at||0)):[])},'myWalletTx'),
   // ══ সরলীকৃত KYC (NEW) ══
   saveKyc:async(uid,data)=>update(ref(db,'kyc/'+uid),data),
@@ -4093,10 +4100,37 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
         <p class="relative text-[11px] opacity-70">বর্তমান ব্যালেন্স</p>
         <p class="relative font-display text-3xl" x-text="'৳'+(myWallet.balance||0).toLocaleString()"></p>
       </div>
-      <div class="grid grid-cols-2 gap-2 mb-4">
-        <template x-for="tb in [['deposit','টাকা যোগ'],['history','লেনদেন']]" :key="tb[0]">
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <template x-for="tb in [['deposit','টাকা যোগ'],['withdraw','উইথড্র'],['history','লেনদেন']]" :key="tb[0]">
           <button type="button" @click="walletModal.tab=tb[0]" class="py-2.5 rounded-xl text-xs font-bold" :style="walletModal.tab===tb[0]?'background:var(--accent);color:#fff;border:none':'background:var(--bg2);color:var(--fg2);border:none'" style="cursor:pointer" x-text="tb[1]"></button>
         </template>
+      </div>
+      <div x-show="walletModal.tab==='withdraw'">
+        <div class="rounded-2xl p-3 mb-3" style="background:var(--bg2)"><p class="text-[11px]" style="color:var(--fg3)">উইথড্রযোগ্য ব্যালেন্স</p><p class="font-display text-xl" style="color:var(--fg)" x-text="'৳'+(myWallet.balance||0).toLocaleString()"></p></div>
+        <label class="dd-label">কত টাকা উত্তোলন করবেন</label>
+        <input class="dd-input mb-3" type="number" inputmode="numeric" x-model="walletModal.wdAmount" :placeholder="'৳ পরিমাণ (সর্বনিম্ন ৳'+custWdPolicy.min+')'"/>
+        <label class="dd-label">মাধ্যম</label>
+        <select class="dd-input mb-3" x-model="walletModal.wdMethod"><template x-for="m in payMethodsList" :key="m.v"><option :value="m.v" x-text="m.l"></option></template></select>
+        <label class="dd-label">পেমেন্ট অ্যাকাউন্ট (লকড)</label>
+        <div class="mb-3">
+          <template x-if="payAcct('customer',walletModal.wdMethod)"><div class="rounded-xl p-3 text-sm flex justify-between items-center gap-2" style="background:var(--bg2)"><span style="color:var(--fg)" x-text="payAcct('customer',walletModal.wdMethod).number"></span><span class="text-[11px]" style="color:var(--fg3)">🔒 লকড</span></div></template>
+          <template x-if="!payAcct('customer',walletModal.wdMethod)"><div class="flex items-center justify-between gap-2 rounded-xl p-3" style="background:#FFFBEB;border:1px solid #FDE68A"><span class="text-xs" style="color:#B45309">এই মাধ্যমের অ্যাকাউন্ট যোগ করা নেই</span><button type="button" class="text-xs font-bold" style="color:var(--accent)" @click="payOpen('customer',walletModal.wdMethod)">অ্যাড অ্যাকাউন্ট</button></div></template>
+        </div>
+        <div x-show="payForm.open&&payForm.side==='customer'" x-cloak class="rounded-2xl p-3 mb-3" style="background:var(--bg2)">
+          <p class="text-sm font-bold mb-2" style="color:var(--fg)" x-text="'অ্যাড অ্যাকাউন্ট — '+payLabel(payForm.method)"></p>
+          <label class="dd-label" x-text="payForm.method==='bank'?'অ্যাকাউন্ট নম্বর *':'মোবাইল নম্বর (১১ সংখ্যা) *'"></label>
+          <input class="dd-input mb-2" x-model.trim="payForm.number" :placeholder="payForm.method==='bank'?'অ্যাকাউন্ট নম্বর':'০১XXXXXXXXX'"/>
+          <div x-show="payForm.method==='bank'"><input class="dd-input mb-2" x-model.trim="payForm.holder" placeholder="অ্যাকাউন্ট হোল্ডারের নাম *"/><input class="dd-input mb-2" x-model.trim="payForm.branch" placeholder="ব্রাঞ্চ (ঐচ্ছিক)"/></div>
+          <p class="text-[11px] mb-2" style="color:#B45309">সেভ করলে এই অ্যাকাউন্ট লক হবে — পরে এডিট বা ডিলিট করা যাবে না।</p>
+          <p x-show="payForm.err" class="text-xs mb-2" style="color:#dc2626" x-text="payForm.err"></p>
+          <div class="flex gap-2"><button type="button" class="btn-primary flex-1" @click="paySave()" :disabled="payForm.busy"><span x-text="payForm.busy?'সেভ হচ্ছে…':'সেভ ও লক করুন'"></span></button><button type="button" class="px-3 py-2 rounded-xl text-xs font-bold" style="border:1px solid var(--bg3);color:var(--fg)" @click="payClose()">বাতিল</button></div>
+        </div>
+        <button @click="submitCustWithdraw()" :disabled="walletModal.saving||!payAcct('customer',walletModal.wdMethod)" class="btn-primary mb-4" style="background:var(--accent)"><span x-text="walletModal.saving?'পাঠানো হচ্ছে…':'উইথড্র অনুরোধ পাঠান'"></span></button>
+        <p class="text-[11px] mt-2" style="color:var(--fg3)">অনুরোধের সময়ই ব্যালেন্স থেকে টাকা কাটা হবে। অনুরোধ বাতিল হলে টাকা ফেরত যাবে।</p>
+        <div class="mt-4"><p class="text-xs font-bold mb-2" style="color:var(--fg2)">আমার উইথড্র অনুরোধ</p>
+          <template x-for="q in custWdList.slice(0,10)" :key="q.fbKey"><div class="flex justify-between items-center text-sm py-2" style="border-bottom:1px solid var(--bg2)"><span style="color:var(--fg)" x-text="'৳'+(Number(q.amount)||0).toLocaleString()+' · '+(q.method||'')"></span><span class="text-xs" style="color:var(--fg3)" x-text="custWdStatus(q.status)"></span></div></template>
+          <p x-show="custWdList.length===0" class="text-xs" style="color:var(--fg3)">কোনো অনুরোধ নেই</p>
+        </div>
       </div>
       <div x-show="walletModal.tab==='deposit'">
         <label class="dd-label">কত টাকা যোগ করবেন</label>
@@ -4502,36 +4536,46 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   </div>
 </div>
 
-<!-- ═══ WALLET HISTORY MODAL (NEW) ═══ -->
-<div x-show="walletHistOpen" x-cloak class="sheet-overlay" @click.self="walletHistOpen=false" style="z-index:300">
-  <div class="sheet-body" style="max-width:480px">
-    <div class="sheet-handle"></div>
-    <div class="flex items-center justify-between px-4 pt-4 pb-2">
-      <p class="font-display text-lg" style="color:var(--fg)">ব্যালেন্স স্টেটমেন্ট</p>
-      <button @click="walletHistOpen=false" class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:var(--bg2);border:none;cursor:pointer"><i class="fa-solid fa-xmark text-xs" style="color:var(--fg2)"></i></button>
-    </div>
-    <div class="px-4 pb-2">
-      <div class="dd-card p-3 text-center mb-3" style="background:var(--accentL)">
-        <p class="text-xs" style="color:var(--fg3)">বর্তমান ব্যালেন্স</p>
-        <p class="font-display text-xl" style="color:var(--accent)" :style="netBalance<0?'color:#DC2626':''" x-text="netBalText"></p>
+<!-- ═══ WALLET STATEMENT PAGE (full page, ShopBase-style) ═══ -->
+<div x-show="walletHistOpen" x-cloak class="fixed inset-0 overflow-y-auto" style="z-index:300;background:#F3F4F6;color:#111827">
+  <div class="sticky top-0 z-10 px-4 py-3 flex items-center gap-3" style="background:linear-gradient(90deg,#F97316,#EA580C);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+    <button type="button" @click="walletHistOpen=false" aria-label="ফিরে যান" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;flex-shrink:0"><i class="fa-solid fa-arrow-left"></i></button>
+    <p class="font-bold text-base flex-1">ব্যালেন্স স্টেটমেন্ট</p>
+    <span class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap" style="background:#FDE68A;color:#7C2D12" x-text="'বর্তমান: '+(stmtTab==='reseller'?netBalText:'৳'+(Number(myWallet&&myWallet.balance)||0).toLocaleString())"></span>
+  </div>
+  <div class="px-3 py-4 mx-auto" style="max-width:640px">
+    <div class="rounded-2xl p-3 mb-3" style="background:#fff;border:1px solid #E5E7EB">
+      <div x-show="reseller" class="grid grid-cols-2 gap-2 mb-3">
+        <button type="button" @click="stmtTab='customer'" class="py-2 rounded-xl text-xs font-bold" :style="stmtTab==='customer'?'background:#F97316;color:#fff;border:none':'background:#F3F4F6;color:#374151;border:none'" style="cursor:pointer">ক্রেতা ওয়ালেট</button>
+        <button type="button" @click="stmtTab='reseller'" class="py-2 rounded-xl text-xs font-bold" :style="stmtTab==='reseller'?'background:#F97316;color:#fff;border:none':'background:#F3F4F6;color:#374151;border:none'" style="cursor:pointer">রিসেলার ওয়ালেট</button>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute" style="left:12px;top:50%;transform:translateY(-50%);color:#9CA3AF"></i>
+        <input type="search" x-model="stmtQ" placeholder="খুঁজুন: বিবরণ, অর্ডার #, তারিখ (2026-12-23), টাকা" class="dd-input" style="padding-left:34px"/>
       </div>
     </div>
-    <div class="px-4 pb-4 space-y-2" style="max-height:50vh;overflow-y:auto">
-      <div x-show="mainStmtTx.length===0" class="text-center py-8" style="color:var(--fg3)"><p class="text-xs">কোনো লেনদেন নেই</p></div>
-      <template x-for="t in mainStmtTx" :key="t.fbKey">
-        <div class="dd-card p-3 flex items-center justify-between">
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-semibold" style="color:var(--fg)" x-text="t.type==='order_pay'?'অর্ডার পেমেন্ট (ব্যালেন্স)':t.type==='bonus_admin'?'এডমিন বোনাস':t.type==='bonus'?'সাইনআপ বোনাস':t.type==='reftransfer_in'?'রেফারেল ট্রান্সফার':t.type==='commission'?'রেফারেল কমিশন':t.type==='profit'?'বিক্রয় প্রফিট':t.type==='profit_reverse'?'রিটার্ন — প্রফিট কর্তন':t.type==='commission_reverse'?'রিটার্ন — কমিশন কর্তন':t.type==='admin_due'?'অ্যাডমিন সমন্বয়ে পাওনা':t.type==='delivery_due'?'ডেলিভারি চার্জ পাওনা':t.type==='deposit'?'ডিপোজিট':'উইথড্র'"></p>
-            <p class="text-xs mt-0.5 truncate" style="color:var(--fg3)" x-text="t.note||''"></p>
-            <p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="new Date(t.timestamp).toLocaleString('bn-BD')"></p>
-          </div>
-          <p class="font-mono font-bold text-sm flex-shrink-0 ml-2" :style="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?'color:#DC2626':(t.amount>=0?'color:#16A34A':'color:#DC2626')" x-text="((t.type==='delivery_due'||t.type==='admin_due')&&!t.amount)?('বকেয়া '+(t.dueDelta>=0?'+':'−')+'৳'+Math.abs(t.dueDelta||0).toLocaleString()):((t.amount>=0?'+':((t.type==='profit_reverse'||t.type==='commission_reverse')?'−':''))+'৳'+Math.abs(t.amount).toLocaleString())"></p>
+    <div class="rounded-2xl overflow-hidden" style="background:#fff;border:1px solid #E5E7EB">
+      <div class="grid text-[11px] font-bold px-3 py-2" style="grid-template-columns:1.2fr 2fr 0.9fr 0.9fr;background:#F9FAFB;color:#6B7280;border-bottom:1px solid #E5E7EB">
+        <span>তারিখ ও সময়</span><span>ট্রানজেকশন ডিটেইলস</span><span class="text-right">টাকা</span><span class="text-right">ব্যালেন্স</span>
+      </div>
+      <div x-show="stmtView.length===0" class="text-center py-10 text-xs" style="color:#9CA3AF">কোনো লেনদেন পাওয়া যায়নি</div>
+      <template x-for="r in stmtView" :key="r.key">
+        <div class="grid items-start px-3 py-2.5 text-[11px]" style="grid-template-columns:1.2fr 2fr 0.9fr 0.9fr;border-bottom:1px solid #F3F4F6">
+          <span class="font-mono" style="color:#6B7280;line-height:1.35" x-text="stmtDate(r.ts)"></span>
+          <span class="min-w-0 pr-2">
+            <b class="block" style="color:#111827" x-text="r.label"></b>
+            <span class="block" style="color:#6B7280" x-show="r.note && r.note!==r.label" x-text="r.note"></span>
+            <button type="button" x-show="r.orderId" @click="openStmtOrder(r.orderId)" class="mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;cursor:pointer">অর্ডার #<span x-text="r.orderId"></span> · দেখুন</button>
+            <span class="block text-[10px] mt-0.5" style="color:#B45309" x-show="r.pending">অপেক্ষমাণ (ব্যালেন্সে এখনো যোগ হয়নি)</span>
+          </span>
+          <b class="text-right font-mono" :style="r.pending?'color:#9CA3AF':(r.eff>=0?'color:#16A34A':'color:#DC2626')" x-text="r.pending?'—':((r.eff>=0?'+':'−')+'৳'+Math.abs(r.eff).toLocaleString())"></b>
+          <span class="text-right font-mono" :style="r.after<0?'color:#DC2626':'color:#111827'" x-text="(r.after<0?'−':'')+'৳'+Math.abs(r.after).toLocaleString()"></span>
         </div>
       </template>
     </div>
+    <p class="text-[10px] mt-3 px-1" style="color:#6B7280">ব্যালেন্স কলাম বর্তমান ব্যালেন্স থেকে পিছনে হিসাব করা হয়েছে। পুরনো এন্ট্রিতে আগের ম্যানুয়াল সমন্বয় থাকলে সামান্য পার্থক্য হতে পারে।</p>
   </div>
 </div>
-
 <!-- ═══ REFERRAL WALLET SHEET ═══ -->
 <div x-show="refWalletOpen" x-cloak class="sheet-overlay" @click.self="refWalletOpen=false" style="z-index:310">
   <div class="sheet-body" style="max-width:480px">
@@ -4600,8 +4644,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
           </template>
         </div>
         <div class="rw-f">
-          <label x-text="(refWd.method==='nagad'?'Nagad':'bKash')+' নম্বর *'"></label>
-          <div class="rw-in"><i class="fa-solid fa-mobile-screen-button"></i><input type="tel" inputmode="numeric" x-model="refWd.number" placeholder="০১XXXXXXXXX"/></div>
+          <label x-text="(refWd.method==='nagad'?'Nagad':'bKash')+' নম্বর (লকড)'"></label>
+          <div class="rw-in" x-show="payAcct('reseller',refWd.method)"><i class="fa-solid fa-lock"></i><input type="text" readonly :value="(payAcct('reseller',refWd.method)||{}).number||''"/></div>
+          <p x-show="!payAcct('reseller',refWd.method)" class="text-xs" style="color:#B45309">এই মাধ্যমের অ্যাকাউন্ট এখনো যোগ করা হয়নি — ওয়ালেট ট্যাবে "অ্যাড অ্যাকাউন্ট" দিয়ে যোগ ও লক করুন</p>
         </div>
         <div class="rw-f">
           <label>উইথড্র পরিমাণ (৳)</label>
@@ -6142,7 +6187,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   <div x-show="ordLayout!=='report'">
   <div class="space-y-3">
     <template x-for="o in filteredMyOrders" :key="o.fbKey||o.id">
-      <div class="dd-card overflow-hidden ord-c" x-data="{open:false,tl:false}">
+      <div class="dd-card overflow-hidden ord-c" :id="'ord-'+(o.id||o.fbKey)" x-data="{open:false,tl:false}">
         <div @click="open=!open" class="flex items-center justify-between px-3 py-2" style="background:var(--bg2);border-bottom:1px solid var(--border);cursor:pointer">
           <div><p class="font-mono text-xs font-bold" style="color:var(--fg)">#<span x-text="o.id"></span></p><p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="o.date"></p></div>
           <span class="text-xs font-bold px-3 py-1 rounded-full" :class="{'chip-pending':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','chip-processing':o.status==='প্রসেসিং','chip-outfordelivery':o.status==='পাঠানো হচ্ছে','chip-delivered':o.status==='ডেলিভার্ড','chip-cancelled':o.status==='বাতিল'}" x-text="o.status==='ডেলিভার্ড'?'কমপ্লিট ✓':o.status"></span>
@@ -7494,7 +7539,21 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="wl-f"><label class="dd-label">পরিমাণ (৳) *</label><div class="wl-in"><span>৳</span><input type="number" class="dd-input" x-model.number="withdrawForm.amount" placeholder="0"/></div>
                 <p class="wl-hint" x-show="wdPol.min||wdPol.max||wdPol.fee" x-text="[wdPol.min?('সর্বনিম্ন ৳'+wdPol.min):'',wdPol.max?('সর্বোচ্চ ৳'+wdPol.max):'',wdPol.fee?('ফি '+wdPol.fee+'%'):''].filter(Boolean).join(' · ')"></p></div>
               <div class="wl-f"><label class="dd-label">মাধ্যম *</label><div class="wl-in"><span><i class="fa-solid fa-building-columns"></i></span><select class="dd-input cursor-pointer" x-model="withdrawForm.method"><template x-for="m in wdMethods" :key="m.v"><option :value="m.v" x-text="m.l"></option></template></select></div></div>
-              <div class="wl-f"><label class="dd-label">নাম্বার *</label><div class="wl-in"><span><i class="fa-solid fa-mobile-screen"></i></span><input class="dd-input" x-model="withdrawForm.number" placeholder="০১XXXXXXXXX"/></div></div>
+              <div class="wl-f"><label class="dd-label">পেমেন্ট অ্যাকাউন্ট (লকড) *</label>
+                <div class="mb-3">
+          <template x-if="payAcct('reseller',withdrawForm.method)"><div class="rounded-xl p-3 text-sm flex justify-between items-center gap-2" style="background:var(--bg2)"><span style="color:var(--fg)" x-text="payAcct('reseller',withdrawForm.method).number"></span><span class="text-[11px]" style="color:var(--fg3)">🔒 লকড</span></div></template>
+          <template x-if="!payAcct('reseller',withdrawForm.method)"><div class="flex items-center justify-between gap-2 rounded-xl p-3" style="background:#FFFBEB;border:1px solid #FDE68A"><span class="text-xs" style="color:#B45309">এই মাধ্যমের অ্যাকাউন্ট যোগ করা নেই</span><button type="button" class="text-xs font-bold" style="color:var(--accent)" @click="payOpen('reseller',withdrawForm.method)">অ্যাড অ্যাকাউন্ট</button></div></template>
+        </div>
+                <div x-show="payForm.open&&payForm.side==='reseller'" x-cloak class="rounded-2xl p-3 mb-3" style="background:var(--bg2)">
+          <p class="text-sm font-bold mb-2" style="color:var(--fg)" x-text="'অ্যাড অ্যাকাউন্ট — '+payLabel(payForm.method)"></p>
+          <label class="dd-label" x-text="payForm.method==='bank'?'অ্যাকাউন্ট নম্বর *':'মোবাইল নম্বর (১১ সংখ্যা) *'"></label>
+          <input class="dd-input mb-2" x-model.trim="payForm.number" :placeholder="payForm.method==='bank'?'অ্যাকাউন্ট নম্বর':'০১XXXXXXXXX'"/>
+          <div x-show="payForm.method==='bank'"><input class="dd-input mb-2" x-model.trim="payForm.holder" placeholder="অ্যাকাউন্ট হোল্ডারের নাম *"/><input class="dd-input mb-2" x-model.trim="payForm.branch" placeholder="ব্রাঞ্চ (ঐচ্ছিক)"/></div>
+          <p class="text-[11px] mb-2" style="color:#B45309">সেভ করলে এই অ্যাকাউন্ট লক হবে — পরে এডিট বা ডিলিট করা যাবে না।</p>
+          <p x-show="payForm.err" class="text-xs mb-2" style="color:#dc2626" x-text="payForm.err"></p>
+          <div class="flex gap-2"><button type="button" class="btn-primary flex-1" @click="paySave()" :disabled="payForm.busy"><span x-text="payForm.busy?'সেভ হচ্ছে…':'সেভ ও লক করুন'"></span></button><button type="button" class="px-3 py-2 rounded-xl text-xs font-bold" style="border:1px solid var(--bg3);color:var(--fg)" @click="payClose()">বাতিল</button></div>
+        </div>
+              </div>
               <button @click="submitWithdraw()" class="btn-primary"><i class="fa-solid fa-money-bill-transfer mr-2"></i>উইথড্র রিকোয়েস্ট পাঠান</button>
             </div>
             </template>
@@ -8659,8 +8718,8 @@ function App(){return{
   fbProducts:[],bdProds:[],bdErr:'',_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
   confirmDlg:{open:false,tone:'danger',icon:'fa-solid fa-triangle-exclamation',title:'',msg:'',yesText:'নিশ্চিত',noText:'না',yesIcon:'fa-solid fa-check'},
   fxHold:0,badgePop:false,cartBump:false,
-  myWallet:{balance:0},walletTx:[],
-  walletModal:{open:false,tab:'deposit',amount:'',method:'bkash',account:'',trxId:'',saving:false},
+  myWallet:{balance:0},walletTx:[],custWdList:[],custWdPolicy:{min:100,max:50000,maxPending:3},
+  walletModal:{open:false,tab:'deposit',amount:'',method:'bkash',account:'',trxId:'',saving:false,wdAmount:'',wdMethod:'bkash',wdNumber:'',wdReqId:'',wdSig:''},
   customButtons:[],pinnedProductKeys:[],hangerKeys:(()=>{try{const v=JSON.parse(localStorage.getItem('dd_hanger_keys')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})(),_hgDone:false,
   notifOpen:false,marqueeText:'',marqueeEnabled:true,hPrev:false,hWomen:false,hPin:false,hForce:false,hCached:false,
   selectedSizes:{},selectedColors:{},ckStep:1,selectedVar:{},subOpen:{},now:Date.now(),lang:localStorage.getItem('dd_lang')||'bn',country:localStorage.getItem('dd_country')||'BD',langOpen:false,countryOpen:false,fbReviews:[],detailQty:1,activeSub:'',revForm:{rating:5,text:'',name:'',img:''},wish:(()=>{try{return JSON.parse(localStorage.getItem('dd_wish')||'[]')}catch(e){return[]}})(),cart:[],
@@ -8729,7 +8788,7 @@ function App(){return{
   resellOrdersSubTab:'list',rsTeam:{loading:false,err:'',gens:[[],[],[]],at:0,upd:0,has:false},rsTeamGen:0,rsTeamSel:'',rsTeamQ:'',resellOrderStatusF:'সব',resellOrderSearch:'',
   supportForm:{orderId:'',message:''},fbSupportTickets:[],
   depositForm:{amount:'',method:'',trxId:'',proof:''},depProofUp:false,depProofPct:0,fbDeposits:[],withdrawTab:'withdraw',
-  fbWalletTx:[],rsIncLoading:false,refCopied:false,walletHistOpen:false,lastSeenTxCount:0,
+  fbWalletTx:[],rsIncLoading:false,refCopied:false,walletHistOpen:false,lastSeenTxCount:0,stmtQ:'',stmtTab:'customer',
   comingSoon:{open:false,label:''},
   helplineOpen:false,
   // ══ v5: লিংক, সার্চ, রিচার্জ, ফ্রিল্যান্সিং, কনটেন্ট ══
@@ -8773,6 +8832,7 @@ function App(){return{
   sellCart:[],sellPlacing:false,sellAdded:false,sellLastName:'',sellStep:'order',sellProofUp:false,sellProofPct:0,firstNoticeOpen:false,rdOk:{open:false,o:null},
   sellForm:{customerName:'',phone:'',division:'',district:'',upazila:'',upaOther:false,address:'',advance:'',prepay:'',amt:0,pay:'',trxId:'',proof:''},
   withdrawForm:{amount:'',method:'bkash',number:''},
+  payAcc:{customer:{},reseller:{}},payForm:{open:false,side:'',method:'bkash',number:'',holder:'',branch:'',busy:false,err:''},custCuid:'',
   refWalletOpen:false,refWalletAmt:'',refWalletBusy:false,refTab:'wd',refWd:{method:'bkash',number:'',amount:'',busy:false,warn:false},
 refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,verified:false,code:'',link:'',wallet:{balance:0,totalEarned:0,totalWithdrawn:0},counts:{g1:0,g2:0,g3:0,total:0},team:{g1:[],g2:[],g3:[]},gen:1,tx:[],payouts:[],cfg:{enabled:true,gen1:50,gen2:30,gen3:15,minWithdraw:500},wd:{amount:'',method:'bkash',number:'',busy:false}},
 
@@ -9535,6 +9595,15 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   get refTotalEarned(){return this.refBonusTx.reduce((s,t)=>s+(Number(t.amount)||0),0)},
   get refTransferTx(){const o=(this.reseller&&this.reseller.refTransfers)||{};return Object.entries(o).map(([k,v])=>({fbKey:k,amount:-(Number(v&&v.amount)||0),timestamp:Number(v&&v.at)||0,type:'reftransfer'})).sort((a,b)=>b.timestamp-a.timestamp)},
   get refTotalMoved(){return this.refTransferTx.reduce((s,t)=>s+Math.abs(Number(t.amount)||0),0)},
+  get stmtResRows(){let bal=this.netBalance;const L=this.myWalletTxLabel||{};return (this.mainStmtTx||[]).map(t=>{const eff=(Number(t.amount)||0)-(Number(t.dueDelta)||0);const row={key:'r'+(t.fbKey||t.timestamp),ts:Number(t.timestamp)||0,label:L[t.type]||t.note||'লেনদেন',note:t.note||'',orderId:this.stmtOrderId(t),eff:eff,after:bal,pending:false};bal-=eff;return row})},
+  get stmtCustRows(){let bal=Number(this.myWallet&&this.myWallet.balance)||0;return (this.walletTx||[]).map(t=>{const pending=t.status==='pending';const eff=(t.type!=='withdraw'&&(pending||t.status==='rejected'))?0:(Number(t.amount)||0);const row={key:'c'+(t.fbKey||t.at),ts:Number(t.at||t.timestamp)||0,label:this.walletTxLabel(t),note:t.note||'',orderId:this.stmtOrderId(t),eff:eff,after:bal,pending:pending};bal-=eff;return row})},
+  get stmtView(){const q=String(this.stmtQ||'').trim().toLowerCase();const rows=this.stmtTab==='reseller'?this.stmtResRows:this.stmtCustRows;if(!q)return rows;return rows.filter(r=>[this.stmtDate(r.ts),r.label,r.note,String(r.eff),r.orderId||''].join(' ').toLowerCase().includes(q))},
+  openStmtOrder(id){const k=String(id||'');this.walletHistOpen=false;this.activeTab='orders';this.$nextTick(()=>{const el=document.getElementById('ord-'+k);if(!el){this.showToast('অর্ডার #'+k+' এই তালিকায় নেই (ফিল্টার বা পুরনো অর্ডার হতে পারে)','error');return}el.scrollIntoView({behavior:'smooth',block:'center'});el.style.transition='box-shadow .3s';el.style.boxShadow='0 0 0 3px #F97316';setTimeout(()=>{el.style.boxShadow=''},2600)})},
+  get stmtBalRows(){const list=this.mainStmtTx||[];let bal=this.netBalance;return list.map(t=>{const eff=(Number(t.amount)||0)-(Number(t.dueDelta)||0);const row={...t,_eff:eff,_after:bal};bal-=eff;return row})},
+  get stmtRowsView(){const q=String(this.stmtQ||'').trim().toLowerCase();const rows=this.stmtBalRows;if(!q)return rows;const L=this.myWalletTxLabel||{};return rows.filter(r=>[this.stmtDate(r.timestamp),L[r.type]||'',r.note||'',r.type||'',String(r._eff),this.stmtOrderId(r)].join(' ').toLowerCase().includes(q))},
+  stmtDate(ts){const d=new Date(Number(ts)||0);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())},
+  stmtOrderId(t){return String(t.orderId||'').trim()||((String(t.note||'').match(/#([A-Za-z0-9_-]+)/))||[])[1]||''},
+  goStmtOrders(){this.walletHistOpen=false;this.activeTab='orders'},
   get mainStmtTx(){const base=(this.myWalletTx||[]).filter(t=>t.wallet!=='referral');const inc=this.refTransferTx.map(t=>({fbKey:'rt'+t.fbKey,amount:Math.abs(t.amount),timestamp:t.timestamp,type:'reftransfer_in',note:'রেফারেল ওয়ালেট থেকে ট্রান্সফার'}));return base.concat(inc).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))},
   get myWalletTxLabel(){return{bonus:'সাইনআপ বোনাস',commission:'রেফারেল কমিশন',profit:'বিক্রয় প্রফিট',withdrawal:'উইথড্র',admin_adjust:'অ্যাডমিন সমন্বয়'}},
   get invBrandName(){return(this.inv.order&&this.inv.order.orderType==='reseller')?(this.inv.order.resellerShopName||this.settings.siteName||'Daily Deal'):(this.settings.siteName||'Daily Deal')},
@@ -9791,7 +9860,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
       if(rp){this.resellSession=rp;this._restoreResellSession(rp)}else{this._autoResumeReseller()}
       /* অথ ইউজার বদলে গেলে (সেশন শেষ/অন্য কারণে লগআউট) — আবেদন-ফর্ম নয়, সোজা লগইন সেকশন */
       try{window.$auth.onUser(u=>{if(!u||!this.resellSession||this.resellBusy)return;const want=this.resellSession+window.$auth.RESELLER_DOMAIN;if(u.email===want)return;setTimeout(()=>{const cu=window.$auth.auth.currentUser;if(this.resellSession&&!this.resellBusy&&cu&&cu.email!==want)this._resellForcedOut(this.resellSession)},800)})}catch(e){}
-      (async()=>{let uidW=localStorage.getItem('dd_uid')||'';try{const _m=await window.$db.getUidMap();if(_m)uidW=String(_m)}catch(e){}if(uidW){window.$db.listenMyWallet(uidW,w=>{this.myWallet={balance:Number(w.balance)||0}});window.$db.listenMyWalletTx(uidW,l=>{this.walletTx=l})}})();
+      (async()=>{let uidW=localStorage.getItem('dd_uid')||'';try{const _m=await window.$db.getUidMap();if(_m)uidW=String(_m)}catch(e){}if(uidW){window.$db.listenMyWallet(uidW,w=>{this.myWallet={balance:Number(w.balance)||0}});window.$db.listenMyWalletTx(uidW,l=>{this.walletTx=l});window.$db.listenCustWithdrawals(uidW,l=>{this.custWdList=l});window.$db.listenPayouts('customer',uidW,m=>{this.payAcc.customer=m});this.custCuid=uidW;this.loadCustWdPolicy()}})();
       this._captureReferral();this._refLanding();
       window.$db.listenResellerConfig(c=>{this.rcfg=c||{};try{localStorage.setItem('dd_c_rcfg',JSON.stringify(c||{}))}catch(e){}this._checkRPop()});
       window.$db.listenServices(s=>{this.fbServices=s.sort((a,b)=>(a.order||0)-(b.order||0));try{localStorage.setItem('dd_c_svcs',JSON.stringify(this.fbServices))}catch(e){}});
@@ -10958,6 +11027,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     try{window.$db.listenBlock(phone,b=>{this.resellBlocked=!!b})}catch(e){}
     try{this._rsPollStart(phone)}catch(e){}   // SDK লিসেনার ঝুলে গেলেও লিংক অর্ডার যেন আসে (REST পোলিং)
     try{window.$db.listenActiveLink(phone,a=>{this.activeLinkRec=a;if(a&&a.exp>Date.now()){this._lkExp=a.exp;this._linkTick()}})}catch(e){}
+    try{window.$db.listenPayouts('reseller',phone,m=>{this.payAcc.reseller=m})}catch(e){}
     /* ভারী লিস্টগুলো একটু পরে — আগে ড্যাশবোর্ড দেখা যাক */
     clearTimeout(this._rlT);this._rlT=setTimeout(()=>{
       if(this.resellSession!==phone)return;
@@ -11340,12 +11410,12 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(_p.min&&amt<_p.min)return this.showToast('সর্বনিম্ন উইথড্র ৳'+_p.min,'error');
     if(_p.max&&amt>_p.max)return this.showToast('সর্বোচ্চ উইথড্র ৳'+_p.max,'error');
     if(amt>(this.reseller?.walletBalance||0)-this.dueAmt-this.svcHold)return this.showToast(this.dueAmt>0?('বকেয়া ৳'+this.dueAmt+(this.svcHold?' ও হোল্ড ৳'+this.svcHold:'')+' বাদে ৳'+Math.max(0,(this.reseller?.walletBalance||0)-this.dueAmt-this.svcHold)+' পর্যন্ত উইথড্র করা যাবে'):'পর্যাপ্ত ব্যালেন্স নেই!','error');
-    if(!this.withdrawForm.number.trim())return this.showToast('নাম্বার দিন!','error');
+    const _acc=this.payAcct('reseller',this.withdrawForm.method);if(!_acc)return this.showToast('আগে এই মাধ্যমের পেআউট অ্যাকাউন্ট যোগ করে লক করুন','error');
     if(!(await this.otpStepUp('withdraw')))return this.showToast('ফোন যাচাই সম্পন্ন হয়নি','error');
     try{
       const _lk=await this._debitLock('withdraw');
       if(!_lk.ok)return this.showToast('আপনার আগের অনুরোধ প্রক্রিয়াধীন','error');
-      try{await window.$db.pushWithdrawal({resellerPhone:this.resellSession,amount:amt,method:this.withdrawForm.method,number:this.withdrawForm.number,status:'pending',requestedAt:Date.now(),...(_p.fee?{feePct:_p.fee,fee:Math.round(amt*_p.fee)/100,netAmount:Math.round(amt*(100-_p.fee))/100}:{})},_lk.reqId)}
+      try{await window.$db.pushWithdrawal({resellerPhone:this.resellSession,amount:amt,method:this.withdrawForm.method,number:_acc.number,status:'pending',requestedAt:Date.now(),...(_p.fee?{feePct:_p.fee,fee:Math.round(amt*_p.fee)/100,netAmount:Math.round(amt*(100-_p.fee))/100}:{})},_lk.reqId)}
       catch(e2){await window.$db.unlockDebit(this.resellSession);throw e2}
       try{localStorage.removeItem('dd_pending_req')}catch(e3){}
       this.withdrawForm={amount:'',method:'bkash',number:''};
@@ -11359,7 +11429,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     f.warn=false;
     if(this.featBlock('withdraw'))return;
     const min=this.refMinWd,bal=this.refBalance,amt=Math.floor(Number(f.amount)||bal),p=this.wdPol;
-    const num=String(f.number||'').replace(/\D/g,'').replace(/^880/,'0');
+    const _ra=this.payAcct('reseller',f.method);if(!_ra)return this.showToast('আগে এই মাধ্যমের পেআউট অ্যাকাউন্ট যোগ করে লক করুন','error');
+    const num=String(_ra.number||'');
     if(bal<min)return this.showToast('রেফারেল ব্যালেন্স ন্যূনতম ৳'+min+' হলে উইথড্র দেওয়া যাবে','error');
     if(amt<min)return this.showToast('সর্বনিম্ন ৳'+min+' উইথড্র করা যাবে','error');
     if(amt>bal)return this.showToast('রেফারেল ওয়ালেটে এত ব্যালেন্স নেই','error');
@@ -11422,7 +11493,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     }catch{this.showToast('ব্যর্থ!','error')}
   },
   openComingSoon(label){this.comingSoon={open:true,label}},
-  openWalletHistory(){this.walletHistOpen=true;this.lastSeenTxCount=this.myWalletTx.filter(t=>t.type!=='withdrawal'&&t.wallet!=='referral').length;localStorage.setItem('dd_last_seen_tx',this.lastSeenTxCount)},
+  openWalletHistory(){this.stmtTab=this.reseller?'reseller':'customer';this.walletHistOpen=true;this.lastSeenTxCount=this.myWalletTx.filter(t=>t.type!=='withdrawal'&&t.wallet!=='referral').length;localStorage.setItem('dd_last_seen_tx',this.lastSeenTxCount)},
   async submitSupportTicket(){
     if(!this.supportForm.orderId)return this.showToast('অর্ডার আইডি বেছে নিন!','error');
     if(!this.supportForm.message.trim())return this.showToast('মেসেজ লিখুন!','error');
@@ -11578,6 +11649,58 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   // ══════════ কাস্টমার ওয়ালেট ══════════
   openWallet(tab){this.walletModal={open:true,tab:tab||'deposit',amount:'',method:this.payMethods[0]?.id||'bkash',account:this.profile.phone||'',trxId:'',saving:false}},
   walletTxLabel(t){return({deposit:'টাকা যোগ',withdraw:'উইথড্র',emi:'কিস্তি পরিশোধ',refund:'রিফান্ড',credit:'ক্রেডিট',adjust:'অ্যাডমিন সমন্বয়'})[t.type]||(t.note||'লেনদেন')},
+  custWdStatus(s){return({pending:'প্রক্রিয়াধীন',creating:'প্রক্রিয়াধীন',paid:'পরিশোধিত ✅',rejected:'বাতিল — টাকা ফেরত'})[s]||(s||'')},
+  async loadCustWdPolicy(){try{const r=await fetch(DD_CJ_API+'/api/customer/withdraw/policy');const j=await r.json();if(j&&j.ok)this.custWdPolicy={min:Number(j.min)||100,max:Number(j.max)||50000,maxPending:Number(j.maxPending)||3}}catch(e){}},
+  payMethodsList:[{v:'bkash',l:'বিকাশ'},{v:'nagad',l:'নগদ'},{v:'rocket',l:'রকেট'},{v:'upay',l:'উপায়'},{v:'bank',l:'ব্যাংক'}],
+  payLabel(m){const x=this.payMethodsList.find(y=>y.v===m);return x?x.l:m},
+  payAcct(side,m){const a=((this.payAcc||{})[side]||{})[m];return(a&&a.locked===true&&a.number)?a:null},
+  payOpen(side,m){if(!this.payMethodsList.some(y=>y.v===m))return this.showToast('এই মাধ্যম এখনো সমর্থিত নয়','error');this.payForm={open:true,side:side,method:m,number:'',holder:'',branch:'',busy:false,err:''}},
+  payClose(){this.payForm={...this.payForm,open:false,err:''}},
+  payPayerId(side){return side==='customer'?this.custCuid:this.resellSession},
+  async paySave(){
+    const f=this.payForm;if(f.busy)return;
+    const num=String(f.number||'').replace(/\s+/g,'');const isBank=f.method==='bank';
+    if(isBank){if(!/^[0-9A-Za-z\-]{6,30}$/.test(num))return(f.err='সঠিক অ্যাকাউন্ট নম্বর দিন');if(String(f.holder||'').trim().length<2)return(f.err='অ্যাকাউন্ট হোল্ডারের নাম দিন')}
+    else if(!/^01[3-9][0-9]{8}$/.test(num))return(f.err='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');
+    const id=this.payPayerId(f.side);if(!id)return(f.err='আবার লগইন করুন');
+    if(!window.confirm('একবার সেভ করলে এই নম্বর আর এডিট বা ডিলিট করা যাবে না (শুধু সাপোর্ট আনলক করতে পারবে)। নিশ্চিত?'))return;
+    f.busy=true;f.err='';
+    try{
+      const prev=((this.payAcc||{})[f.side]||{})[f.method];const now=Date.now();
+      await window.$db.savePayout(f.side,id,f.method,{method:f.method,number:num,holder:isBank?String(f.holder).trim().slice(0,80):'',branch:isBank?String(f.branch||'').trim().slice(0,80):'',locked:true,updatedAt:now,...(prev?{}:{createdAt:now})});
+      this.payForm={open:false,side:'',method:'bkash',number:'',holder:'',branch:'',busy:false,err:''};
+      this.showToast('অ্যাকাউন্ট সেভ ও লক হয়েছে ✅','success');
+    }catch(e){f.busy=false;f.err='সেভ হয়নি — আবার চেষ্টা করুন'}
+  },
+  async submitCustWithdraw(){
+    const w=this.walletModal,pol=this.custWdPolicy||{min:100,max:50000,maxPending:3};
+    if(w.saving)return;
+    const amt=Math.round(this._num(w.wdAmount)*100)/100,method=w.wdMethod||'bkash';
+    if(!(amt>=pol.min))return this.showToast('সর্বনিম্ন ৳'+pol.min+' উইথড্র করা যাবে','error');
+    if(amt>pol.max)return this.showToast('সর্বোচ্চ ৳'+pol.max+' উইথড্র করা যাবে','error');
+    if(amt>(Number(this.myWallet.balance)||0))return this.showToast('ব্যালেন্স পর্যাপ্ত নয়','error');
+    if(!this.payAcct('customer',method))return this.showToast('আগে এই মাধ্যমের পেআউট অ্যাকাউন্ট যোগ করে লক করুন','error');
+    const user=auth.currentUser;
+    if(!user)return this.showToast('আবার লগইন করুন','error');
+    // একই চেষ্টা আবার গেলে একই reqId থাকে — নেটওয়ার্ক ত্রুটিতে দুবার কাটা হয় না
+    const sig=amt+'|'+method;
+    if(!w.wdReqId||w.wdSig!==sig){w.wdReqId=((crypto.randomUUID&&crypto.randomUUID())||(Date.now().toString(36)+Math.random().toString(36).slice(2,12))).replace(/[^A-Za-z0-9_-]/g,'');w.wdSig=sig}
+    w.saving=true;
+    try{
+      const tok=await user.getIdToken();
+      const r=await fetch(DD_CJ_API+'/api/customer/withdraw',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({reqId:w.wdReqId,amount:amt,method:method})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok){
+        const msg={INSUFFICIENT_BALANCE:'ব্যালেন্স পর্যাপ্ত নয়',TOO_MANY_PENDING:'আগের অনুরোধ এখনো প্রক্রিয়াধীন — শেষ হলে আবার চেষ্টা করুন',NO_CUSTOMER_LINK:'অ্যাকাউন্ট লিংক পাওয়া যায়নি, আবার লগইন করুন',AMOUNT_RANGE:'পরিমাণ সীমার বাইরে',BAD_NUMBER:'নাম্বার সঠিক নয়',NO_PAYOUT_ACCOUNT:'আগে পেআউট অ্যাকাউন্ট যোগ করুন',ACCOUNT_UNLOCKED:'অ্যাকাউন্ট এখনো লক হয়নি — সাপোর্টে যোগাযোগ করুন',NUMBER_NOT_LOCKED:'লক করা নম্বরেই উইথড্র করা যাবে'}[j.code]||'উইথড্র হয়নি, আবার চেষ্টা করুন';
+        if(r.status<500&&r.status!==429){w.wdReqId='';w.wdSig=''}
+        return this.showToast(msg,'error');
+      }
+      w.wdReqId='';w.wdSig='';w.wdAmount='';w.wdNumber='';
+      this.showToast('উইথড্র অনুরোধ জমা হয়েছে ✅ অনুমোদনের পর পরিশোধ হবে','success');
+      w.tab='withdraw';
+    }catch(e){this.showToast('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন, একই অনুরোধ নিরাপদ','error')}
+    finally{w.saving=false}
+  },
   async submitCustDeposit(){
     const w=this.walletModal,amt=Math.floor(this._num(w.amount));
     if(w.saving)return;
