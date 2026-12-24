@@ -283,6 +283,7 @@ const _onV=(path,map,cb)=>{let got=false,dead=false,last='';
   const pull=async()=>{if(got||dead)return;const r=await _cfgRest(path);if(r&&!got&&!dead)give(r.v)};
   setTimeout(pull,2500);const iv=setInterval(pull,40000);
   return ()=>{dead=true;clearInterval(iv);try{un()}catch(e){}}};
+window.$nextOrderNo=async function(){try{const y=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Dhaka'}).format(new Date()));const t=await Promise.race([runTransaction(ref(db,'orderSeq/'+y),v=>(Number(v)||0)+1),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),4000))]);const n=Number(t.snapshot.val());if(!t.committed||!(n>=1&&n<=9999))return 0;return y*10000+n}catch(e){return 0}};
 window.$db={pushReview:async(d)=>{await authReady;const cu=auth.currentUser;const r=push(ref(db,'reviews'));await set(r,{...d,...(cu?{uid:cu.uid}:{})});return r.key},
   newKey:(path)=>push(ref(db,path)).key,
   setOrderRate:async(d)=>{await authReady;const cu=auth.currentUser;if(!cu)return;return _putFast('orderRate/'+cu.uid,d)},
@@ -953,6 +954,9 @@ img.emoji{height:1.15em;width:1.15em;vertical-align:-.2em;display:inline-block}
 .trk-spin{transform-origin:center;animation:trkSpin .7s linear infinite}
 .trk-bob{animation:trkBob .5s ease-in-out infinite}
 .trk-pop{transform-origin:center;animation:trkPop .7s cubic-bezier(.2,.9,.3,1.3) both}
+/* কুরিয়ার ট্র্যাকিং পপআপ: স্ক্রিনের ঠিক মাঝখানে, মোবাইলে বাম/ডানে সরবে না */
+.trk-back{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;max-width:100vw;box-sizing:border-box;overflow-x:hidden;padding:16px;z-index:9999}
+.trk-back>*{max-width:min(92vw,420px);box-sizing:border-box}
 .trk-speed{animation:trkSpeed 1s linear infinite}
 .trk-conf{animation:trkConf 2.2s ease-out infinite}
 .trk-spark{transform-origin:center;animation:trkSpark 1.8s ease-in-out infinite}
@@ -6738,7 +6742,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 
     <template x-if="resellStatus==='approved'">
       <div>
-        <div x-show="resellSubTab!=='home'&&resellSubTab!=='orders'&&!(resellSubTab==='post'&&sellView)&&!(resellSubTab==='withdraw'&&resellStatus==='approved')" class="flex items-center justify-between mb-4">
+        <div x-show="resellStatus!=='approved'&&resellSubTab!=='home'&&resellSubTab!=='orders'&&resellSubTab!=='referral'&&!(resellSubTab==='post'&&sellView)" class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5 min-w-0">
             <button x-show="resellStatus!=='approved'" @click="resellSidebarOpen=true" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-bars text-xs" style="color:var(--fg2)"></i></button>
             <div class="min-w-0"><p class="font-display text-lg truncate" style="color:var(--fg)" x-text="reseller?.shopName||reseller?.name"></p><p class="text-xs" style="color:var(--fg3)">রিসেলার প্যানেল</p></div>
@@ -7577,7 +7581,6 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 
         <template x-if="resellSubTab==='referral'">
           <div x-data="{pvAll:false}" x-init="_rsLoadTeam();_rsLoadIncome()">
-            <button @click="rsBack()" class="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
             <div class="pv-title"><i class="fa-solid fa-user-plus"></i>প্যাসিভ ইনকাম প্যানেল</div>
             <div x-show="rcfg.referral&&rcfg.referral.text" x-cloak class="dd-card p-3 mb-3"><p class="text-xs leading-relaxed" style="color:var(--fg2);white-space:pre-line" x-text="rcfg.referral&&rcfg.referral.text"></p></div>
             <div class="dd-card p-3 mb-3">
@@ -10617,7 +10620,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     const adv=this.advActive,advAmt=adv?this.advPayAmt:0;
     const pLabel=this.form.pay==='cod'?'ক্যাশ অন ডেলিভারি':((adv?'ডেলিভারি চার্জ অগ্রিম — ':'')+(this.selectedPM?.label||this.form.pay));
     const order={
-      id:Math.floor(10000+Math.random()*90000),
+      id:(await window.$nextOrderNo())||Math.floor(10000+Math.random()*90000),
       date:new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'}),
       timestamp:new Date().toISOString(),
       status:'পেন্ডিং',uid:localStorage.getItem('dd_uid')||'',
@@ -11394,7 +11397,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!confirm('অর্ডার কনফার্ম করবেন?'))return;
     this.rgPlacing=true;const ship=this.rgShip,sub=this.rgSub,bd=/^01\d{9}$/.test(this.otpNormPhone(ph))?this.otpNormPhone(ph):ph;
     const order={
-      id:Math.floor(10000+Math.random()*90000),
+      id:(await window.$nextOrderNo())||Math.floor(10000+Math.random()*90000),
       date:new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'}),
       timestamp:new Date().toISOString(),status:'পেন্ডিং',
       orderType:'reseller',resellerPhone:this.resellSession,resellerShopName:this.reseller?.shopName||this.reseller?.name||'',
@@ -11454,7 +11457,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     if(!force){this.sellTermsOpen=true;return}
     this.sellPlacing=true;
     const order={
-      id:Math.floor(10000+Math.random()*90000),
+      id:(await window.$nextOrderNo())||Math.floor(10000+Math.random()*90000),
       date:new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'}),
       timestamp:new Date().toISOString(),
       status:'পেন্ডিং',
@@ -12261,7 +12264,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     o.placing=true;
     const price=Number(l.price),img=(p.images&&p.images[0])||p.img||'';
     const order={
-      id:(o.oid||(o.oid=Math.floor(10000+Math.random()*90000))),
+      id:(o.oid||(o.oid=(await window.$nextOrderNo())||Math.floor(10000+Math.random()*90000))),
       date:new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'}),
       timestamp:new Date().toISOString(),
       status:'রিসেলার অ্যাপ্রুভাল',uid:localStorage.getItem('dd_uid')||'',
