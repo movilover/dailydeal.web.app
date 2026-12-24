@@ -4569,7 +4569,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
       <div class="nv-hd"><p class="nv-badge">INVOICE</p><p class="nv-brand" x-text="invBrandName"></p><p class="nv-loc"><i class="fa-solid fa-location-dot"></i> Mohammadpur, Dhaka, Bangladesh</p>
 <span class="inv-st" :style="'background:'+(inv.order.status==='বাতিল'||inv.order.status==='রিটার্ন'?'#B91C1C':inv.order.status==='ডেলিভার্ড'?'#15803D':'#B45309')" x-text="inv.order.status"></span></div>
 <div class="nv-info">
-<div class="nv-r"><i class="fa-solid fa-file-lines"></i><span>অর্ডার আইডি</span><div><b x-text="'#'+inv.order.id"></b><small x-text="inv.order.date"></small></div></div>
+<div class="nv-r"><i class="fa-solid fa-file-lines"></i><span>অর্ডার আইডি</span><div><b x-text="inv.order.id"></b><small x-text="inv.order.date"></small></div></div>
 <div class="nv-r"><i class="fa-solid fa-phone"></i><span>মোবাইল</span><div><span x-text="inv.order.phone"></span></div></div>
 <div class="nv-r"><i class="fa-solid fa-user"></i><span>নাম</span><div><span x-text="inv.order.customerName"></span></div></div>
 <div class="nv-r"><i class="fa-solid fa-location-dot"></i><span>ঠিকানা</span><div><span x-text="[inv.order.address,inv.order.district,inv.order.division].filter(Boolean).join(', ')"></span><small x-text="inv.order.payMethod||''"></small></div></div>
@@ -4614,7 +4614,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
       <div class="inv-ft">
         <div style="min-width:0">
           <small>অর্ডার আইডি</small>
-          <b x-text="'#'+inv.order.id"></b>
+          <b x-text="inv.order.id"></b>
           <span>QR স্ক্যান করলে সাইটে আপনার অর্ডার খুলে যাবে</span>
         </div>
         <div id="inv-qr"></div>
@@ -6285,7 +6285,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <template x-for="o in filteredMyOrders" :key="'rp'+(o.fbKey||o.id)">
           <tr>
             <td style="color:var(--fg2);white-space:nowrap" x-text="o.date||'—'"></td>
-            <td><b class="font-mono" x-text="'#'+o.id"></b></td>
+            <td><b class="font-mono" x-text="'অর্ডার আইডি: '+o.id"></b></td>
             <td x-text="(o.items||[]).reduce((a,it)=>a+(Number(it.qty)||0),0)+' টি'"></td>
             <td><b x-text="'৳'+ordTotal(o).toLocaleString()"></b></td>
             <td><span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে','s-d':o.status==='ডেলিভার্ড','s-c':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status||'—'"></span></td>
@@ -6300,7 +6300,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
     <template x-for="o in filteredMyOrders" :key="o.fbKey||o.id">
       <div class="dd-card overflow-hidden ord-c" :id="'ord-'+(o.id||o.fbKey)" x-data="{open:false,tl:false}">
         <div @click="open=!open" class="flex items-center justify-between px-3 py-2" style="background:var(--bg2);border-bottom:1px solid var(--border);cursor:pointer">
-          <div><p class="font-mono text-xs font-bold" style="color:var(--fg)">#<span x-text="o.id"></span></p><p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="o.date"></p></div>
+          <div><p class="font-mono text-xs font-bold" style="color:var(--fg)">অর্ডার আইডি: <span x-text="o.id"></span></p><p class="text-xs mt-0.5" style="color:var(--fg3)" x-text="o.date"></p></div>
           <span class="text-xs font-bold px-3 py-1 rounded-full" :class="{'chip-pending':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','chip-processing':o.status==='প্রসেসিং','chip-outfordelivery':o.status==='পাঠানো হচ্ছে','chip-delivered':o.status==='ডেলিভার্ড','chip-cancelled':o.status==='বাতিল'}" x-text="o.status==='ডেলিভার্ড'?'কমপ্লিট ✓':o.status"></span>
           <button type="button" x-show="o.status==='বাতিল'" x-cloak @click.stop="delMyOrder(o)" class="ord-x" title="ডিলিট করুন"><i class="fa-solid fa-trash"></i></button><button type="button" class="ivx-thumb" @click.stop="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><img loading="lazy" decoding="async" :src="(o.items&&o.items[0]&&(o.items[0].variantImg||o.items[0].img))||''" onerror="this.style.visibility='hidden'" alt=""/><span><i class="fa-solid fa-eye"></i></span></button><i class="fa-solid fa-chevron-down ord-chev" :style="open?'transform:rotate(180deg)':''"></i>
         </div>
@@ -7240,7 +7240,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <template x-for="o in resellOrdersFiltered.map(x=>({...x,trackLog:_normLog(x.trackLog)}))" :key="o.fbKey||o.id">
                     <article class="dd-card overflow-hidden ord-c rsx ocd" :data-st="o.status" x-data="{tl:false}">
 <div class="rsx-hd" @click="showInvoice(o)">
-  <div class="min-w-0"><p class="rsx-dt"><span x-text="o.date"></span><i>·</i><b class="font-mono">#<span x-text="o.id"></span></b></p></div>
+  <div class="min-w-0"><p class="rsx-dt"><span x-text="o.date"></span><i>·</i><b class="font-mono">অর্ডার আইডি: <span x-text="o.id"></span></b></p></div>
   <span class="text-xs font-bold px-3 py-1 rounded-full" :class="{'chip-pending':o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল','chip-processing':o.status==='প্রসেসিং','chip-outfordelivery':o.status==='পাঠানো হচ্ছে','chip-delivered':o.status==='ডেলিভার্ড','chip-cancelled':o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status==='ডেলিভার্ড'?'কমপ্লিট ✓':o.status"></span>
   <div class="rsx-hr"><i class="fa-solid fa-chevron-right ord-chev"></i></div>
 </div>
@@ -7303,7 +7303,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                 <template x-for="o in myResellOrders.filter(o=>o.linkOrder)" :key="o.fbKey||o.id">
                   <div class="dd-card overflow-hidden">
                     <div class="flex items-center justify-between px-4 py-3" style="background:var(--bg2);border-bottom:1px solid var(--border)">
-                      <p class="font-mono text-xs font-bold">#<span x-text="o.id"></span> · <span x-text="o.date"></span></p>
+                      <p class="font-mono text-xs font-bold">অর্ডার আইডি: <span x-text="o.id"></span> · <span x-text="o.date"></span></p>
                       <span class="text-xs font-bold px-3 py-1 rounded-full" :style="o.status==='রিসেলার অ্যাপ্রুভাল'?'background:#FEF3C7;color:#B45309':o.status==='বাতিল'?'background:#FEE2E2;color:#B91C1C':'background:#D1FAE5;color:#047857'" x-text="o.status==='রিসেলার অ্যাপ্রুভাল'?'আপনার অ্যাপ্রুভালের অপেক্ষায়':o.status"></span>
                       <button type="button" class="lnk-eye" @click="showInvoice(o)" aria-label="ইনভয়েস দেখুন"><i class="fa-solid fa-eye"></i></button>
                     </div>
@@ -7369,7 +7369,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <template x-for="o in myResellOrders.filter(x=>match(x))" :key="'rr'+(o.fbKey||o.id)">
           <tr>
             <td x-text="o.date||'—'"></td>
-            <td><b x-text="'#'+o.id"></b><br><span x-text="o.customerName||''"></span><br><span x-text="o.phone||''"></span></td>
+            <td><b x-text="'অর্ডার আইডি: '+o.id"></b><br><span x-text="o.customerName||''"></span><br><span x-text="o.phone||''"></span></td>
             <td x-text="(o.items||[]).reduce((s,it)=>s+(Number(it.qty)||0),0)"></td>
             <td x-text="'৳'+(o.items||[]).reduce((s,it)=>s+((it.resellerSellPrice||it.price||0)-(it.resellerPrice||0))*it.qty,0).toLocaleString()"></td>
             <td class="orx-s" :class="{p:o.status==='পেন্ডিং'||o.status==='রিসেলার অ্যাপ্রুভাল',d:o.status==='ডেলিভার্ড',c:o.status==='বাতিল'||o.status==='রিটার্ন'}" x-text="o.status"></td>
@@ -7551,7 +7551,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                   <template x-for="o in myActiveResellOrders" :key="o.fbKey||o.id">
                     <article class="rso-card">
                       <header class="rso-hd">
-                        <div><span class="rso-no">#<span x-text="o.id"></span></span><span class="rso-date" x-text="o.date"></span></div>
+                        <div><span class="rso-no">অর্ডার আইডি: <span x-text="o.id"></span></span><span class="rso-date" x-text="o.date"></span></div>
                         <span class="opc-st" :class="{'s-p':o.status==='পেন্ডিং','s-pr':o.status==='প্রসেসিং','s-o':o.status==='পাঠানো হচ্ছে'}" x-text="o.status"></span>
                       </header>
                       <div class="rso-cust"><i class="fa-solid fa-user"></i><span x-text="o.customerName||'—'"></span><span class="rso-ph" x-text="o.phone||''"></span></div>
@@ -7790,7 +7790,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <div class="dd-card p-4 space-y-3">
               <div>
                 <label class="dd-label">অর্ডার আইডি *</label>
-                <select class="dd-input cursor-pointer" x-model="supportForm.orderId"><option value="">Select one</option><template x-for="o in myResellOrders" :key="o.id"><option :value="o.id" x-text="'#'+o.id+' — '+o.customerName"></option></template></select>
+                <select class="dd-input cursor-pointer" x-model="supportForm.orderId"><option value="">Select one</option><template x-for="o in myResellOrders" :key="o.id"><option :value="o.id" x-text="'অর্ডার আইডি: '+o.id+' — '+o.customerName"></option></template></select>
               </div>
               <div><label class="dd-label">মেসেজ লিখুন *</label><textarea class="dd-input resize-none" rows="4" x-model="supportForm.message" placeholder="সমস্যাটি সংক্ষেপে লিখুন..."></textarea></div>
               <button @click="submitSupportTicket()" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-paper-plane mr-2"></i>সাবমিট করুন</button>
@@ -7801,7 +7801,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="space-y-2">
                 <template x-for="t in myTickets" :key="t.fbKey">
                   <div class="dd-card p-3">
-                    <div class="flex items-center justify-between mb-1"><p class="text-xs font-bold" style="color:var(--fg)">#<span x-text="t.orderId"></span></p><span class="text-xs font-bold px-2 py-0.5 rounded-full" :style="t.status==='pending'?'background:#FFF7ED;color:#C2410C':t.status==='resolved'?'background:#F0FDF4;color:#15803D':'background:#F3F4F6;color:#6B7280'" x-text="t.status==='pending'?'Pending':t.status==='resolved'?'Resolved':'Cancelled'"></span></div>
+                    <div class="flex items-center justify-between mb-1"><p class="text-xs font-bold" style="color:var(--fg)">অর্ডার আইডি: <span x-text="t.orderId"></span></p><span class="text-xs font-bold px-2 py-0.5 rounded-full" :style="t.status==='pending'?'background:#FFF7ED;color:#C2410C':t.status==='resolved'?'background:#F0FDF4;color:#15803D':'background:#F3F4F6;color:#6B7280'" x-text="t.status==='pending'?'Pending':t.status==='resolved'?'Resolved':'Cancelled'"></span></div>
                     <p class="text-xs" style="color:var(--fg2)" x-text="t.message"></p>
                     <p class="text-xs mt-1" style="color:var(--fg3)" x-text="new Date(t.timestamp).toLocaleDateString('bn-BD')"></p>
                   </div>
@@ -10707,7 +10707,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   showInvoice(o){
     try{this.renderInvQr()}catch(e){console.warn('qr',e)}
     this.inv={open:true,order:o,meta:[
-      {l:'অর্ডার আইডি',v:'#'+o.id},{l:'তারিখ',v:o.date},
+      {l:'অর্ডার আইডি',v:o.id},{l:'তারিখ',v:o.date},
       {l:'গ্রাহক',v:o.customerName},{l:'মোবাইল',v:o.phone},
       {l:'জেলা',v:o.district||''},{l:'বিভাগ',v:o.division||''},
       {l:'পেমেন্ট',v:o.payMethod||''},{l:'ঠিকানা',v:o.address||''},
@@ -10720,7 +10720,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
   waInvoice(){
     const o=this.inv.order;
     const items=(o.items||[]).map(i=>`• ${i.name}${i.size?' ('+i.size+')':''} ×${i.qty} = ৳${((i.resellerSellPrice||i.price)*i.qty).toLocaleString()}`).join('\n');
-    const msg=`🛒 *${this.invBrandName} — অর্ডার ইনভয়েস*\n━━━━━━━━━━━━━━━\n📋 #${o.id}\n📅 ${o.date}\n👤 ${o.customerName} · ${o.phone}\n📍 ${o.district}, ${o.division}\n\n${items}\n\n💰 ৳${o.subtotal?.toLocaleString()} + 🚚 ৳${o.shipping?.toLocaleString()}\n━━━━━━━━━━━━━━━\n✅ *মোট: ৳${o.total?.toLocaleString()}*\n\nধন্যবাদ! 🙏`;
+    const msg=`🛒 *${this.invBrandName} — অর্ডার ইনভয়েস*\n━━━━━━━━━━━━━━━\n📋 অর্ডার আইডি: ${o.id}\n📅 ${o.date}\n👤 ${o.customerName} · ${o.phone}\n📍 ${o.district}, ${o.division}\n\n${items}\n\n💰 ৳${o.subtotal?.toLocaleString()} + 🚚 ৳${o.shipping?.toLocaleString()}\n━━━━━━━━━━━━━━━\n✅ *মোট: ৳${o.total?.toLocaleString()}*\n\nধন্যবাদ! 🙏`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank','noopener');
   },
   // Robust number parser — handles legacy/old product data where price might be
@@ -13220,7 +13220,7 @@ body{overflow-x:clip!important;overflow-y:visible!important;height:auto!importan
   <div class="ddcf brand trk-card">
     <div class="ddc-ic trk-ic"><i class="fa-solid fa-location-dot"></i><span class="trk-ring"></span><span class="trk-ring r2"></span></div>
     <h3>এখনো ট্র্যাকিং লিংক অ্যাড করা হয়নি</h3>
-    <p>অর্ডার <b x-text="'#'+trkPop.id"></b> কুরিয়ারে হস্তান্তরের পর ট্র্যাকিং লিংক যোগ হলেই এখানে “লাইভ ট্র্যাকিং” চালু হয়ে যাবে। লিংক এলে আমরা আপনাকে নোটিফিকেশন দিয়ে জানাব।</p>
+    <p>অর্ডার আইডি: <b x-text="trkPop.id"></b> কুরিয়ারে হস্তান্তরের পর ট্র্যাকিং লিংক যোগ হলেই এখানে “লাইভ ট্র্যাকিং” চালু হয়ে যাবে। লিংক এলে আমরা আপনাকে নোটিফিকেশন দিয়ে জানাব।</p>
     <div class="trk-road"><i class="fa-solid fa-truck-fast"></i></div>
     <div class="ddc-act"><button type="button" class="ddc-yes" @click="trkPop.open=false"><i class="fa-solid fa-check"></i> ঠিক আছে</button></div>
   </div>
@@ -15564,7 +15564,7 @@ header.rx-slim .rx-hr .rx-pf{width:38px;height:38px;border:2px solid #fff!import
 <div class="rd-tick"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg><i style="left:10%;top:20%;background:#F26B1D;--x:-34px;--y:-22px"></i><i style="left:85%;top:15%;background:#16A34A;--x:36px;--y:-26px"></i><i style="left:5%;top:60%;background:#FACC15;--x:-40px;--y:10px"></i><i style="left:92%;top:55%;background:#F26B1D;--x:42px;--y:14px"></i><i style="left:30%;top:0%;background:#3B82F6;--x:-14px;--y:-34px"></i><i style="left:70%;top:0%;background:#EF4444;--x:18px;--y:-36px"></i><i style="left:20%;top:90%;background:#16A34A;--x:-26px;--y:30px"></i><i style="left:78%;top:92%;background:#FACC15;--x:28px;--y:32px"></i></div>
 <h2>অর্ডার জমা হয়েছে!</h2>
 <p class="s">আপনার অর্ডার সফলভাবে জমা হয়েছে। পেমেন্ট যাচাইয়ের পর অর্ডার কনফার্ম হবে।<br>ধন্যবাদ, <b>Daily Deal</b> এর সাথে থাকার জন্য।</p>
-<div class="rd-onum"><div><small>অর্ডার নম্বর</small><b x-text="'#'+(rdOk.o&&rdOk.o.id)"></b></div><button type="button" @click="rdCopy('#'+rdOk.o.id,$el)" aria-label="অর্ডার নম্বর কপি"><i class="fa-regular fa-copy"></i></button></div>
+<div class="rd-onum"><div><small>অর্ডার আইডি</small><b x-text="(rdOk.o&&rdOk.o.id)"></b></div><button type="button" @click="rdCopy('অর্ডার আইডি: '+rdOk.o.id,$el)" aria-label="অর্ডার নম্বর কপি"><i class="fa-regular fa-copy"></i></button></div>
 <div class="rd-sum rd-det">
 <div class="rd-row"><span>কাস্টমার</span><b x-text="rdOk.o&&rdOk.o.customerName"></b></div>
 <div class="rd-row"><span>পণ্য</span><b x-text="rdOk.o?((rdOk.o.items||[]).reduce((s,i)=>s+(i.qty||0),0)+' পিস'):''"></b></div>
