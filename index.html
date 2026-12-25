@@ -5015,6 +5015,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div x-show="videoModal.open" x-cloak class="sheet-overlay" style="z-index:430" @click.self="videoModal.open=false;videoModal.src=''">
   <div class="dd-card p-3" style="max-width:520px;margin:auto;position:relative;top:10vh">
     <div class="flex items-center justify-between mb-2"><p class="text-sm font-bold truncate" style="color:var(--fg)" x-text="videoModal.title"></p><button type="button" @click="videoModal.open=false;videoModal.src=''" class="w-8 h-8 rounded-xl" style="background:var(--bg2);color:var(--fg3);border:none;cursor:pointer"><i class="fa-solid fa-xmark"></i></button></div>
+    <template x-if="videoModal.open&&videoModal.mp4"><div><video :src="videoModal.mp4" controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;background:#000" @error="videoModal.err='ভিডিওটি চালানো যাচ্ছে না। লিংক বা ফাইল ফরম্যাট যাচাই করুন'"></video><p x-show="videoModal.err" class="text-xs font-bold mt-2" style="color:#B91C1C" x-text="videoModal.err"></p></div></template>
     <template x-if="videoModal.open&&videoModal.src"><div style="position:relative;padding-top:56.25%"><iframe :src="videoModal.src" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></template>
   </div>
 </div>
@@ -8417,7 +8418,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
           <div class="space-y-3">
             <div class="flex items-center gap-2">
               <button @click="rsBack()" class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
-              <p class="section-title" style="margin:0" x-text="pageKey==='workvideo'?'আমাদের কাজ সম্পর্কে জানুন':pageKey==='learning'?'লার্নিং ভিডিও':pageKey==='faq'?'সাধারণ জিজ্ঞাসা':pageDef.title"></p>
+              <p class="section-title" style="margin:0" x-show="pageKey!=='faq'&&pageKey!=='learning'" x-text="pageKey==='workvideo'?'আমাদের কাজ সম্পর্কে জানুন':pageKey==='learning'?'লার্নিং ভিডিও':pageKey==='faq'?'সাধারণ জিজ্ঞাসা':pageDef.title"></p>
             </div>
             <!-- ══ কাজের ভিডিও পেজ: প্লেয়ার + কীভাবে কাজ করবেন + ডেলিভারি/পেমেন্ট/উইথড্র + জিজ্ঞাসাবাদ ══ -->
             <template x-if="pageKey==='workvideo'">
@@ -8488,16 +8489,74 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               </div>
             </template>
             <template x-if="pageKey==='learning'">
-              <div class="space-y-2">
-                <div x-show="learningList.length===0" class="text-center py-12" style="color:var(--fg3)"><i class="fa-solid fa-video text-4xl mb-3 opacity-30"></i><p class="text-sm">শীঘ্রই ভিডিও যোগ করা হবে</p></div>
+              <div class="space-y-3">
+                <style>
+.lv-head{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center;padding:14px 12px;color:#E14B7A;font-size:17px;font-weight:600}
+.lv-list{display:flex;flex-direction:column;gap:12px}
+.lv-wrap{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.lv-title{font-size:15px;font-weight:600;color:#1F2937;margin:0 0 10px;line-height:1.5}
+.lv-box{position:relative;display:block;width:100%;aspect-ratio:16/9;border:1px solid #F3C6D3;border-radius:12px;overflow:hidden;background:#FFF5F8;cursor:pointer;padding:0}
+.lv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lv-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lv-ring{position:absolute;top:50%;left:50%;translate:-50% -50%;height:86%;aspect-ratio:1;border-radius:50%;background:rgba(225,59,122,.14);animation:lvPulse 1.8s ease-out infinite}
+.lv-ring.r2{height:64%;background:rgba(225,59,122,.26);animation-delay:.3s}
+.lv-ring.r3{height:44%;background:rgba(225,59,122,.42);animation-delay:.6s}
+.lv-core{position:relative;width:44px;height:44px;border-radius:50%;background:#E50914;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(229,9,20,.35)}
+.lv-core.sm{width:38px;height:38px}
+.lv-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(transparent 40%,rgba(0,0,0,.28))}
+.lv-empty{text-align:center;padding:40px 12px;color:#6B7280;font-size:14px}
+.lv-empty i{font-size:34px;opacity:.35;margin-bottom:10px;display:block}
+@keyframes lvPulse{0%{transform:scale(.92);opacity:.9}70%{transform:scale(1.05);opacity:.3}100%{transform:scale(.92);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.lv-ring{animation:none}}
+                </style>
+                <div class="lv-head">লার্নিং ভিডিও</div>
                 <div x-show="learnCats.length>0" class="flex gap-2 overflow-x-auto pb-1"><button type="button" @click="learnCat='সব'" class="text-xs font-bold px-3 py-1.5 rounded-full flex-shrink-0" :style="learnCat==='সব'?'background:var(--accent);color:#fff':'background:var(--bg2);color:var(--fg2)'" style="border:none;cursor:pointer">সব</button><template x-for="c in learnCats" :key="c"><button type="button" @click="learnCat=c" class="text-xs font-bold px-3 py-1.5 rounded-full flex-shrink-0" :style="learnCat===c?'background:var(--accent);color:#fff':'background:var(--bg2);color:var(--fg2)'" style="border:none;cursor:pointer" x-text="c"></button></template></div>
-                <template x-for="(v,i) in learningListF" :key="i"><button type="button" @click="openVideo(v)" class="dd-card p-3 w-full flex items-center gap-3 text-left" style="cursor:pointer"><span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#FEE2E2;color:#DC2626"><i class="fa-solid fa-play"></i></span><span class="text-sm font-semibold flex-1" x-text="v.title||'ভিডিও '+(i+1)"></span><span x-show="v.isNew" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#DC2626;color:#fff">নতুন</span><i class="fa-solid fa-chevron-right text-xs" style="color:var(--fg3)"></i></button></template>
+                <div x-show="learningList.length===0" class="lv-empty"><i class="fa-solid fa-video"></i><p>এখনো কোনো ভিডিও যোগ করা হয়নি</p></div>
+                <div class="lv-list">
+                  <template x-for="(v,i) in learningListF" :key="i">
+                    <div class="lv-wrap" x-data="{ok:false,bad:false}">
+                      <p class="lv-title" x-text="learnTitle(v,i)"></p>
+                      <button type="button" class="lv-box" @click="openVideo(v)" :aria-label="learnTitle(v,i)">
+                        <template x-if="learnThumb(v)&&!bad"><img class="lv-img" :src="learnThumb(v)" alt="" loading="lazy" decoding="async" x-show="ok" @load="ok=true" @error="bad=true"/></template>
+                        <span class="lv-ph" x-show="!ok"><span class="lv-ring"></span><span class="lv-ring r2"></span><span class="lv-ring r3"></span><span class="lv-core"><i class="fa-solid fa-play"></i></span></span>
+                        <span class="lv-ov" x-show="ok"><span class="lv-core sm"><i class="fa-solid fa-play"></i></span></span>
+                      </button>
+                    </div>
+                  </template>
+                </div>
               </div>
             </template>
             <template x-if="pageKey==='faq'">
               <div class="space-y-2">
-                <div x-show="faqList.length===0" class="text-center py-12" style="color:var(--fg3)"><i class="fa-solid fa-circle-question text-4xl mb-3 opacity-30"></i><p class="text-sm">শীঘ্রই প্রশ্ন-উত্তর যোগ করা হবে</p></div>
-                <template x-for="(f,i) in faqList" :key="i"><div class="v5-acc"><button type="button" @click="faqOpen=faqOpen===i?-1:i" class="w-full flex items-center justify-between gap-2 p-3.5 text-left" style="background:none;border:none;cursor:pointer;color:var(--fg)"><span class="text-sm font-bold" x-text="f.q"></span><i class="fa-solid text-xs" :class="faqOpen===i?'fa-chevron-up':'fa-chevron-down'"></i></button><p x-show="faqOpen===i" class="px-3.5 pb-3.5 text-sm leading-relaxed" style="white-space:pre-line;color:var(--fg2)" x-text="f.a"></p></div></template>
+                <style>
+.faq-head{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center;padding:14px 12px;color:#E14B7A;font-size:17px;font-weight:600;margin-bottom:12px}
+.faq-list{display:flex;flex-direction:column;gap:11px}
+.faq-card{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden}
+.faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:none;border:none;cursor:pointer;text-align:left;font-size:15.5px;font-weight:600;color:#1F2937;line-height:1.45}
+.faq-ic{font-size:20px;line-height:1;color:#D9383A;flex-shrink:0}
+.faq-ic.open{color:#E14B7A}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.faq-a.open{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden;min-height:0}
+.faq-a p{padding:0 16px 14px;font-size:14px;line-height:1.65;color:#374151;margin:0}
+.faq-h1{color:#E13B7A;font-weight:600}
+.faq-h2{color:#0EA5A4;font-weight:600}
+@media (prefers-reduced-motion:reduce){.faq-a{transition:none}}
+</style>
+<div class="faq-head">সাধারণ জিজ্ঞাসা</div>
+                <template x-if="faqList.length===0"><div class="faq-list">
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(0)?-1:(0)"><span>ডেইলি ডিল কি?</span><span class="faq-ic" :class="faqOpen===0?'open':''" x-text="faqOpen===0?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===0?'open':''"><div><p>ডেইলি ডিল একটি <span class="faq-h1">রিসেলিং ও ড্রপশিপিং প্ল্যাটফর্ম</span> (<span class="faq-h2">নরমাল ও API প্রোডাক্টসহ</span>), যেখান থেকে রিসেলাররা সহজে অর্ডার ও প্রফিট ম্যানেজ করতে পারে।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(1)?-1:(1)"><span>ডেলিভারি চার্জ কত?</span><span class="faq-ic" :class="faqOpen===1?'open':''" x-text="faqOpen===1?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===1?'open':''"><div><p>ডেলিভারি চার্জ <span class="faq-h1">ঢাকার ভিতরে ৮০ টাকা</span> এবং <span class="faq-h1">ঢাকার বাইরে ১২০ টাকা</span>। প্রোডাক্টের সংখ্যা বা ওজন বেশি হলে কুরিয়ার/প্যাকেজিং অনুযায়ী <span class="faq-h2">অতিরিক্ত চার্জ প্রযোজ্য হতে পারে</span>।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(2)?-1:(2)"><span>রিটার্ন চার্জ দিতে হয় কি?</span><span class="faq-ic" :class="faqOpen===2?'open':''" x-text="faqOpen===2?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===2?'open':''"><div><p>সাধারণত <span class="faq-h1">কোনো বাড়তি রিটার্ন চার্জ নেই</span>, তবে কাস্টমার ডেলিভারি চার্জ দিয়ে রিটার্ন করলে বা <span class="faq-h2">শর্তভঙ্গ হলে</span> অর্ডার অনুযায়ী হিসাব সমন্বয় করা হয়।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(3)?-1:(3)"><span>ডেলিভারি চার্জ কি অগ্রিম দিতে হয়?</span><span class="faq-ic" :class="faqOpen===3?'open':''" x-text="faqOpen===3?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===3?'open':''"><div><p>নতুন রিসেলার বা নির্দিষ্ট ক্যাটাগরির ক্ষেত্রে <span class="faq-h1">শুরুর কয়েকটি অর্ডারে</span> ডেলিভারি চার্জ অগ্রিম লাগতে পারে; <span class="faq-h2">ভেরিফায়েড/নিয়মিত পারফরম্যান্সে</span> শর্ত শিথিল হয়।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(4)?-1:(4)"><span>এক্সচেঞ্জ অর্ডারের সুবিধা আছে কি?</span><span class="faq-ic" :class="faqOpen===4?'open':''" x-text="faqOpen===4?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===4?'open':''"><div><p>ডেলিভারি ম্যান থাকা অবস্থায় প্রোডাক্ট চেক করে ত্রুটি থাকলে অগ্রাধিকার ভিত্তিতে সমাধান দেওয়া হয়; পরে এক্সচেঞ্জ চাইলে <span class="faq-h1">কুরিয়ার চার্জ প্রযোজ্য হতে পারে</span>।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(5)?-1:(5)"><span>অর্ডার করার কত সময় পর বুকিং দেওয়া হয়?</span><span class="faq-ic" :class="faqOpen===5?'open':''" x-text="faqOpen===5?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===5?'open':''"><div><p>নির্ধারিত <span class="faq-h1">কাট-অফ সময়ের মধ্যে</span> কনফার্ম হওয়া অর্ডারগুলো একই দিনে এবং পরেরগুলো <span class="faq-h1">পরবর্তী কর্মদিবসে</span> বুকিং/প্রসেস করা হয়।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(6)?-1:(6)"><span>প্রফিট কীভাবে এবং কত দিনের মধ্যে দেওয়া হয়?</span><span class="faq-ic" :class="faqOpen===6?'open':''" x-text="faqOpen===6?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===6?'open':''"><div><p>ডেলিভারি সফলভাবে সম্পন্ন ও রিকনসিলিয়েশন হওয়ার পর <span class="faq-h1">রিসেলার ব্যালেন্সে প্রফিট যুক্ত হয়</span> এবং নির্ধারিত নিয়মে <span class="faq-h2">বিকাশ/নগদ/রকেট</span> বা অনুমোদিত মাধ্যমে উত্তোলন করা যায়।</p></div></div></div>
+<div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===(7)?-1:(7)"><span>একটি ডেলিভারি চার্জে একই ঠিকানায় একাধিক প্রোডাক্ট পাঠানো যাবে?</span><span class="faq-ic" :class="faqOpen===7?'open':''" x-text="faqOpen===7?'⌃':'⌄'">⌄</span></button><div class="faq-a" :class="faqOpen===7?'open':''"><div><p>হ্যাঁ, একই কাস্টমার ও ঠিকানার উপযুক্ত প্রোডাক্টগুলো একসাথে যুক্ত করলে <span class="faq-h1">একটি ডেলিভারি চার্জে</span> পাঠানো সম্ভব <span class="faq-h2">(ওজন/সাইজভেদে ব্যতিক্রম হতে পারে)</span>।</p></div></div></div>
+                </div></template>
+                <template x-if="faqList.length>0"><div class="faq-list">
+                  <template x-for="(f,i) in faqList" :key="i"><div class="faq-card"><button type="button" class="faq-q" @click="faqOpen=faqOpen===i?-1:i"><span x-text="f.q"></span><span class="faq-ic" :class="faqOpen===i?'open':''" x-text="faqOpen===i?'⌃':'⌄'"></span></button><div class="faq-a" :class="faqOpen===i?'open':''"><div><p style="white-space:pre-line" x-text="f.a"></p></div></div></div></template>
+                </div></template>
               </div>
             </template>
             <template x-if="pageKey!=='learning'&&pageKey!=='faq'&&pageKey!=='workvideo'">
@@ -9123,9 +9182,20 @@ get wdMethods(){const m=this._arr((this.rcfg.withdraw||{}).methods).map(x=>Strin
     if((m=u.match(/[?&]list=([\w-]+)/)))return 'https://www.youtube.com/embed/videoseries?list='+m[1];
     return '';
   },
+  learnNum(i){return String(i+1).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])},
+  learnTitle(v,i){return this.learnNum(i)+'. '+String((v&&v.title)||'ভিডিও').replace(/^\s*[০-৯0-9]+\s*[.)।]\s*/,'')},
+  learnThumb(v){const t=String((v&&v.thumb)||'');if(/^https:\/\/[^\s]+$/.test(t))return t;const m=String((v&&v.url)||'').match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/(?:shorts|embed)\/)([\w-]{11})/);return m?'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg':''},
   openVideo(v){
-    if(v.openIn==='app'){const e=this.videoEmbed(v.url);if(e){this.videoModal={open:true,src:e,title:v.title||''};return}}
-    this.openExt(v.url);
+    const u=String((v&&v.url)||'');if(!u)return;
+    if(v.openIn!=='app'){this.openExt(u);return}
+    const yt=this.videoEmbed(u);
+    const dr=(u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||[])[1];
+    const direct=/\.(mp4|webm|mov)(\?|#|$)/i.test(u)||/res\.cloudinary\.com\/[^\s]+\/video\//i.test(u);
+    if(yt){this.videoModal={open:true,src:yt,mp4:'',err:'',title:v.title||''};return}
+    if(dr){this.videoModal={open:true,src:'https://drive.google.com/file/d/'+dr+'/preview',mp4:'',err:'',title:v.title||''};return}
+    if(direct){this.videoModal={open:true,src:'',mp4:u,err:'',title:v.title||''};return}
+    this.showToast('এই ভিডিও লিংকটি অ্যাপে চালানো যাচ্ছে না — বাইরে খোলা হচ্ছে','error');
+    this.openExt(u);
   },
   // ঘোষণা পপআপ (B6)
   _checkRPop(){
