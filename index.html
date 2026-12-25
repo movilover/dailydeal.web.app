@@ -4982,22 +4982,16 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-dh"><button type="button" class="rx-dx rx-tap" @click="resellSidebarOpen=false" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
 <div class="rx-dp"><div class="rx-av" x-text="(reseller?.name||reseller?.shopName||'R').charAt(0).toUpperCase()"></div><div class="min-w-0"><h3 x-text="reseller?.name||reseller?.shopName"></h3><p x-text="resellSession"></p><span class="rx-vf"><i></i>ভেরিফাইড রিসেলার</span></div></div></div>
 <div class="rx-dn">
+<div class="rsl">
 <template x-for="m in resellSidebarMenu.filter(m=>m.action!=='exitToSite')" :key="m._id">
-<button type="button" @click="resellMenuClick(m)" class="sb-it" :class="{on:(m.action==='home'&&resellSubTab==='home')||(m.action==='referral'&&resellSubTab==='referral')}"><span class="sb-ic"><i :class="m.icon"></i></span><span class="sb-lb"><span x-text="m.label"></span><span x-show="m.action==='cart'" x-text="' '+(sellCart.length>0?sellCartCount:0)"></span></span><i class="fa-solid fa-chevron-right sb-ar" x-show="['টাকা উত্তোলন','সেলার ইনফরমেশন'].includes(m.label)"></i></button>
+<button type="button" @click="resellMenuClick(m)" class="rsl-it" :class="{on:(m.action==='home'&&resellSubTab==='home')||(m.action==='referral'&&resellSubTab==='referral')}"><span class="rsl-ic"><i :class="m.icon"></i></span><span class="rsl-lb"><span x-text="m.label"></span><span x-show="m.action==='cart'" x-text="' '+(sellCart.length>0?sellCartCount:0)"></span></span></button>
 </template>
 </div>
-<div class="rx-foot">
-  <button type="button" class="rx-logout" style="margin-bottom:8px" @click="resellSidebarOpen=false;resellMenuClick({action:'exitToSite'})" aria-label="ইউজার সাইটে ফিরে যান">
-    <span class="rx-lo-i"><i class="fa-solid fa-store"></i></span>
-    <span class="rx-lo-t">ইউজার সাইটে ফিরে যান</span>
-    <i class="fa-solid fa-chevron-right rx-lo-c"></i>
-  </button>
-  <button type="button" class="rx-logout" @click="resellLogout().then(()=>{if(!resellSession)resellSidebarOpen=false})" aria-label="লগআউট করুন">
-    <span class="rx-lo-i"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-    <span class="rx-lo-t">লগআউট</span>
-    <i class="fa-solid fa-chevron-right rx-lo-c"></i>
-  </button>
-  <p class="rx-ft">Daily Deal · রিসেলার প্যানেল</p>
+</div>
+<div class="rsl-foot">
+  <button type="button" class="rsl-it" @click="resellSidebarOpen=false;resellMenuClick({action:'exitToSite'})" aria-label="ইউজার সাইটে ফিরে যান"><span class="rsl-ic"><i class="fa-solid fa-store"></i></span><span class="rsl-lb">ইউজার সাইটে ফিরে যান</span></button>
+  <button type="button" class="rsl-it rsl-out" @click="resellLogout().then(()=>{if(!resellSession)resellSidebarOpen=false})" aria-label="লগআউট করুন"><span class="rsl-ic"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span class="rsl-lb">লগআউট</span></button>
+  <p class="rsl-tag">Daily Deal · রিসেলার প্যানেল</p>
 </div>
 </aside>
 </div>
@@ -7710,54 +7704,68 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <span class="pf-bd" :class="reseller?.status==='approved'?'ok':''"><i class="fa-solid fa-circle-check"></i> <span x-text="({approved:'অনুমোদিত রিসেলার',pending:'অনুমোদনের অপেক্ষায়'})[reseller?.status]||'রিসেলার'"></span></span></div>
             </div>
 
-            <div class="pf-card">
-              <p class="pf-ttl"><i class="fa-solid fa-id-card"></i> অ্যাকাউন্টের তথ্য</p>
-              <div class="pf-row"><span class="pf-ri"><i class="fa-solid fa-user"></i></span><div><p>ব্যক্তিগত নাম</p><b x-text="reseller?.name||'—'"></b></div></div>
-              <div class="pf-row"><span class="pf-ri"><i class="fa-solid fa-phone"></i></span><div class="flex-1 min-w-0"><p>মোবাইল নম্বর (লগইন)</p><b x-text="resellSession"></b></div><span class="pf-lock"><i class="fa-solid fa-lock"></i> লক</span></div>
-              <p class="lock-note" style="margin:2px 0 6px"><i class="fa-solid fa-lock"></i><span>এই লগইন নম্বরটি স্থায়ী — নিরাপত্তার জন্য কখনো পরিবর্তন করা যাবে না।</span></p>
-              <div class="pf-row" x-show="reseller?.email"><span class="pf-ri"><i class="fa-solid fa-envelope"></i></span><div class="min-w-0"><p>ইমেইল</p><b class="break-all" x-text="reseller?.email"></b></div></div>
-              <div class="pf-row" x-show="reseller?.myReferralCode"><span class="pf-ri"><i class="fa-solid fa-gift"></i></span><div><p>আমার রেফার কোড</p><b x-text="reseller?.myReferralCode"></b></div></div>
-              <div class="pf-row" x-show="reseller?.referredBy"><span class="pf-ri"><i class="fa-solid fa-user-plus"></i></span><div class="min-w-0"><p>যার রেফারে জয়েন</p><b class="break-all" x-text="reseller?.referredBy"></b></div></div>
-              <div class="pf-row" x-show="reseller?.createdAt"><span class="pf-ri"><i class="fa-solid fa-calendar-check"></i></span><div><p>অ্যাকাউন্ট খোলার তারিখ</p><b x-text="rsJoin(reseller?.createdAt)"></b></div></div>
-              <div class="pf-row" x-show="reseller?.district||reseller?.address"><span class="pf-ri"><i class="fa-solid fa-location-dot"></i></span><div class="min-w-0"><p>ঠিকানা</p><b x-text="[reseller?.address,reseller?.district].filter(Boolean).join(', ')"></b></div></div>
+            <div class="pf-card pfx-acc">
+              <div class="pfx-sec-h"><span class="pfx-sec-ic"><i class="fa-solid fa-id-card"></i></span><p class="pfx-sec-t">অ্যাকাউন্টের তথ্য</p></div>
+              <div class="pfx-tiles">
+                <div class="pfx-tile"><span class="pfx-ti pfx-c-violet"><i class="fa-solid fa-user"></i></span><p>ব্যক্তিগত নাম</p><b x-text="reseller?.name||'—'"></b></div>
+                <div class="pfx-tile"><span class="pfx-ti pfx-c-green"><i class="fa-solid fa-phone"></i></span><p>মোবাইল নম্বর (লগইন)</p><b x-text="resellSession"></b><span class="pf-lock"><i class="fa-solid fa-lock"></i> লক</span></div>
+                <div class="pfx-tile" x-show="reseller?.email"><span class="pfx-ti pfx-c-blue"><i class="fa-solid fa-envelope"></i></span><p>ইমেইল</p><b class="break-all" x-text="reseller?.email"></b></div>
+                <div class="pfx-tile" x-show="reseller?.myReferralCode"><span class="pfx-ti pfx-c-orange"><i class="fa-solid fa-gift"></i></span><p>আমার রেফার কোড</p><b x-text="reseller?.myReferralCode"></b></div>
+                <div class="pfx-tile" x-show="reseller?.referredBy"><span class="pfx-ti pfx-c-pink"><i class="fa-solid fa-user-plus"></i></span><p>যার রেফারে জয়েন</p><b class="break-all" x-text="reseller?.referredBy"></b></div>
+                <div class="pfx-tile" x-show="reseller?.createdAt"><span class="pfx-ti pfx-c-teal"><i class="fa-solid fa-calendar-check"></i></span><p>অ্যাকাউন্ট খোলার তারিখ</p><b x-text="rsJoin(reseller?.createdAt)"></b></div>
+                <div class="pfx-tile wide" x-show="reseller?.district||reseller?.address"><span class="pfx-ti pfx-c-red"><i class="fa-solid fa-location-dot"></i></span><p>ঠিকানা</p><b x-text="[reseller?.address,reseller?.district].filter(Boolean).join(', ')"></b></div>
+              </div>
+              <p class="lock-note" style="margin:10px 0 0"><i class="fa-solid fa-lock"></i><span>এই লগইন নম্বরটি স্থায়ী — নিরাপত্তার জন্য কখনো পরিবর্তন করা যাবে না।</span></p>
             </div>
 
-            <div class="pf-card space-y-4">
-              <p class="pf-ttl"><i class="fa-solid fa-pen-to-square"></i> তথ্য এডিট করুন</p>
-              <div>
-                <label class="dd-label">শপ বা পেইজ নাম *</label>
-                <p class="text-xs mb-1.5" style="color:var(--accent)">ইনভয়েসে আপনার এই নামটি উল্লেখ থাকবে।</p>
-                <input class="dd-input" x-model="resellProfileForm.shopName" placeholder="আপনার শপের নাম"/>
+            <div class="pf-card pfx-edit">
+              <div class="pfx-sec-h"><span class="pfx-sec-ic"><i class="fa-solid fa-pen-to-square"></i></span><div class="min-w-0"><p class="pfx-sec-t">তথ্য এডিট করুন</p><p class="pfx-sec-s">যে তথ্য বদলাতে চান তার পাশের <i class="fa-solid fa-pen"></i> আইকনে ট্যাপ করুন</p></div></div>
+
+              <div class="pfx-fld" :class="rsEd.shopName?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">শপ বা পেইজ নাম *</label><button type="button" class="pfx-pen" :class="rsEd.shopName?'on':''" @click="rsEdToggle('shopName','pfShop')" aria-label="শপ বা পেইজ নাম এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <p class="pfx-tip" style="color:var(--accent)">ইনভয়েসে আপনার এই নামটি উল্লেখ থাকবে।</p>
+                <input x-ref="pfShop" class="dd-input" :disabled="!rsEd.shopName" x-model="resellProfileForm.shopName" placeholder="আপনার শপের নাম"/>
               </div>
-              <div>
-                <label class="dd-label">সাপোর্ট নাম্বার</label>
-                <p class="text-xs mb-1.5" style="color:var(--fg3)">আপনার সাপোর্ট নাম্বার — যেটায় সবসময় আপনাকে পাওয়া যাবে।</p>
-                <input class="dd-input" x-model="resellProfileForm.supportNumber" placeholder="০১XXXXXXXXX"/>
+
+              <div class="pfx-fld" :class="rsEd.supportNumber?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">সাপোর্ট নাম্বার</label><button type="button" class="pfx-pen" :class="rsEd.supportNumber?'on':''" @click="rsEdToggle('supportNumber','pfSup')" aria-label="সাপোর্ট নাম্বার এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <p class="pfx-tip">আপনার সাপোর্ট নাম্বার — যেটায় সবসময় আপনাকে পাওয়া যাবে।</p>
+                <input x-ref="pfSup" class="dd-input" :disabled="!rsEd.supportNumber" x-model="resellProfileForm.supportNumber" placeholder="০১XXXXXXXXX"/>
               </div>
-              <div>
-                <label class="dd-label">সাপোর্ট নাম্বার ইনভয়েসে দেখাবেন? *</label>
-                <p class="text-xs mb-1.5" style="color:var(--fg3)">হ্যাঁ দিলে সাপোর্ট নাম্বারটি ইনভয়েসে বিকল্প নাম্বার হিসেবে দেখানো হবে।</p>
-                <select class="dd-input cursor-pointer" x-model="resellProfileForm.showSupportOnInvoice"><option value="হ্যাঁ">হ্যাঁ</option><option value="না">না</option></select>
+
+              <div class="pfx-fld" :class="rsEd.showSupportOnInvoice?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">সাপোর্ট নাম্বার ইনভয়েসে দেখাবেন? *</label><button type="button" class="pfx-pen" :class="rsEd.showSupportOnInvoice?'on':''" @click="rsEdToggle('showSupportOnInvoice','pfInv')" aria-label="ইনভয়েস সেটিং এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <p class="pfx-tip">হ্যাঁ দিলে সাপোর্ট নাম্বারটি ইনভয়েসে বিকল্প নাম্বার হিসেবে দেখানো হবে।</p>
+                <select x-ref="pfInv" class="dd-input cursor-pointer" :disabled="!rsEd.showSupportOnInvoice" x-model="resellProfileForm.showSupportOnInvoice"><option value="হ্যাঁ">হ্যাঁ</option><option value="না">না</option></select>
               </div>
-              <div><label class="dd-label">ইমেইল / জিমেইল আইডি (অপশনাল)</label><input class="dd-input" type="email" x-model="resellProfileForm.email" placeholder="yourname@gmail.com"/></div>
-              <div>
-                <label class="dd-label">জেলা *</label>
-                <select class="dd-input cursor-pointer" x-model="resellProfileForm.district"><option value="">— জেলা বেছে নিন —</option><template x-for="d in Object.values(bdLoc).flat()" :key="d"><option :value="d" x-text="d"></option></template></select>
+
+              <div class="pfx-fld" :class="rsEd.email?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">ইমেইল / জিমেইল আইডি (অপশনাল)</label><button type="button" class="pfx-pen" :class="rsEd.email?'on':''" @click="rsEdToggle('email','pfMail')" aria-label="ইমেইল এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <input x-ref="pfMail" class="dd-input" type="email" :disabled="!rsEd.email" x-model="resellProfileForm.email" placeholder="yourname@gmail.com"/>
               </div>
-              <div><label class="dd-label">ঠিকানা *</label><textarea class="dd-input resize-none" rows="3" x-model="resellProfileForm.address" placeholder="আপনার ঠিকানা লিখুন"></textarea></div>
-              <button @click="saveResellerProfile()" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-check mr-2"></i>পরিবর্তন করুন</button>
+
+              <div class="pfx-fld" :class="rsEd.district?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">জেলা *</label><button type="button" class="pfx-pen" :class="rsEd.district?'on':''" @click="rsEdToggle('district','pfDist')" aria-label="জেলা এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <select x-ref="pfDist" class="dd-input cursor-pointer" :disabled="!rsEd.district" x-model="resellProfileForm.district"><option value="">— জেলা বেছে নিন —</option><template x-for="d in Object.values(bdLoc).flat()" :key="d"><option :value="d" x-text="d"></option></template></select>
+              </div>
+
+              <div class="pfx-fld" :class="rsEd.address?'is-edit':''">
+                <div class="pfx-fh"><label class="dd-label">ঠিকানা *</label><button type="button" class="pfx-pen" :class="rsEd.address?'on':''" @click="rsEdToggle('address','pfAddr')" aria-label="ঠিকানা এডিট"><i class="fa-solid fa-pen"></i></button></div>
+                <textarea x-ref="pfAddr" class="dd-input resize-none" rows="3" :disabled="!rsEd.address" x-model="resellProfileForm.address" placeholder="আপনার ঠিকানা লিখুন"></textarea>
+              </div>
+
+              <button type="button" class="pfx-save" :class="rsProfileDirty()?'is-dirty':''" @click="saveResellerProfile()"><i class="fa-solid" :class="rsProfileDirty()?'fa-bolt':'fa-check'"></i><span>পরিবর্তন করুন</span></button>
+              <p class="pfx-tip" x-show="rsProfileDirty()" style="text-align:center;margin:8px 0 0;color:#EA580C;font-weight:700">নতুন তথ্য পাওয়া গেছে — পরিবর্তন করুন চাপলে সেভ হবে</p>
             </div>
 
-            <div class="pf-card space-y-3" id="rs-pin-form">
-              <p class="pf-ttl"><i class="fa-solid fa-key"></i> পিন পরিবর্তন</p>
-              <p class="text-xs" style="color:var(--fg3)">কমপক্ষে ৬ ডিজিটের পিন দিন (শুধু সংখ্যা)। 000000, 123456 এর মতো সহজ পিন চলবে না।</p>
-              <div><label class="dd-label">বর্তমান পিন</label><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.old" autocomplete="current-password"/></div>
-              <div><label class="dd-label">নতুন পিন</label><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.nw" autocomplete="new-password"/></div>
-              <div><label class="dd-label">নতুন পিন আবার লিখুন</label><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.cf" autocomplete="new-password" @keydown.enter="resellChangePin()"/></div>
-              <p class="text-xs font-semibold" style="color:#DC2626" x-show="resellPinForm.err" x-text="resellPinForm.err"></p>
-              <button type="button" @click="resellChangePin()" :disabled="resellPinForm.busy" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid mr-2" :class="resellPinForm.busy?'fa-spinner fa-spin':'fa-check'"></i>পিন বদলান</button>
-            </div>
-          </div>
+            <div class="pf-card pfx-pin" id="rs-pin-form">
+              <div class="pfx-sec-h"><span class="pfx-sec-ic pfx-sec-red"><i class="fa-solid fa-key"></i></span><div class="min-w-0"><p class="pfx-sec-t">পিন পরিবর্তন</p><p class="pfx-sec-s">কমপক্ষে ৬ ডিজিটের পিন (শুধু সংখ্যা)। 000000, 123456 এর মতো সহজ পিন চলবে না।</p></div></div>
+              <div class="pfx-pin-f"><label class="dd-label">বর্তমান পিন</label><div class="pfx-in"><i class="fa-solid fa-lock"></i><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.old" autocomplete="current-password"/></div></div>
+              <div class="pfx-pin-f"><label class="dd-label">নতুন পিন</label><div class="pfx-in"><i class="fa-solid fa-key"></i><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.nw" autocomplete="new-password"/></div></div>
+              <div class="pfx-pin-f"><label class="dd-label">নতুন পিন আবার লিখুন</label><div class="pfx-in"><i class="fa-solid fa-check"></i><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.cf" autocomplete="new-password" @keydown.enter="resellChangePin()"/></div></div>
+              <p class="pfx-err" x-show="resellPinForm.err" x-text="resellPinForm.err"></p>
+              <button type="button" class="pfx-btn" @click="resellChangePin()" :disabled="resellPinForm.busy"><i class="fa-solid" :class="resellPinForm.busy?'fa-spinner fa-spin':'fa-shield-halved'"></i>পিন বদলান</button>
+            </div>          </div>
         </template>
 
         <!-- ══ SUPPORT TICKET (matches shopbasebd's support page) ══ -->
@@ -8991,7 +8999,7 @@ function App(){return{
   lightbox:'',
   processingOrder:false,
   acctRec:{open:false,step:1,email:'',pw:'',loading:false,error:'',cool:0},
-  resellProfileForm:{shopName:'',supportNumber:'',showSupportOnInvoice:'হ্যাঁ',email:'',district:'',address:''},
+  resellProfileForm:{shopName:'',supportNumber:'',showSupportOnInvoice:'হ্যাঁ',email:'',district:'',address:''},rsEd:{},
   resellApply:{name:'',shopName:'',referralCode:'',agree:false},
   resellShopNameInput:'',
   sellCart:[],sellPlacing:false,sellAdded:false,sellLastName:'',sellStep:'order',sellProofUp:false,sellProofPct:0,firstNoticeOpen:false,rdOk:{open:false,o:null},
@@ -11654,6 +11662,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     try{await window.$db.saveResellerApp(this.resellSession,{shopName:this.resellShopNameInput.trim()});this.showToast('শপের নাম সেভ হয়েছে! ✅','success')}
     catch{this.showToast('ব্যর্থ!','error')}
   },
+  rsProfileDirty(){const f=this.resellProfileForm,r=this.reseller||{},n=v=>String(v==null?'':v).trim();return n(f.shopName)!==n(r.shopName||r.name)||n(f.supportNumber)!==n(r.supportNumber||this.resellSession)||n(f.showSupportOnInvoice)!==n(r.showSupportOnInvoice||'হ্যাঁ')||n(f.email)!==n(r.email)||n(f.district)!==n(r.district)||n(f.address)!==n(r.address)},
+  rsEdToggle(k,ref){this.rsEd[k]=!this.rsEd[k];if(this.rsEd[k])this.$nextTick(()=>{const el=this.$refs[ref];if(el)el.focus()})},
   async saveResellerProfile(){
     const f=this.resellProfileForm;
     if(!f.shopName.trim())return this.showToast('শপ বা পেইজ নাম লিখুন!','error');
@@ -11666,6 +11676,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
         district:f.district,address:f.address.trim(),
       });
       this.resellShopNameInput=f.shopName.trim();
+      this.rsEd={};
       this.showToast('প্রোফাইল আপডেট হয়েছে! ✅','success');
     }catch{this.showToast('ব্যর্থ!','error')}
   },
@@ -16052,6 +16063,70 @@ html[data-dd-app] .rxapk{display:none!important}
 .rx .rx-rs .rx-k4 .rx-ic{flex:none;width:26px;height:26px;border-radius:9px;font-size:12px;margin:0}
 .rx .rx-rs .rx-k4 span.t{display:-webkit-box;min-height:0;width:100%;text-align:center;font-size:9.5px;line-height:1.2;margin:0}
 @media(max-width:359px){.rx .rx-rs .rx-k4{gap:4px}.rx .rx-rs .rx-k4 button{height:56px}}
+
+/* ═══ v11: রিসেলার সাইডবার গ্রিড + প্রোফাইল কার্ড / এডিট পেনসিল / গ্লো "পরিবর্তন" বাটন + PIN (শুধু CSS) ═══ */
+.rx-dr .rx-dn{display:block;padding:14px 12px 12px;background:#F8FAFC;overflow-y:auto}
+
+.pfx-sec-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pfx-sec-ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:15px;flex:none;background:linear-gradient(135deg,#F97316,#EA580C);box-shadow:0 8px 16px -10px rgba(234,88,12,.9)}
+.pfx-sec-ic.pfx-sec-red{background:linear-gradient(135deg,#F87171,#DC2626);box-shadow:0 8px 16px -10px rgba(220,38,38,.9)}
+.pfx-sec-t{font-size:15px;font-weight:800;color:var(--fg);margin:0;line-height:1.2}
+.pfx-sec-s{font-size:11.5px;color:var(--fg3);margin:3px 0 0;line-height:1.5}
+.pfx-sec-s i{color:#EA580C}
+
+.pfx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pfx-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);min-width:0}
+.pfx-tile.wide{grid-column:1/-1}
+.pfx-tile p{font-size:11px;color:var(--fg3);margin:0;line-height:1.3}
+.pfx-tile b{display:block;max-width:100%;font-size:13.5px;font-weight:700;color:var(--fg);line-height:1.35;word-break:break-word;min-width:0}
+.pfx-ti{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:14px;color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}
+.pfx-c-violet{background:linear-gradient(135deg,#8B5CF6,#6D28D9)}
+.pfx-c-green{background:linear-gradient(135deg,#34D399,#059669)}
+.pfx-c-blue{background:linear-gradient(135deg,#60A5FA,#2563EB)}
+.pfx-c-orange{background:linear-gradient(135deg,#FB923C,#EA580C)}
+.pfx-c-pink{background:linear-gradient(135deg,#F472B6,#DB2777)}
+.pfx-c-teal{background:linear-gradient(135deg,#2DD4BF,#0D9488)}
+.pfx-c-red{background:linear-gradient(135deg,#F87171,#DC2626)}
+
+.pfx-fld{padding:12px;border-radius:16px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;transition:border-color .2s,box-shadow .2s,background .2s}
+.pfx-fld.is-edit{border-color:#F97316;background:#FFFBF5;box-shadow:0 0 0 3px rgba(249,115,22,.14)}
+.pfx-fh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.pfx-fh .dd-label{margin:0}
+.pfx-tip{font-size:11.5px;color:var(--fg3);margin:0 0 8px;line-height:1.5}
+.pfx-pen{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+.pfx-pen:active{transform:scale(.92)}
+.pfx-pen.on{background:#EA580C;color:#fff;border-color:#EA580C}
+.pfx-fld .dd-input:disabled{opacity:.72;cursor:not-allowed}
+
+.pfx-save{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-radius:16px;font-size:15px;font-weight:800;background:#E5E7EB;color:#6B7280;border:1px solid #D1D5DB;cursor:pointer;transition:background .3s,color .3s,transform .15s}
+.pfx-save:active{transform:scale(.98)}
+.pfx-save.is-dirty{background:linear-gradient(135deg,#FB923C,#DC2626);color:#fff;border-color:transparent;animation:pfxGlow 1.6s ease-in-out infinite}
+@keyframes pfxGlow{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.5),0 10px 22px -10px rgba(234,88,12,.8)}50%{box-shadow:0 0 0 9px rgba(234,88,12,0),0 16px 30px -8px rgba(234,88,12,.95)}}
+
+.pfx-pin-f{margin-bottom:10px}
+.pfx-in{position:relative}
+.pfx-in>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--fg3);font-size:13px;pointer-events:none}
+.pfx-in .dd-input{padding-left:40px}
+.pfx-err{font-size:12px;font-weight:700;color:#DC2626;margin:0 0 8px}
+.pfx-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:16px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#27272A,#18181B);box-shadow:0 10px 22px -12px rgba(24,24,27,.8);cursor:pointer;transition:transform .15s}
+.pfx-btn:active{transform:scale(.98)}
+.pfx-btn:disabled{opacity:.6}
+.pfx-fld .dd-input,.pfx-in .dd-input{box-sizing:border-box;width:100%}
+@media (prefers-reduced-motion:reduce){.pfx-save.is-dirty{animation:none}}
+/* ═══ v12: রিসেলার সাইডবার — ShopBase BD-এর মতো একটানা লিস্ট (আইকন বক্স + পাতলা ডিভাইডার) ═══ */
+.rx-dr .rx-dn{display:block;padding:4px 0 0;background:#fff;overflow-y:auto}
+.rx-dr .rsl{display:flex;flex-direction:column;background:#fff}
+.rx-dr .rsl-it{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:7px 16px;border-bottom:1px solid #EEF0F3;text-align:left;background:#fff;color:#1F2937;transition:background .15s ease}
+.rx-dr .rsl-it:active{background:#F9FAFB}
+.rx-dr .rsl-it.on{background:#FFF4ED;color:#EA580C}
+.rx-dr .rsl-ic{width:36px;height:36px;border-radius:10px;background:#F3F4F6;color:#EA580C;display:grid;place-items:center;font-size:16px;flex:none}
+.rx-dr .rsl-it.on .rsl-ic{background:#FFE4D2}
+.rx-dr .rsl-lb{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:1.3}
+.rx-dr .rsl-it.on .rsl-lb{font-weight:700}
+.rx-dr .rsl-foot{background:#fff;border-top:1px solid #EEF0F3;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.rx-dr .rsl-it.rsl-out,.rx-dr .rsl-it.rsl-out .rsl-lb{color:#DC2626}
+.rx-dr .rsl-it.rsl-out .rsl-ic{background:#FEE2E2;color:#DC2626}
+.rx-dr .rsl-tag{font-size:11px;color:#9CA3AF;text-align:center;padding:10px 16px 6px;margin:0}
 </style>
 </body>
 </html>
