@@ -421,6 +421,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   listenWalletTx:(cb)=>onValue(ref(db,'walletTx'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   // ══ Support Tickets (NEW) ══
   pushSupportTicket:async(data)=>{const r=push(ref(db,'supportTickets'));await set(r,data);return r.key},
+  replySupportTicket:async(key,data)=>{await set(ref(db,'supportTickets/'+key+'/custReply'),data)},
   listenSupportTickets:(cb)=>onValue(ref(db,'supportTickets'),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},{onlyOnce:false}),
   // ══ Deposit requests (NEW) ══
   pushDeposit:async(data,key)=>{const r=key?ref(db,'deposits/'+key):push(ref(db,'deposits'));await set(r,data);return r.key},
@@ -7802,7 +7803,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
                 <select class="dd-input cursor-pointer" x-model="supportForm.orderId"><option value="">Select one</option><template x-for="o in myResellOrders" :key="o.id"><option :value="o.id" x-text="'অর্ডার আইডি: '+o.id+' — '+o.customerName"></option></template></select>
               </div>
               <div><label class="dd-label">মেসেজ লিখুন *</label><textarea class="dd-input resize-none" rows="4" x-model="supportForm.message" placeholder="সমস্যাটি সংক্ষেপে লিখুন..."></textarea></div>
-              <button @click="submitSupportTicket()" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-paper-plane mr-2"></i>সাবমিট করুন</button>
+              <button type="button" @click="submitSupportTicket()" :disabled="supportBusy" class="btn-primary w-full" style="justify-content:center" :style="supportBusy?'opacity:.6;cursor:wait':''"><i class="fa-solid fa-paper-plane mr-2"></i><span x-text="supportBusy?'পাঠানো হচ্ছে…':'সাবমিট করুন'"></span></button>
             </div>
             <div>
               <p class="text-xs font-bold uppercase tracking-widest mb-2 px-1" style="color:var(--fg3)">সাপোর্ট টিকেট হিস্ট্রি</p>
@@ -7810,12 +7811,40 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="space-y-2">
                 <template x-for="t in myTickets" :key="t.fbKey">
                   <div class="dd-card p-3">
-                    <div class="flex items-center justify-between mb-1"><p class="text-xs font-bold" style="color:var(--fg)">অর্ডার আইডি: <span x-text="t.orderId"></span></p><span class="text-xs font-bold px-2 py-0.5 rounded-full" :style="t.status==='pending'?'background:#FFF7ED;color:#C2410C':t.status==='resolved'?'background:#F0FDF4;color:#15803D':'background:#F3F4F6;color:#6B7280'" x-text="t.status==='pending'?'Pending':t.status==='resolved'?'Resolved':'Cancelled'"></span></div>
+                    <div class="flex items-center justify-between mb-1"><p class="text-xs font-bold" style="color:var(--fg)">অর্ডার আইডি: <span x-text="t.orderId"></span></p><span class="text-xs font-bold px-2 py-0.5 rounded-full" :style="t.status==='processing'?'background:#EFF6FF;color:#1D4ED8':(t.status==='delivered'||t.status==='resolved')?'background:#F0FDF4;color:#15803D':t.status==='cancelled'?'background:#F3F4F6;color:#6B7280':'background:#FFF7ED;color:#C2410C'" x-text="t.status==='processing'?'Processing':(t.status==='delivered'||t.status==='resolved')?'কমপ্লিট':t.status==='cancelled'?'Cancelled':'Pending'"></span></div>
                     <p class="text-xs" style="color:var(--fg2)" x-text="t.message"></p>
                     <p class="text-xs mt-1" style="color:var(--fg3)" x-text="new Date(t.timestamp).toLocaleDateString('bn-BD')"></p>
+                    <div x-show="t.adminReply" class="mt-2 rounded-lg p-2.5" style="background:#EFF6FF"><p class="text-xs font-bold mb-0.5" style="color:#1D4ED8">অ্যাডমিন রিপ্লাই</p><p class="text-xs whitespace-pre-line" style="color:var(--fg2)" x-text="t.adminReply"></p></div>
+                    <div x-show="t.custReply" class="mt-2 rounded-lg p-2.5" style="background:#F9FAFB"><p class="text-xs font-bold mb-0.5" style="color:var(--fg3)">আপনার উত্তর</p><p class="text-xs whitespace-pre-line" style="color:var(--fg2)" x-text="t.custReply&&t.custReply.text"></p></div>
+                    <div x-show="t.adminReply&&!t.custReply&&t.status!=='cancelled'" class="mt-2 space-y-2">
+                      <textarea class="dd-input resize-none" rows="2" maxlength="1000" x-model="supportReply[t.fbKey]" placeholder="উত্তর লিখুন (একবারই পাঠানো যাবে)"></textarea>
+                      <button type="button" @click="submitCustReply(t)" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-reply mr-2"></i>উত্তর পাঠান</button>
+                    </div>
                   </div>
                 </template>
               </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- ══ স্টকআউট প্রোডাক্ট (API পণ্য যার স্টক শেষ) ══ -->
+        <template x-if="resellSubTab==='stockout'">
+          <div class="space-y-3">
+            <div class="dd-card p-4">
+              <p class="font-bold text-sm flex items-center gap-2 mb-1" style="color:var(--fg)"><i class="fa-solid fa-ban" style="color:#B91C1C"></i>স্টকআউট প্রোডাক্ট</p>
+              <p class="text-xs leading-relaxed" style="color:var(--fg2)">যেসব API পণ্যের স্টক এখন শেষ, সেগুলো এখানে দেখানো হচ্ছে। স্টক ফিরে এলে পণ্যটি আবার মূল তালিকায় ফিরে যাবে।</p>
+            </div>
+            <div x-show="bdOutProds.length===0" class="text-center py-10" style="color:var(--fg3)"><i class="fa-solid fa-box-open text-3xl mb-2 opacity-30"></i><p class="text-xs">এখন কোনো পণ্যের স্টক শেষ নেই</p></div>
+            <div class="grid grid-cols-2 gap-3" x-show="bdOutProds.length>0">
+              <template x-for="p in bdOutProds" :key="p.fbKey||p.id">
+                <div class="product-card">
+                  <div class="prod-img-wrap"><img :src="((p.images&&p.images[0])||p.img)?optImg((p.images&&p.images[0])||p.img,300):DD_PH" alt="" style="filter:grayscale(.7);opacity:.7"/><div class="prod-badge" style="background:#B91C1C;color:#fff">স্টক আউট</div></div>
+                  <div class="p-2.5">
+                    <p class="text-xs font-semibold leading-snug mb-1.5" style="color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.2rem" x-text="p.name"></p>
+                    <span class="price-current" x-text="'৳'+Number(p.price||0).toLocaleString()"></span>
+                  </div>
+                </div>
+              </template>
             </div>
           </div>
         </template>
@@ -8266,10 +8295,22 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="space-y-2">
                 <p class="text-xs font-bold uppercase tracking-widest px-1" style="color:var(--fg3)">Daily Pay ব্যালেন্স স্টেটমেন্ট</p>
                 <div x-show="dpStatement.length===0" class="text-center py-10" style="color:var(--fg3)"><p class="text-xs">কোনো লেনদেন নেই</p></div>
-                <template x-for="x in dpStatement" :key="x.k"><div class="dd-card p-3 flex items-center justify-between gap-2">
-                  <div class="min-w-0"><p class="text-sm font-bold" x-text="x.title"></p><p class="text-xs" style="color:var(--fg3)" x-text="x.status+' · '+(x.at?new Date(x.at).toLocaleString('bn-BD'):'')"></p></div>
-                  <div class="text-right flex-shrink-0"><p class="font-mono text-sm font-bold" :style="Number(x.amount)<0?'color:#B91C1C':'color:#15803D'" x-text="(Number(x.amount)>0?'+':'')+'৳'+x.amount"></p><p class="text-xs" style="color:#15803D" x-show="x.comm>0" x-text="'+৳'+x.comm+' কমিশন'"></p></div>
-                </div></template>
+                <div class="dd-card p-3 flex items-center justify-between" x-show="dpStatement.length>0"><span class="text-xs font-bold" style="color:var(--fg3)">বর্তমান ব্যালেন্স</span><span class="font-mono text-sm font-bold" style="color:var(--fg)" x-text="'৳'+dpBal.toFixed(2)"></span></div>
+                <div class="dd-card overflow-hidden" x-show="dpStatement.length>0">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs" style="border-collapse:collapse;min-width:300px">
+                      <thead><tr style="color:var(--fg3);border-bottom:1px solid var(--border)"><th class="text-left p-2.5 font-bold whitespace-nowrap">তারিখ</th><th class="text-left p-2.5 font-bold">ট্রানজেকশন ডিটেইলস</th><th class="text-right p-2.5 font-bold whitespace-nowrap">টাকা</th><th class="text-right p-2.5 font-bold whitespace-nowrap">ব্যালেন্স</th></tr></thead>
+                      <tbody>
+                        <template x-for="x in dpStatement" :key="x.k"><tr style="border-bottom:1px solid var(--border)">
+                          <td class="p-2.5 whitespace-nowrap align-top" style="color:var(--fg3)" x-text="x.dt"></td>
+                          <td class="p-2.5 align-top" style="color:var(--fg)"><p class="font-semibold" x-text="x.title"></p><p style="color:var(--fg3)" x-text="x.status"></p></td>
+                          <td class="p-2.5 text-right align-top font-mono font-bold whitespace-nowrap" :style="x.dc?'color:#B91C1C':'color:#15803D'" x-text="x.amt"></td>
+                          <td class="p-2.5 text-right align-top font-mono whitespace-nowrap" style="color:var(--fg)" x-text="x.bal"></td>
+                        </tr></template>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </template>
             <template x-if="rechargeTab==='report'">
@@ -8888,7 +8929,7 @@ function App(){return{
   sectionCatFilters:{},
   placing:false,_stepTxt:'',loading:true,_ready:false,_stg:{},_gNk:null,
   activeTheme:'light',
-  fbProducts:[],bdProds:[],bdErr:'',_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
+  fbProducts:[],bdProds:[],bdOutProds:[],bdErr:'',_bdFor:'',myOrders:[],fbCategories:[],fbSections:[],notifications:[],unreadNotifs:0,
   confirmDlg:{open:false,tone:'danger',icon:'fa-solid fa-triangle-exclamation',title:'',msg:'',yesText:'নিশ্চিত',noText:'না',yesIcon:'fa-solid fa-check'},
   fxHold:0,badgePop:false,cartBump:false,
   myWallet:{balance:0},walletTx:[],custWdList:[],custWdPolicy:{min:100,max:50000,maxPending:3,fee:{mobile:5,bank:0},bankMin:5000},
@@ -8959,7 +9000,7 @@ function App(){return{
   resellPostFilter:'all',resellSearchQuery:'',fbResellerMessages:[],resellMsgOpen:null,bonusTick:0,descLangOpen:null,balPop:{open:false,need:0,have:0,short:0},
   resellSidebarOpen:false,rxTab:'tools',
   resellOrdersSubTab:'list',rsTeam:{loading:false,err:'',gens:[[],[],[]],at:0,upd:0,has:false},rsTeamGen:0,rsTeamSel:'',rsTeamQ:'',resellOrderStatusF:'সব',resellOrderSearch:'',
-  supportForm:{orderId:'',message:''},fbSupportTickets:[],
+  supportForm:{orderId:'',message:''},supportReply:{},supportBusy:false,fbSupportTickets:[],
   depositForm:{amount:'',method:'',trxId:'',proof:''},depProofUp:false,depProofPct:0,fbDeposits:[],withdrawTab:'withdraw',
   fbWalletTx:[],rsIncLoading:false,refCopied:false,walletHistOpen:false,lastSeenTxCount:0,stmtQ:'',stmtTab:'reseller',
   comingSoon:{open:false,label:''},
@@ -9057,7 +9098,7 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
     {label:'সকল প্রোডাক্ট',icon:'fa-solid fa-folder',action:'allproducts'},
     {label:'প্রোডাক্টের ভিডিও',icon:'fa-solid fa-video',action:'soon'},
     {label:'ফেভরিট প্রোডাক্ট',icon:'fa-solid fa-heart',action:'soon'},
-    {label:'স্টকআউট প্রোডাক্ট',icon:'fa-solid fa-ban',action:'soon'},
+    {label:'স্টকআউট প্রোডাক্ট',icon:'fa-solid fa-ban',action:'stockout'},
     {label:'অর্ডার লিস্ট',icon:'fa-solid fa-list',action:'orders'},
     {label:'অ্যাক্টিভ অর্ডার',icon:'fa-solid fa-box',action:'activeorders'},
     {label:'কার্ট লিস্ট',icon:'fa-solid fa-basket-shopping',action:'cart'},
@@ -10244,10 +10285,12 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
   async _loadBdProducts(){const ph=this.resellSession;if(!ph||this.resellStatus!=='approved'||this._bdFor===ph)return;this._bdFor=ph;
     try{try{await window.$auth.authReady}catch(e){}const rr=await window.$db.getBd();this.bdErr=rr.err||'';const v=rr.v;
       if(rr.err){console.warn('[BD] bdProducts লোড হয়নি:',rr.err);this._bdFor='';return}
-      if(v===null||typeof v!=='object'){this._bdFor='';if(v===null)this.bdProds=[];return}
-      const arr=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false&&p.supplierInStock!==false&&Number(p.stock)!==0);
-      const _sig=JSON.stringify(v);if(this.resellSession===ph&&_sig!==this._bdSig){this._bdSig=_sig;this.bdProds=this._normProds(arr)}if(!this._bdTimer)this._bdTimer=setInterval(()=>{if(document.visibilityState==='visible'&&this.resellStatus==='approved'){this._bdFor='';this._loadBdProducts()}},180000)}catch(e){this._bdFor=''}},
-  _dropBd(){this.bdProds=[];this._bdFor='';if(this._bdTimer){clearInterval(this._bdTimer);this._bdTimer=0}},
+      if(v===null||typeof v!=='object'){this._bdFor='';if(v===null){this.bdProds=[];this.bdOutProds=[]}return}
+      const bdEntries=Object.entries(v).map(([k,p])=>p&&typeof p==='object'?({...p,fbKey:k,id:p.id||k}):null).filter(p=>p&&p.product_source==='bangladesh_api'&&p.reseller_only===true&&!p.intl&&p.active!==false);
+      const arr=bdEntries.filter(p=>p.supplierInStock!==false&&Number(p.stock)!==0);
+      const outArr=bdEntries.filter(p=>p.supplierInStock===false||Number(p.stock)===0);
+      const _sig=JSON.stringify(v);if(this.resellSession===ph&&_sig!==this._bdSig){this._bdSig=_sig;this.bdProds=this._normProds(arr);this.bdOutProds=this._normProds(outArr)}if(!this._bdTimer)this._bdTimer=setInterval(()=>{if(document.visibilityState==='visible'&&this.resellStatus==='approved'){this._bdFor='';this._loadBdProducts()}},180000)}catch(e){this._bdFor=''}},
+  _dropBd(){this.bdProds=[];this.bdOutProds=[];this._bdFor='';if(this._bdTimer){clearInterval(this._bdTimer);this._bdTimer=0}},
   _mergeProds(list){if(!list||!list.length)return;const m=new Map((this.fbProducts||[]).map(p=>[p.fbKey,p]));list.forEach(p=>m.set(p.fbKey,p));this.fbProducts=[...m.values()].sort((a,b)=>this._ts(b)-this._ts(a))},
   /* লগইন/রেজিস্ট্রেশনের আগে ফায়ারবেস তৈরি হওয়া পর্যন্ত ধৈর্য ধরে অপেক্ষা (ধীর নেটওয়ার্কে সরাসরি এরর না দেখিয়ে) */
   async _needFb(ms){
@@ -11681,15 +11724,32 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     }catch{this.showToast('ব্যর্থ!','error')}
   },
   openComingSoon(label){this.comingSoon={open:true,label}},
+  // প্রোফাইলের "ঠিকানা" রো: ঠিকানা থাকলে — বদলাতে চেকআউটে নতুন ঠিকানা দিতে বলা (আগে এই ফাংশন ছিল না, ReferenceError হতো)
+  confirmEditAddress(){this.activeTab='orders';this.showToast('ঠিকানা বদলাতে নতুন অর্ডারের চেকআউটে ঠিকানা দিন','success')},
   openWalletHistory(){this.stmtTab=this.reseller?'reseller':'customer';this.walletHistOpen=true;this.lastSeenTxCount=this.myWalletTx.filter(t=>t.type!=='withdrawal'&&t.wallet!=='referral').length;localStorage.setItem('dd_last_seen_tx',this.lastSeenTxCount)},
+  async submitCustReply(t){
+    const txt=String((this.supportReply||{})[t.fbKey]||'').trim();
+    if(!txt)return this.showToast('উত্তর লিখুন!','error');
+    if(t.custReply)return this.showToast('এই মেসেজে আপনি একবারই উত্তর দিতে পারেন','error');
+    if(!t.adminReply)return this.showToast('অ্যাডমিনের উত্তরের পরে আপনি উত্তর দিতে পারবেন','error');
+    try{
+      await window.$db.replySupportTicket(t.fbKey,{text:txt.slice(0,1000),at:Date.now()});
+      this.supportReply[t.fbKey]='';
+      this.showToast('উত্তর পাঠানো হয়েছে ✅','success');
+    }catch(e){this.showToast('ব্যর্থ! আবার চেষ্টা করুন','error')}
+  },
   async submitSupportTicket(){
     if(!this.supportForm.orderId)return this.showToast('অর্ডার আইডি বেছে নিন!','error');
     if(!this.supportForm.message.trim())return this.showToast('মেসেজ লিখুন!','error');
+    if(this.supportBusy)return;
+    this.supportBusy=true;
+    const T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
     try{
-      await window.$db.pushSupportTicket({resellerPhone:this.resellSession,orderId:this.supportForm.orderId,message:this.supportForm.message.trim(),status:'pending',timestamp:Date.now()});
+      await T(window.$db.pushSupportTicket({resellerPhone:this.resellSession,orderId:this.supportForm.orderId,message:this.supportForm.message.trim(),status:'pending',timestamp:Date.now()}));
       this.supportForm={orderId:'',message:''};
       this.showToast('সাপোর্ট টিকেট জমা হয়েছে! ✅','success');
-    }catch{this.showToast('ব্যর্থ!','error')}
+    }catch(e){this.showToast(e&&e.message==='timeout'?'নেটওয়ার্ক ধীর — ইন্টারনেট চেক করে আবার চেষ্টা করুন':'ব্যর্থ! আবার চেষ্টা করুন','error')}
+    finally{this.supportBusy=false}
   },
   async depProofPick(e){const f=e.target.files&&e.target.files[0];if(!f)return;this.depProofUp=true;this.depProofPct=0;
     try{const cn=this.settings&&this.settings.cloudinaryCloudName,up=this.settings&&this.settings.cloudinaryUploadPreset;this.depositForm.proof=await this._cloudinary(f,cn,up,x=>{this.depProofPct=x})}
@@ -12013,6 +12073,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       case 'referral': this.resellSubTab='referral';break;
       case 'support': this.resellSubTab='support';break;
       case 'boosting': case 'topselling': case 'recharge': case 'freelance': case 'print': case 'guideline': case 'ecom': case 'learning': case 'faq': case 'youtube': case 'telegram': this.resellButtonClick({...m,action:m.action});break;
+      case 'stockout': this.resellSubTab='stockout';break;
       case 'soon': default: this.openComingSoon(m.label);
     }
   },
@@ -12045,6 +12106,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       case 'print': case 'guideline': case 'ecom': case 'learning': case 'faq': this.pageKey=b.action;this.resellSubTab='page';break;
       case 'youtube': this.openExt(this.rcfg.youtubeLink||this.settings.youtubeLink,'ইউটিউব চ্যানেলের লিংক এখনো সেট করা হয়নি');break;
       case 'telegram': this.openExt(this.rcfg.telegramGroup||this.settings.telegramLink,'টেলিগ্রাম গ্রুপের লিংক এখনো সেট করা হয়নি');break;
+      case 'stockout': this.resellSubTab='stockout';break;
       case 'soon': default: this.openComingSoon(b.label);
     }
   },
@@ -12588,10 +12650,26 @@ get holdTotal(){return this.fbRecharges.filter(r=>r.status==='pending'&&!r.daily
   get dpOfferAll(){return ((this.rcfg&&this.rcfg.dpOffers)||[]).filter(o=>o&&o.active!==false&&Number(o.price)>0).map((o,i)=>({id:o.id||('o'+i),cat:o.cat||'special',t:o.title||'',v:o.validity||'',p:Number(o.price),tag:o.tag||'',op:o.op||'',pct:(o.comm===0||o.comm)&&o.comm!==''?Number(o.comm):null}))},
   get dpPkgList(){return this.dpOfferAll.filter(p=>(this.dpCat==='all'||p.cat===this.dpCat)&&(!this.dpOpF||p.op===this.dpOpF))},
   get dpStatement(){
-    const tx=Object.entries((this.reseller&&this.reseller.dpTx)||{}).map(([k,x])=>({k,at:x.at||0,amount:x.amount,comm:x.commission||0,status:x.status==='done'?'সফল':x.status,
-      title:x.type==='wallet_transfer'?(x.source==='refer'?'রেফার ওয়ালেট থেকে অ্যাড':'মেইন ওয়ালেট থেকে অ্যাড'):x.type==='recharge'?('রিচার্জ: '+(x.number||'')+(x.pkg?' ('+x.pkg+')':'')):x.type==='refund'?'রিচার্জ বাতিল — ফেরত':'অনলাইন পেমেন্ট অনুমোদিত'}));
-    const dp=this.dpDeps.filter(d=>d.status!=='approved').map(d=>({k:d.fbKey,at:d.requestedAt||0,amount:d.amount,comm:0,title:(d.method||'')+' অ্যাড রিকোয়েস্ট ('+(d.trxId||'')+')',status:d.status==='pending'?'পেন্ডিং হোল্ড':'বাতিল'}));
-    return [...tx,...dp].sort((a,b)=>b.at-a.at)},
+    /* SobPay-স্টাইল ব্যালেন্স স্টেটমেন্ট: বর্তমান ব্যালেন্স থেকে নতুন→পুরোনো দিকে হিসাব করে প্রতিটি সারির পরের ব্যালেন্স বের করা হয়। একটি রিচার্জ = দুইটি সারি (ডেবিট + কমিশন ক্রেডিট) */
+    const fmt=n=>Math.round((Number(n)||0)*100)/100;
+    const dtOf=t=>t?new Date(t).toLocaleDateString('bn-BD')+' '+new Date(t).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}):'';
+    const raw=Object.entries((this.reseller&&this.reseller.dpTx)||{}).map(([k,x])=>({k,at:Number(x.at)||0,x})).sort((a,b)=>b.at-a.at||(a.k<b.k?1:-1));
+    let cur=fmt(this.dpBal);const rows=[];
+    raw.forEach(({k,at,x})=>{
+      const amt=fmt(x.amount),comm=fmt(x.commission||0),dt=dtOf(at),st='সফল';
+      if(x.type==='recharge'){
+        const to=(x.number||'')+(x.pkg?' ('+x.pkg+')':'');
+        if(comm>0)rows.push({k:k+'_c',at,dt,title:'রিচার্জ কমিশন — '+(x.number||''),status:st,dc:false,amt:'+৳'+comm.toFixed(2),bal:'৳'+cur.toFixed(2)});
+        rows.push({k:k+'_d',at,dt,title:'রিচার্জ ৳'+Math.abs(amt)+' → '+to,status:st,dc:true,amt:'-৳'+Math.abs(amt).toFixed(2),bal:'৳'+fmt(cur-comm).toFixed(2)});
+        cur=fmt(cur-(amt+comm));
+      }else{
+        const title=x.type==='wallet_transfer'?(x.source==='refer'?'রেফার ওয়ালেট থেকে অ্যাড':'মেইন ওয়ালেট থেকে অ্যাড'):x.type==='refund'?'রিচার্জ বাতিল — ফেরত':'অনলাইন পেমেন্ট অনুমোদিত';
+        rows.push({k,at,dt,title,status:st,dc:amt<0,amt:(amt<0?'-৳':'+৳')+Math.abs(amt).toFixed(2),bal:'৳'+cur.toFixed(2)});
+        cur=fmt(cur-amt);
+      }
+    });
+    const holds=this.dpDeps.filter(d=>d.status!=='approved').map(d=>{const at=d.requestedAt||0;return {k:'h_'+d.fbKey,at,dt:dtOf(at),title:(d.method||'')+' অ্যাড রিকোয়েস্ট ('+(d.trxId||'')+')',status:d.status==='pending'?'পেন্ডিং হোল্ড':'বাতিল',dc:false,amt:'+৳'+fmt(d.amount).toFixed(2),bal:'—'}});
+    return [...rows,...holds].sort((a,b)=>b.at-a.at)},
   dpPick(p){this.dpPkg=p;this.rechargeForm.amount=p.p;this.rechargeTab='form'},
   dpAmtInput(){if(this.dpPkg&&Number(this.rechargeForm.amount)!==this.dpPkg.p)this.dpPkg=null},
   async dpSubmitWallet(){
