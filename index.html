@@ -8904,6 +8904,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
     .ddbn button i{font-size:18px}
     .ddbn button.on{color:var(--accent)}
     @media (min-width:768px){.ddbn{display:none!important}}
+    @media (max-width:767px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
     </style>
     <button type="button" :class="activeTab==='home'?'on':''" @click="activeTab='home'"><i class="fa-solid fa-house"></i><span>হোম</span></button>
     <button type="button" :class="activeTab==='resell'?'on':''" @click="activeTab='resell'"><i class="fa-solid fa-store"></i><span>রিসেলিং</span></button>
