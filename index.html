@@ -5370,6 +5370,41 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
     <p class="text-xs font-semibold" style="color:var(--fg3)" x-text="(activeCat==='সব'?allProducts.length:filteredProds.length)+'টি পণ্য'+(activeCat!=='সব'?' — '+activeCat:(q?' — খোঁজা: '+q:''))"></p>
   </div>
 
+  <!-- ═══ আজকের ফ্ল্যাশ ডিল (প্রিভিউ): কাউন্টডাউন + ২-কলাম গ্রিড ═══ -->
+  <section class="ddfl" x-show="activeTab==='home'&&activeCat==='সব'&&q===''" x-cloak>
+    <style id="ddfl-css">
+    .ddfl{margin:14px 12px 4px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
+    .ddfl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .ddfl-h b{font-size:15px;color:var(--fg)}
+    .ddfl-t{display:inline-flex;gap:3px;align-items:center;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:#fff;background:#111;border-radius:8px;padding:4px 8px}
+    .ddfl-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ddfl-c{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg2);display:flex;flex-direction:column;cursor:pointer}
+    .ddfl-i{aspect-ratio:1/1;background:var(--bg2)}
+    .ddfl-i img{width:100%;height:100%;object-fit:cover;display:block}
+    .ddfl-n{font-size:12px;font-weight:600;color:var(--fg);padding:6px 8px 0;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.2em}
+    .ddfl-p{padding:2px 8px 2px;display:flex;gap:6px;align-items:baseline}
+    .ddfl-p b{color:var(--accent);font-size:13.5px}
+    .ddfl-p s{color:var(--fg3);font-size:11px}
+    .ddfl-st{font-size:10.5px;color:var(--fg3);padding:0 8px 8px}
+    </style>
+    <div class="ddfl-h">
+      <b><i class="fa-solid fa-bolt" style="color:#FACC15"></i> আজকের ফ্ল্যাশ ডিল</b>
+      <span class="ddfl-t" x-data="{l:0,calc(){const off=6*3600e3,now=Date.now(),day=864e5;this.l=Math.max(0,(Math.floor((now+off)/day)+1)*day-off-now)}}" x-init="calc();setInterval(()=>calc(),1000)">
+        <span x-text="String(Math.floor(l/3600000)).padStart(2,'0')"></span>:<span x-text="String(Math.floor(l/60000)%60).padStart(2,'0')"></span>:<span x-text="String(Math.floor(l/1000)%60).padStart(2,'0')"></span>
+      </span>
+    </div>
+    <div class="ddfl-g">
+      <template x-for="p in [...(allProducts||[]).filter(x=>x.oldPrice>x.price),...(allProducts||[]).filter(x=>!(x.oldPrice>x.price))].slice(0,4)" :key="p.fbKey||p.id">
+        <div class="ddfl-c" @click="openDetailSheet(p)">
+          <div class="ddfl-i"><img :src="(p.images&&p.images[0])||''" :alt="p.name||''" loading="lazy" onerror="this.style.display='none'"/></div>
+          <p class="ddfl-n" x-text="p.name"></p>
+          <div class="ddfl-p"><b x-text="'৳'+Number(p.price||0).toLocaleString('bn-BD')"></b><s x-show="p.oldPrice>p.price" x-text="'৳'+Number(p.oldPrice||0).toLocaleString('bn-BD')"></s></div>
+          <div class="ddfl-st" x-show="typeof p.stock==='number'" x-text="'স্টকে আছে: '+Number(p.stock||0).toLocaleString('bn-BD')"></div>
+        </div>
+      </template>
+    </div>
+  </section>
+
   <!-- ═══ PRODUCTS GRID (ক্যাটাগরি / সার্চ) ═══ -->
   <div class="px-4 pt-2" x-show="q!==''||(activeCat!=='সব'&&!showAccordion)" x-cloak>
     <div class="bf-grid" x-show="catList.length===0&&!prodsComplete&&!fullTried&&(loading||q!==''||catBusy||catDoneFor!==activeCat)"><template x-for="n in 6" :key="'sk'+n"><div class="bf-card bf-sk"><div class="bf-img shimmer"></div><div class="bf-info"><div class="shimmer" style="height:10px;width:50%;border-radius:6px"></div><div class="shimmer" style="height:12px;width:80%;border-radius:6px;margin-top:8px"></div></div><div class="bf-foot"><div class="shimmer" style="height:16px;width:45%;border-radius:6px"></div><div class="shimmer" style="height:36px;width:36px;border-radius:12px"></div></div></div></template></div>
@@ -8861,6 +8896,20 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   <div class="flex gap-2"><button @click="sellTermsOpen=false" class="dlg-b2">বাতিল</button><button @click="sellTermsOpen=false;placeSellOrder(true)" class="dlg-b1"><i class="fa-solid fa-check"></i> হ্যাঁ, রাজি আছি</button></div>
 </div></div>
 
+  <!-- ═══ কাস্টমার বটম নেভ (মোবাইল): হোম, রিসেলিং, অর্ডার, প্রোফাইল ═══ -->
+  <nav class="ddbn" x-show="activeTab==='home'||activeTab==='orders'||activeTab==='profile'" x-cloak aria-label="মূল মেনু">
+    <style id="ddbn-css">
+    .ddbn{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:40;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+    .ddbn button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--fg3);cursor:pointer;padding:4px 0}
+    .ddbn button i{font-size:18px}
+    .ddbn button.on{color:var(--accent)}
+    @media (min-width:768px){.ddbn{display:none!important}}
+    </style>
+    <button type="button" :class="activeTab==='home'?'on':''" @click="activeTab='home'"><i class="fa-solid fa-house"></i><span>হোম</span></button>
+    <button type="button" :class="activeTab==='resell'?'on':''" @click="activeTab='resell'"><i class="fa-solid fa-store"></i><span>রিসেলিং</span></button>
+    <button type="button" :class="activeTab==='orders'?'on':''" @click="activeTab='orders'"><i class="fa-solid fa-receipt"></i><span>অর্ডার</span></button>
+    <button type="button" :class="activeTab==='profile'?'on':''" @click="activeTab='profile'"><i class="fa-solid fa-circle-user"></i><span>প্রোফাইল</span></button>
+  </nav>
 <nav class="bottom-nav" x-show="activeTab==='resell'&&resellStatus==='approved'" x-cloak>
   <template x-if="activeTab==='resell'&&resellStatus==='approved'">
     <template x-for="n in resellNavShown" :key="n.id">
