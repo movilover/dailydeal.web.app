@@ -328,7 +328,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
     return true;
   },
   getAuthMigrated:async(phone)=>{try{const s=await get(ref(db,'resellers/'+phone+'/authMigrated'));return s.exists()?s.val():null}catch(e){return null}},
-  listenMyWithdrawals:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'withdrawals'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
+  listenMyWithdrawals:(phone,cb)=>{if(!phone)return cb([]);return _live(()=>query(ref(db,'withdrawals'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])},'myWithdrawals')},
   listenMyDeposits:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'deposits'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
   listenMyWalletTx:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'walletTx'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
   listenMyResellerMessages:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'resellerMessages'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
@@ -4303,7 +4303,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
         <label class="dd-label">মাধ্যম</label>
         <select class="dd-input mb-3" x-model="walletModal.wdMethod"><template x-for="m in payMethodsList" :key="m.v"><option :value="m.v" x-text="m.l"></option></template></select>
         <div class="space-y-2 mb-3">
-              <div class="rounded-2xl p-3" style="background:var(--bg2)">
+              <div class="wl-to">
                 <p class="text-[11px] mb-1.5" style="color:var(--fg3)">টাকা যাবে</p>
                 <template x-if="payAcct('customer',walletModal.wdMethod)"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold" style="color:var(--fg)" x-text="payLabel(walletModal.wdMethod)+' · '+payAcct('customer',walletModal.wdMethod).number"></span><span class="text-[11px] font-bold" style="color:#16A34A">🔒 লকড</span></div></template>
                 <template x-if="!payAcct('customer',walletModal.wdMethod)"><div class="flex justify-between items-center gap-2"><span class="text-xs" style="color:#B45309">এই মাধ্যমের অ্যাকাউন্ট নেই</span><button type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg" style="background:var(--accent);color:#fff;border:none;cursor:pointer" @click="payOpen('customer',walletModal.wdMethod)">অ্যাড অ্যাকাউন্ট</button></div></template>
@@ -4362,6 +4362,7 @@ html.dd-lkp #dd-lkpre{position:fixed;inset:0;z-index:2147483001;display:flex;ali
             <div><b x-text="whDate(w)"></b><small>রেগুলার</small><small x-text="whMN(w)"></small></div>
             <div><b x-text="'৳'+(Number(w.amount)||0).toLocaleString()"></b><small x-text="'চার্জ: '+whCharge(w)"></small></div>
             <div><span class="wh-pill" :style="'background:'+whStat(w).b+';color:'+whStat(w).c" x-text="whStat(w).t"></span><small x-text="'Ref: '+whRef(w)"></small></div>
+<p x-show="w.status==='rejected'&&w.rejectReason" style="grid-column:1 / -1;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#FEF2F2;color:#B91C1C;font-size:12px;line-height:1.5;overflow-wrap:anywhere"><b>বাতিলের কারণ:</b> <span x-text="w.rejectReason"></span></p>
           </div>
         </template>
       </div>
@@ -5168,6 +5169,16 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   </div>
 </div>
 
+<!-- ═══ COMING SOON ═══ -->
+<div x-show="csOpen" x-cloak x-transition.opacity @click.self="csOpen=false" @keydown.escape.window="csOpen=false" style="position:fixed;inset:0;z-index:500;background:rgba(17,12,20,.6);backdrop-filter:blur(4px)">
+<div @click.self="csOpen=false" style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px">
+<div role="dialog" aria-label="কাস্টমাইজ প্রিন্ট" style="width:100%;max-width:300px;text-align:center;background:#fff;border-radius:22px;padding:28px 22px 20px;border-top:4px solid #d4a017;box-shadow:0 24px 60px rgba(0,0,0,.35)">
+<span style="display:inline-flex;width:66px;height:66px;border-radius:20px;align-items:center;justify-content:center;font-size:27px;color:#fff;background:linear-gradient(135deg,#e8233f,#8f0f24)"><i class="fa-solid fa-print"></i></span>
+<p style="margin:14px 0 2px;font-size:24px;font-weight:800;color:#1f2937">Coming Soon</p>
+<p style="margin:0;font-size:14px;font-weight:700;color:#b7791f">শীঘ্রই আসছে</p>
+<p style="margin:8px 0 18px;font-size:12.5px;line-height:1.6;color:#6b7280">কাস্টমাইজ প্রিন্ট সার্ভিসটি আমরা প্রস্তুত করছি।</p>
+<button type="button" @click="csOpen=false" style="width:100%;border:0;border-radius:12px;padding:11px;font-weight:700;color:#fff;background:#1f2937;cursor:pointer">ঠিক আছে</button>
+</div></div></div>
 <!-- ═══ RESELLER SIDEBAR DRAWER (v2) ═══ -->
 <div class="col-overlay rx-ov" x-show="resellSidebarOpen" x-cloak x-transition.opacity.duration.250ms style="position:fixed;inset:0;z-index:400;touch-action:none;overscroll-behavior:contain" @click.self="resellSidebarOpen=false">
 <aside class="rx-dr" aria-label="রিসেলার মেনু">
@@ -5175,16 +5186,20 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-dp"><div class="rx-av" x-text="(reseller?.name||reseller?.shopName||'R').charAt(0).toUpperCase()"></div><div class="min-w-0"><h3 x-text="reseller?.name||reseller?.shopName"></h3><p x-text="resellSession"></p><span class="rx-vf"><i></i>ভেরিফাইড রিসেলার</span></div></div></div>
 <div class="rx-dn">
 <div class="rsl">
-<template x-for="m in resellSidebarMenu.filter(m=>m.action!=='exitToSite')" :key="m._id">
-<button type="button" @click="resellMenuClick(m)" class="rsl-it" :class="{on:(m.action==='home'&&resellSubTab==='home')||(m.action==='referral'&&resellSubTab==='referral')}"><span class="rsl-ic"><i :class="m.icon"></i></span><span class="rsl-lb"><span x-text="m.label"></span><span x-show="m.action==='cart'" x-text="' '+(sellCart.length>0?sellCartCount:0)"></span></span></button>
+<template x-for="g in rslGroups" :key="g.t">
+<div class="rsl-g"><p class="rsl-h" x-text="g.t"></p>
+<template x-for="m in g.items" :key="m._id">
+<button type="button" @click="resellMenuClick(m)" class="rsl-it" :class="[g.c,{on:(m.action==='home'&&resellSubTab==='home')||(m.action==='referral'&&resellSubTab==='referral')}]"><span class="rsl-ic" :class="m.tone"><i :class="m.ic"></i></span><span class="rsl-lb"><span x-text="m.label"></span><span x-show="m.action==='cart'&&sellCart.length>0" x-text="' '+sellCartCount"></span></span></button>
+</template>
+<template x-if="g.c==='o'"><div>
+<button type="button" class="rsl-it o" @click="resellSidebarOpen=false;resellMenuClick({action:'exitToSite'})" aria-label="ইউজার সাইটে ফিরে যান"><span class="rsl-ic"><i class="fa-solid fa-earth-asia"></i></span><span class="rsl-lb">ইউজার সাইটে ফিরে যান</span></button>
+<button type="button" class="rsl-it rsl-out" @click="resellLogout().then(()=>{if(!resellSession)resellSidebarOpen=false})"><span class="rsl-ic"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span class="rsl-lb">লগআউট</span></button>
+</div></template>
+</div>
 </template>
 </div>
 </div>
-<div class="rsl-foot">
-  <button type="button" class="rsl-it" @click="resellSidebarOpen=false;resellMenuClick({action:'exitToSite'})" aria-label="ইউজার সাইটে ফিরে যান"><span class="rsl-ic"><i class="fa-solid fa-store"></i></span><span class="rsl-lb">ইউজার সাইটে ফিরে যান</span></button>
-  <button type="button" class="rsl-it rsl-out" @click="resellLogout().then(()=>{if(!resellSession)resellSidebarOpen=false})" aria-label="লগআউট করুন"><span class="rsl-ic"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span class="rsl-lb">লগআউট</span></button>
-  <p class="rsl-tag">Daily Deal · রিসেলার প্যানেল</p>
-</div>
+<div class="rsl-foot"><p class="rsl-tag">Daily Deal • রিসেলার প্যানেল v2.0</p></div>
 </aside>
 </div>
 
@@ -5258,7 +5273,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <header class="sticky top-0 z-50" x-show="!(activeTab==='resell'&&resellSession&&resellStatus==='none'&&!resellRecLoaded&&!resellReapplying)&&!(activeTab==='resell'&&(resellSubTab==='shop'||resellSubTab==='withdraw'))&&!(activeTab==='resell'&&resellSubTab==='post'&&sellView)" :class="[activeTab==='resell'?'rx-slim':'',(activeTab==='cart'||activeTab==='gorder')?'ck-hide':'']" style="background:var(--header);box-shadow:0 4px 24px rgba(0,0,0,.36)">
   <div class="flex items-center justify-between px-4 py-3.5">
     <div class="flex items-center gap-2.5" @click="activeTab='home'" style="cursor:pointer" role="link" aria-label="হোম">
-      <button type="button" class="rxh-menu rx-tap" x-show="activeTab==='resell'&&resellStatus==='approved'" x-cloak @click.stop="resellSidebarOpen=true" aria-label="মেনু" title="মেনু"><i class="fa-solid fa-bars"></i></button>
+      <button type="button" class="rxh-menu rx-tap" x-show="activeTab==='resell'&&resellStatus==='approved'&&!(activeTab==='resell'&&resellSubTab==='page'&&pageKey==='ecom')" x-cloak @click.stop="resellSidebarOpen=true" aria-label="মেনু" title="মেনু"><i class="fa-solid fa-bars"></i></button><button type="button" class="rxh-menu rx-tap" x-show="(activeTab==='resell'&&resellSubTab==='page'&&pageKey==='ecom')" x-cloak @click.stop="resellSubTab='home'" aria-label="হোমে ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button>
       <span class="brand-mark"><img class="rx-logo-img" x-show="activeTab==='resell'&&window.DD_LOGO" :src="window.DD_LOGO||''" alt=""/><i class="fa-solid fa-bag-shopping" x-show="!(activeTab==='resell'&&window.DD_LOGO)"></i></span>
       <div>
         <p class="brand-name"><span x-text="(settings.siteName||'Daily Deal').split(' ')[0]"></span><span style="color:var(--accent)" x-text="' '+(settings.siteName||'Daily Deal').split(' ').slice(1).join(' ')"></span></p>
@@ -7009,7 +7024,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="rx-hd"><h3><i class="fa-solid fa-arrow-trend-up"></i> আমার রিসেলিং</h3><button type="button" class="rx-lk rx-tap" @click="rsOpenDash('dashboard')">বিস্তারিত →</button></div>
 <div class="rx-k4 rx-k4-prod">
 <button type="button" class="rx-tap" @click="resellButtonClick({action:'allproducts'})"><span class="rx-ic" style="background:#059669"><i class="fa-solid fa-shirt"></i></span><span class="t">সকল প্রোডাক্ট</span></button>
-<button type="button" class="rx-tap" @click="resellButtonClick({action:'newproducts'})"><span class="rx-ic" style="background:#EA580C"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="t">নতুন প্রোডাক্ট</span></button>
+<button type="button" class="rx-tap" @click="resellButtonClick({action:'newproducts'})"><span class="rx-ic" style="background:#EA580C"><i class="fa-solid fa-percent"></i></span><span class="t">নতুন প্রোডাক্ট</span></button>
 <button type="button" class="rx-tap" @click="resellButtonClick({action:'boosting'})"><span class="rx-ic" style="background:#2563EB"><i class="fa-solid fa-bullhorn"></i></span><span class="t">বুস্টিং প্রোডাক্ট</span></button>
 <button type="button" class="rx-tap" @click="resellButtonClick({action:'search'})"><span class="rx-ic" style="background:#CA8A04"><i class="fa-solid fa-magnifying-glass"></i></span><span class="t">সার্চ প্রোডাক্ট</span></button>
 </div>
@@ -7834,11 +7849,11 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <section class="wl-box">
               <div class="wl-main">
                 <span class="wl-mi"><i class="fa-solid fa-wallet"></i></span>
-                <div class="wl-mt"><small>মেইন ওয়ালেট · বর্তমান ব্যালেন্স</small><b :class="netBalance<0?'neg':''" x-text="netBalText"></b></div>
+                <div class="wl-mt"><small>মেইন ওয়ালেট · বর্তমান ব্যালেন্স</small><b :class="netBalance<0?'neg':''" x-text="netBalText.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></b></div>
               </div>
               <button type="button" class="wl-ref rx-tap" @click="refWalletOpen=true" aria-label="রেফারেল ওয়ালেট দেখুন">
                 <span class="wl-ri"><i class="fa-solid fa-user-group"></i></span>
-                <span class="wl-rt"><small>রেফারেল ওয়ালেট</small><b x-text="'৳'+refBalance.toLocaleString()"></b></span>
+                <span class="wl-rt"><small>রেফারেল ওয়ালেট</small><b x-text="'৳'+refBalance.toLocaleString().replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></b></span>
                 <span class="wl-rg">দেখুন <i class="fa-solid fa-chevron-right"></i></span>
               </button>
             </section>
@@ -7852,18 +7867,19 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             <div class="dd-card wl-card space-y-3">
               <div class="wl-ch"><span class="wl-ci"><i class="fa-solid fa-money-bill-transfer"></i></span><div><h3>টাকা উত্তোলন</h3><small>রিকোয়েস্ট পাঠান, নির্ধারিত সময়ে পেমেন্ট হবে</small></div></div>
               <div x-show="wdPol.notice" class="wl-note" style="white-space:pre-line" x-text="wdPol.notice"></div>
-              <div class="wl-f"><label class="dd-label">পরিমাণ (৳) *</label><div class="wl-in"><span>৳</span><input type="number" class="dd-input" x-model.number="withdrawForm.amount" placeholder="0"/></div>
-                <p class="wl-hint" x-show="wdPol.min||wdPol.max||wdPol.fee" x-text="[wdPol.min?('সর্বনিম্ন ৳'+wdPol.min):'',wdPol.max?('সর্বোচ্চ ৳'+wdPol.max):'',wdPol.fee?('ফি '+wdPol.fee+'%'):''].filter(Boolean).join(' · ')"></p></div>
-              <div class="wl-f"><label class="dd-label">মাধ্যম *</label><div class="wl-in"><span><i class="fa-solid fa-building-columns"></i></span><button type="button" class="dd-input cursor-pointer" style="display:flex;align-items:center;justify-content:space-between;text-align:left" @click="openMethods()" aria-haspopup="dialog"><span x-text="payLabel(withdrawForm.method)"></span><i class="fa-solid fa-chevron-down" style="font-size:12px;opacity:.55"></i></button></div></div>
+              <div class="wl-f"><div class="wl-lr"><label class="dd-label">পরিমাণ (৳) <em>*</em></label><span x-text="'ব্যালেন্স: '+netBalText.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></span></div><div class="wl-in"><span>৳</span><input type="number" class="dd-input" x-model.number="withdrawForm.amount" placeholder="0"/></div>
+                <div class="wl-chips"><template x-for="c in [50,500,1000,5000]" :key="c"><button type="button" :class="Number(withdrawForm.amount)===c?'on':''" @click="withdrawForm.amount=c" x-text="'৳'+String(c).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></button></template><button type="button" @click="withdrawForm.amount=Math.floor(Math.max(0,Math.min(netBalance-(svcHold||0),wdPol.max||Infinity)))">সর্বোচ্চ</button></div>
+                <p class="wl-hint" x-show="!wdPol.notice&&(wdPol.min||wdPol.max||wdPol.fee)" x-text="[wdPol.min?('সর্বনিম্ন ৳'+wdPol.min):'',wdPol.max?('সর্বোচ্চ ৳'+wdPol.max):'',wdPol.fee?('ফি '+wdPol.fee+'%'):''].filter(Boolean).join(' · ')"></p></div>
+              <div class="wl-f"><label class="dd-label">মাধ্যম <em>*</em></label><div class="wl-in"><span><i class="fa-solid fa-building-columns"></i></span><button type="button" class="dd-input cursor-pointer" style="display:flex;align-items:center;justify-content:space-between;text-align:left" @click="openMethods()" aria-haspopup="dialog"><span x-text="payLabel(withdrawForm.method)"></span><i class="fa-solid fa-chevron-down" style="font-size:12px;opacity:.55"></i></button></div></div>
               <div class="rounded-2xl p-3" style="background:var(--bg2)">
                 <p class="text-[11px] mb-1.5" style="color:var(--fg3)">টাকা যাবে</p>
                 <template x-if="payAcct('reseller',withdrawForm.method)"><div class="flex justify-between items-center gap-2"><span class="text-sm font-bold" style="color:var(--fg)" x-text="payLabel(withdrawForm.method)+' · '+payAcct('reseller',withdrawForm.method).number"></span><span class="text-[11px] font-bold" style="color:#16A34A">🔒 লকড</span></div></template>
                 <template x-if="!payAcct('reseller',withdrawForm.method)"><div class="flex justify-between items-center gap-2"><span class="text-xs" style="color:#B45309">এই মাধ্যমের অ্যাকাউন্ট নেই</span><button type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg" style="background:var(--accent);color:#fff;border:none;cursor:pointer" @click="payOpen('reseller',withdrawForm.method)">অ্যাড অ্যাকাউন্ট</button></div></template>
               </div>
-              <div class="rounded-2xl p-3 text-xs space-y-1" style="background:var(--bg2);color:var(--fg2)">
-                <div class="flex justify-between"><span>ব্যালেন্স থেকে কাটবে</span><b x-text="'৳'+resWdCalc.amt.toLocaleString()"></b></div>
-                <div class="flex justify-between"><span>চার্জ</span><b x-text="'৳'+resWdCalc.fee.toLocaleString()"></b></div>
-                <div class="flex justify-between" style="color:var(--fg)"><span>হাতে পাবেন</span><b x-text="'৳'+resWdCalc.net.toLocaleString()"></b></div>
+              <div class="wl-sum">
+                <div class="flex justify-between"><span>ব্যালেন্স থেকে কাটবে</span><b x-text="'৳'+resWdCalc.amt.toLocaleString().replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></b></div>
+                <div class="flex justify-between"><span>চার্জ</span><b x-text="'৳'+resWdCalc.fee.toLocaleString().replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></b></div>
+                <div class="flex justify-between wl-net"><span>হাতে পাবেন</span><b x-text="'৳'+resWdCalc.net.toLocaleString().replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])"></b></div>
               </div>
               <button @click="submitWithdraw()" :disabled="!payAcct('reseller',withdrawForm.method)" class="btn-primary"><i class="fa-solid fa-money-bill-transfer mr-2"></i>উইথড্র রিকোয়েস্ট পাঠান</button>
               <p x-show="!payAcct('reseller',withdrawForm.method)" class="text-[11px] text-center" style="color:#B45309">আগে এই মাধ্যমের অ্যাকাউন্ট যোগ করে লক করুন</p>
@@ -7888,7 +7904,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <button @click="submitDeposit()" class="btn-primary"><i class="fa-solid fa-wallet mr-2"></i>ডিপোজিট রিকোয়েস্ট পাঠান</button>
             </div>
             </template>
-            <button type="button" @click="whFull={open:true,src:'reseller'}" class="w-full text-xs font-bold py-2.5 rounded-xl" style="background:var(--bg2);color:var(--fg2);border:none;cursor:pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>হিস্ট্রি দেখুন<span x-text="' ('+(myWithdrawals||[]).length+')'"></span></button>
+            <button type="button" @click="whFull={open:true,src:'reseller'};_wdRest(resellSession)" class="w-full text-xs font-bold py-2.5 rounded-xl" style="background:var(--bg2);color:var(--fg2);border:none;cursor:pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>হিস্ট্রি দেখুন<span x-text="' ('+(myWithdrawals||[]).length+')'"></span></button>
           </div>
         </template>
 
@@ -8623,9 +8639,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
         <!-- ══ v5: CONTENT PAGES (ই-কমার্স / প্রিন্ট / গাইডলাইন / ভিডিও / FAQ) ══ -->
         <template x-if="resellSubTab==='page'">
           <div class="space-y-3">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2" x-show="pageKey!=='ecom'">
               <button @click="rsBack()" class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--card);border:1px solid var(--border);cursor:pointer"><i class="fa-solid fa-arrow-left text-xs" style="color:var(--fg2)"></i></button>
-              <p class="section-title" style="margin:0" x-show="pageKey!=='faq'&&pageKey!=='learning'" x-text="pageKey==='workvideo'?'আমাদের কাজ সম্পর্কে জানুন':pageKey==='learning'?'লার্নিং ভিডিও':pageKey==='faq'?'সাধারণ জিজ্ঞাসা':pageDef.title"></p>
+              <p class="section-title" style="margin:0" x-show="pageKey!=='faq'&&pageKey!=='learning'&&pageKey!=='ecom'" x-text="pageKey==='workvideo'?'আমাদের কাজ সম্পর্কে জানুন':pageKey==='learning'?'লার্নিং ভিডিও':pageKey==='faq'?'সাধারণ জিজ্ঞাসা':pageDef.title"></p>
             </div>
             <!-- ══ কাজের ভিডিও পেজ: প্লেয়ার + কীভাবে কাজ করবেন + ডেলিভারি/পেমেন্ট/উইথড্র + জিজ্ঞাসাবাদ ══ -->
             <template x-if="pageKey==='workvideo'">
@@ -8768,16 +8784,22 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
             </template>
             <template x-if="pageKey!=='learning'&&pageKey!=='faq'&&pageKey!=='workvideo'">
               <div class="space-y-3">
-                <div class="dd-card p-4"><p class="text-sm leading-relaxed" style="white-space:pre-line;color:var(--fg2)" x-text="pageDef.body"></p>
+                <div class="dd-card p-4" x-show="pageKey!=='ecom'"><p class="text-sm leading-relaxed" style="white-space:pre-line;color:var(--fg2)" x-text="pageDef.body"></p>
                   <button x-show="pageDef.btnText&&pageDef.btnLink" @click="openExt(pageDef.btnLink)" class="btn-primary w-full mt-3" style="justify-content:center" x-text="pageDef.btnText"></button></div>
                 <template x-if="pageKey==='ecom'">
-                  <div class="dd-card p-4 space-y-3">
-                    <p class="font-bold text-sm">ওয়েবসাইট তৈরির রিকোয়েস্ট</p>
-                    <textarea class="dd-input resize-none" rows="3" x-model="ecomMsg" placeholder="কী ধরনের ওয়েবসাইট চান, কী প্রোডাক্ট বিক্রি করবেন — সংক্ষেপে লিখুন..."></textarea>
-                    <button @click="sendEcomRequest()" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-paper-plane mr-2"></i>রিকোয়েস্ট পাঠান</button>
-                    <button @click="openExt(supTelegram,'টেলিগ্রাম লিংক সেট করা হয়নি')" class="btn-ghost w-full text-xs" style="justify-content:center"><i class="fa-brands fa-telegram mr-1"></i>টেলিগ্রামে যোগাযোগ করুন</button>
-                  </div>
-                </template>
+<div class="ec">
+<div class="ec-hero"><span class="ec-tag"><i class="fa-solid fa-globe"></i> ই-কমার্স ওয়েবসাইট</span><h3>আপনার নিজের নামে ই-কমার্স ওয়েবসাইট</h3><p>ফেসবুক পেজ ও মার্কেটপ্লেসের পাশাপাশি একটি নিজস্ব ওয়েবসাইটের মাধ্যমে কাস্টমারদের স্থায়ী বিশ্বস্ত গ্রাহকে পরিণত করুন। আমাদের মাধ্যমে খুবই সহজ পদ্ধতিতে, সাশ্রয়ী খরচে আপনার নিজস্ব ব্র্যান্ডের একটি পূর্ণাঙ্গ ই-কমার্স ওয়েবসাইট তৈরি করে নিতে পারবেন।</p></div>
+<div class="ec-help"><span class="ec-tag g"><i class="fa-solid fa-comment-dots"></i> ওয়ান-ক্লিক সহায়তা</span><h3>ওয়েবসাইট তৈরি করতে সরাসরি যোগাযোগ করুন</h3><button type="button" class="ec-wa" @click="openExt(ecomWaUrl,'হোয়াটসঅ্যাপ লিংক সেট করা হয়নি')"><i class="fa-brands fa-whatsapp"></i> হোয়াটসঅ্যাপে যোগাযোগ করুন <i class="fa-solid fa-arrow-right"></i></button><small>আমাদের টিম আপনাকে খুবই দ্রুত ওয়েবসাইট সেটআপ ও লাইভ করতে সরাসরি সাহায্য করবে।</small></div>
+<h3 class="ec-q">কেন একটি ই-কমার্স ওয়েবসাইট প্রয়োজন?</h3>
+<div class="ec-f" style="--c:#10a374"><h4>🎯 অর্ডার ও কাস্টমার বৃদ্ধি</h4><p>কাস্টমার সরাসরি ওয়েবসাইটে ক্যাটাগরি অনুযায়ী প্রোডাক্ট দেখে দ্রুত ও সহজে নিজে নিজেই অর্ডার করতে পারে।</p></div>
+<div class="ec-f" style="--c:#2563eb"><h4>🛒 ২৪/৭ অটোমেটিক অর্ডার রিসিভ</h4><p>পেইজ বা সোশ্যাল মিডিয়ায় শেয়ার করা লিংক থেকে আগ্রহী গ্রাহক যেকোনো সময় নিজে থেকেই অর্ডার কনফার্ম করতে পারবে।</p></div>
+<div class="ec-f" style="--c:#f26a1b"><h4>🛡️ কাস্টমার ট্রাস্ট ও বিশ্বস্ততা</h4><p>নিজস্ব ওয়েবসাইট ও পেমেন্ট অপশন দেখে ক্রেতারা আপনার ব্যবসাকে বিশ্বস্ত মনে করে এবং দ্রুত কেনাকাটা করে।</p></div>
+<div class="ec-f" style="--c:#8b3fd1"><h4>📈 ফেসবুক পিক্সেল ও বুস্টিং সুবিধা</h4><p>পিক্সেল সেটআপের মাধ্যমে সরাসরি সঠিক ক্রেতার কাছে বিজ্ঞাপন পৌঁছে দিন, ফেক মেসেজ ছাড়া আসল অর্ডার পান।</p></div>
+<div class="ec-f" style="--c:#e9a008"><h4>💡 মূলকথা ও পরামর্শ</h4><p>অনলাইন ব্যবসার স্থায়ী প্রসার ও ব্র্যান্ডিংয়ের জন্য ই-কমার্স ওয়েবসাইট অত্যন্ত জরুরি। বিস্তারিত জানতে আজই আমাদের সাথে যুক্ত হোন।</p></div>
+<details class="ec-req"><summary>অথবা রিকোয়েস্ট লিখে পাঠান</summary><textarea class="dd-input resize-none" rows="3" x-model="ecomMsg" placeholder="কী ধরনের ওয়েবসাইট চান, সংক্ষেপে লিখুন..."></textarea><button type="button" @click="sendEcomRequest()" class="btn-primary w-full" style="justify-content:center">রিকোয়েস্ট পাঠান</button></details>
+<button type="button" class="ec-bar" @click="openExt(ecomWaUrl,'হোয়াটসঅ্যাপ লিংক সেট করা হয়নি')"><i class="fa-brands fa-whatsapp"></i> <b>সরাসরি হোয়াটসঅ্যাপে কথা বলুন</b> <span>• অনলাইন সহায়তা</span></button>
+</div>
+</template>
                 <template x-if="pageKey==='print'">
                   <button @click="openExt(supTelegram,'টেলিগ্রাম লিংক সেট করা হয়নি')" class="btn-primary w-full" style="justify-content:center"><i class="fa-solid fa-headset mr-2"></i>প্রিন্টের জন্য সাপোর্টে যোগাযোগ করুন</button>
                 </template>
@@ -9328,6 +9350,8 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
     {id:'products',icon:'fa-solid fa-folder',label:'প্রোডাক্টস'},
     {id:'inbox',icon:'fa-solid fa-envelope',label:'ইনবক্স'},
   ],
+  csOpen:false,
+  get ecomWaUrl(){const v=String(this.rcfg.ecomWhatsapp||'').trim();if(/^https?:\/\//i.test(v))return v;let n=(v||this.supWhatsapp).replace(/\D/g,'');if(/^01\d{9}$/.test(n))n='88'+n;return n?'https://wa.me/'+n:''},
   resellSidebarMenuBase:[
     {label:'রিসেলার হোম',icon:'fa-solid fa-house',action:'home'},
     {label:'ইউজার সাইটে ফিরে যান',icon:'fa-solid fa-arrow-right-from-bracket',action:'exitToSite'},
@@ -9395,6 +9419,19 @@ refUi:{open:false,tab:'home',loading:false,err:'',joined:false,joining:false,ver
     {k:'support',label:'সাপোর্ট ও অর্ডার',icon:'fa-solid fa-headset',sub:'অর্ডার, হেল্পলাইন ও যোগাযোগ'}],
   _rxGrp(b){const a=b&&b.action;if(['freelance','recharge','ecom','referral','walletstatement'].includes(a))return 'wallet';if(['orders','activeorders','dashboard','faq','youtube','telegram','support'].includes(a))return 'support';return 'tools'},
   get rxHomeTabs(){const H=this.resellHomeButtons,Q=this.rhQuick.filter(q=>!['q_call','q_yt','q_tg'].includes(q._id));return{tools:H.filter(b=>this._rxGrp(b)==='tools'),wallet:H.filter(b=>this._rxGrp(b)==='wallet'),support:H.filter(b=>this._rxGrp(b)==='support').concat(Q)}},
+  get rslGroups(){
+    const g=[{t:'প্রধান মেনু',c:'h',a:['home','shop','newproducts'],items:[]},{t:'প্রোডাক্ট ও অর্ডার',c:'p',a:['allproducts','soon','stockout','orders','activeorders','cart'],items:[]},{t:'হিসাব ও আয়',c:'m',a:['report','walletstatement','withdraw','referral'],items:[]},{t:'অন্যান্য',c:'o',a:['support'],items:[]}];
+    const ic={home:'fa-house',newproducts:'fa-bullhorn',allproducts:'fa-cube',activeorders:'fa-cube',cart:'fa-cart-shopping',walletstatement:'fa-file-invoice-dollar'},seen={};
+    this.resellSidebarMenu.filter(m=>m.action!=='exitToSite').forEach(m=>{
+      const act=m.action;let n=g.findIndex(x=>x.a.includes(act)),dup=!!seen[act]&&act!=='soon';seen[act]=1;
+      if(n<0||(dup&&act==='shop'))n=3;
+      let r=g[n].a.indexOf(act);if(r<0||dup)r=50;
+      const tone=act==='report'?'green':(n===2?'amber':'');
+      g[n].items.push({...m,r,tone,ic:(!dup&&ic[act])?'fa-solid '+ic[act]:m.icon});
+    });
+    g.forEach(x=>x.items.sort((p,q)=>p.r-q.r));
+    return g;
+  },
   get resellSidebarMenu(){return this._ovList(this.resellSidebarMenuBase,(b,i)=>'s'+i,'sidebar')},
   get rhHomeCatGroups(){
   const all=this.resellCategoryCounts,hc=(this.rcfg&&this.rcfg.homeCats)||{},A=x=>Array.isArray(x)?x:Object.values(x||{});
@@ -11499,7 +11536,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     /* ভারী লিস্টগুলো একটু পরে — আগে ড্যাশবোর্ড দেখা যাক */
     clearTimeout(this._rlT);this._rlT=setTimeout(()=>{
       if(this.resellSession!==phone)return;
-      window.$db.listenMyWithdrawals(phone,ws=>this.fbWithdrawals=ws);
+      window.$db.listenMyWithdrawals(phone,ws=>this.fbWithdrawals=ws);this._wdWatch(phone);
       window.$db.listenMyResellerMessages(phone,ms=>{this.fbResellerMessages=ms;try{this._rmPurge(ms)}catch(e){}});
       window.$db.listenMyWalletTx(phone,txs=>this.fbWalletTx=txs);
       window.$db.listenMySupportTickets(phone,ts=>this.fbSupportTickets=ts);
@@ -12355,7 +12392,8 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
       case 'topselling': this.resellFeedMode='top';this.resellSearchQuery='';this.resellActiveCat='সব';this.resellActiveSec='';this.resellSubTab='post';break;
       case 'recharge': this.openRecharge();break;
       case 'freelance': this.svcStep='';this.svcView=null;this.svcTab='list';this.resellSubTab='freelance';break;
-      case 'print': case 'guideline': case 'ecom': case 'learning': case 'faq': this.pageKey=b.action;this.resellSubTab='page';break;
+      case 'print': this.csOpen=true;break;
+      case 'guideline': case 'ecom': case 'learning': case 'faq': this.pageKey=b.action;this.resellSubTab='page';break;
       case 'youtube': this.openExt(this.rcfg.youtubeLink||this.settings.youtubeLink,'ইউটিউব চ্যানেলের লিংক এখনো সেট করা হয়নি');break;
       case 'telegram': this.openExt(this.rcfg.telegramGroup||this.settings.telegramLink,'টেলিগ্রাম গ্রুপের লিংক এখনো সেট করা হয়নি');break;
       case 'stockout': this.resellSubTab='stockout';break;
@@ -12708,6 +12746,21 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     setTimeout(()=>{if(left)return;try{window.close()}catch(e){}setTimeout(()=>{if(!left&&!done)this.closeLinkOrder()},250)},450)},
   get pendingLinkOrders(){return this.myResellOrders.filter(o=>o.status==='রিসেলার অ্যাপ্রুভাল')},
   // ══ লিংক অর্ডার: রিসেলারের কাছে পৌঁছানো (REST পোলিং — SDK ওয়েবসকেট ঝুলে গেলেও কাজ করে) ══
+  _wdWatch(phone){
+    clearInterval(this._wdT);this._wdRest(phone);
+    this._wdT=setInterval(()=>{if(this.resellSession!==phone)return clearInterval(this._wdT);if(!document.hidden&&(this.whFull.open||this.resellSubTab==='withdraw'))this._wdRest(phone)},30000);
+  },
+  /* অ্যাপে SDK লিসেনার আটকে গেলেও উইথড্র হিস্ট্রি যেন আসে (REST) */
+  async _wdRest(phone){
+    if(!phone)return;
+    const t=await this._wt(window.$auth.idToken(),5000,null);if(!t)return;
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+    try{
+      const r=await fetch('https://deal-deal-1be31-default-rtdb.europe-west1.firebasedatabase.app/withdrawals.json?orderBy='+encodeURIComponent('"resellerPhone"')+'&equalTo='+encodeURIComponent('"'+phone+'"')+'&auth='+encodeURIComponent(t),{cache:'no-store',signal:ctl.signal});
+      if(!r.ok){console.warn('wdRest',r.status);return}
+      const v=await r.json();if(this.resellSession===phone)this.fbWithdrawals=v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[];
+    }catch(e){console.warn('wdRest',e&&e.name)}finally{clearTimeout(to)}
+  },
   async _rsRestOrders(phone){
     const t=await this._wt(window.$auth.idToken(),5000,null);if(!t)return null;
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
@@ -16485,6 +16538,117 @@ html[data-dd-app] .rxapk{display:none!important}
 .rx-dr .rsl-it.rsl-out,.rx-dr .rsl-it.rsl-out .rsl-lb{color:#DC2626}
 .rx-dr .rsl-it.rsl-out .rsl-ic{background:#FEE2E2;color:#DC2626}
 .rx-dr .rsl-tag{font-size:11px;color:#9CA3AF;text-align:center;padding:10px 16px 6px;margin:0}
+</style>
+<style id="wl-shot">
+.wl-top .wl-back{width:32px!important;height:44px!important;background:transparent!important;border:0!important;font-size:18px!important;color:var(--fg)!important}
+.wl-top .wl-title{font-size:18px!important}.wl-top .wl-sub{font-size:11.5px!important}
+.wl-box{border-radius:18px!important;padding:14px!important;border:0!important;background:radial-gradient(circle at 100% 0,#7a1c2c 0,transparent 62%),linear-gradient(135deg,#241522,#3a1a28 55%,#571c29)!important;box-shadow:0 10px 22px -14px rgba(60,10,25,.7)!important}
+.wl-box::before{display:none}
+.wl-box .wl-main{padding:0 0 14px}
+.wl-box .wl-mi,.wl-box .wl-ri{width:40px!important;height:40px!important;border-radius:11px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18);box-shadow:none!important}
+.wl-box .wl-mi{color:#ff5468;font-size:20px}.wl-box .wl-ri{color:#e9d5dc;font-size:17px}
+.wl-mt small,.wl-rt small{font-size:11px;font-weight:600}.wl-mt b{font-size:25px}.wl-rt b{font-size:15px}
+.wl-ref{padding:9px 11px;border-radius:13px}
+.wl-rg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);padding:4px 10px}
+.wl-tabs{border-radius:99px!important;padding:3px;gap:4px;background:#efebe7}
+.wl-tab{min-height:36px!important;border-radius:99px!important;font-size:12.5px;color:#6b625d}
+.wl-tab.on{background:#e8233f;box-shadow:0 5px 12px -7px #e8233f}
+.wl-card{border-radius:16px!important;padding:14px!important}
+.wl-card>*+*{margin-top:12px!important}
+.wl-card .wl-ch{padding-bottom:12px!important}
+.wl-card .wl-ci{width:32px!important;height:32px!important;background:#fff4e2!important;color:#b7791f!important}
+.wl-card .wl-note{position:relative;padding:9px 12px 9px 34px!important;font-size:11px!important;background:#fff6e5;border-color:#f5dfae;color:#8a5a14}
+.wl-note::before{content:"i";position:absolute;left:12px;top:12px;width:13px;height:13px;border:1.4px solid currentColor;border-radius:50%;font:700 9px/13px sans-serif;text-align:center}
+.wl-lr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.wl-lr .dd-label{margin:0!important}.wl-lr>span{font-size:11px;color:var(--fg3)}
+.wl-f .dd-label em{color:#e8233f;font-style:normal}
+.wl-card .wl-in .dd-input{height:42px!important;min-height:42px!important;font-size:13px}
+.wl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wl-chips button{height:26px;padding:0 11px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--fg);font:600 11.5px/1 inherit;font-family:inherit;cursor:pointer}
+.wl-chips button.on{border-color:#e8233f;color:#e8233f}
+.wl-to{padding:10px 11px;border-radius:10px;background:var(--bg2)}
+.wl-to button{background:#e8233f!important;border-radius:99px!important}
+.wl-to span{color:var(--fg2)!important}
+.wl-sum{padding:10px 11px;border-radius:10px;border:1px solid var(--border);font-size:11.5px;line-height:1.45;color:var(--fg2)}
+.wl-sum .wl-net{color:#15803d;font-weight:800}
+.wl-card>.btn-primary{width:100%;min-height:42px;border-radius:10px!important;background:#e8233f!important;font-size:13px}
+</style>
+<style id="home-shot">
+:root body .rx-rs .rx-k4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 17px!important;margin-top:8px!important}
+:root body .rx-rs .rx-k4>button{height:56px!important;min-height:0!important;padding:5px 2px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;border-radius:11px!important;border:1.5px solid var(--c)!important;background:var(--t)!important;box-shadow:none!important}
+:root body .rx-rs .rx-k4 .rx-ic{width:26px!important;height:26px!important;border-radius:8px!important;border:1.5px solid var(--g)!important;background:var(--t)!important;color:var(--g)!important;font-size:12px!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;flex:none}
+:root body .rx-rs .rx-k4 .t{font-size:9.5px!important;font-weight:700!important;color:#1f2937!important;line-height:1.2;white-space:nowrap}
+:root body .rx-mid{background:#fff0ea!important;border:0!important;padding:9px!important;border-radius:16px!important;box-shadow:none!important}
+:root body .rx-mid .rx-pg{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px!important}
+:root body .rx-mid .rx-pb,:root body .rx-pn .rx-pg>.rx-pb{height:87px!important;min-height:0!important;padding:8px 2px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px!important;background:#fff!important;border:1.5px solid var(--c)!important;border-radius:13px!important;box-shadow:none!important}
+:root body .rx-mid .rx-pb{height:88px!important}
+:root body .rx-mid .rx-pb .rx-ic,:root body .rx-pn .rx-pb .rx-ic{width:39px!important;height:39px!important;border-radius:11px!important;border:0!important;background:var(--t)!important;color:var(--g)!important;font-size:16px!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;flex:none}
+:root body .rx-mid .rx-pb>span:not(.rx-ic),:root body .rx-pn .rx-pb>span:not(.rx-ic){font-size:10px!important;font-weight:700!important;color:#1f2937!important;line-height:1.25;text-align:center}
+:root body .rx-pn .rx-pg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+:root body .rx-tabs{background:#f6f5f4!important;border:1px solid #e8e5e3!important;border-radius:16px!important;padding:3px!important;gap:3px!important}
+:root body .rx-tabs .rx-tb{flex-direction:column!important;gap:3px!important;min-height:44px;border-radius:13px!important;font-size:10.5px!important;font-weight:700!important;background:transparent;color:#374151!important;box-shadow:none}
+:root body .rx-tabs .rx-tb.on{background:#fff!important;color:#c8101e!important;box-shadow:0 2px 8px rgba(0,0,0,.1)!important}
+:root body .bottom-nav .nav-btn .nav-icon-wrap{width:40px!important;height:28px!important;border-radius:10px!important;display:flex!important;align-items:center;justify-content:center;background:#f4f2f0!important;color:#57534e!important;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+:root body .bottom-nav .nav-btn.active .nav-icon-wrap{background:linear-gradient(135deg,#e11d2e,#a80f1d)!important;color:#fff!important;box-shadow:0 4px 10px -3px #c8101e}
+:root body .bottom-nav .nav-btn .nav-icon-wrap i{color:inherit!important}
+:root body .bottom-nav .nav-btn.active{color:#c8101e!important}
+:root body .rx-rs .rx-k4-prod>button:nth-of-type(1){--c:#59bfae;--g:#0f8f7a;--t:#e9f8f5}
+:root body .rx-rs .rx-k4-prod>button:nth-of-type(2){--c:#f0915f;--g:#e0561b;--t:#fff1e9}
+:root body .rx-rs .rx-k4-prod>button:nth-of-type(3){--c:#7ba6e8;--g:#2563c9;--t:#eaf2ff}
+:root body .rx-rs .rx-k4-prod>button:nth-of-type(4){--c:#ecc45a;--g:#c98a06;--t:#fff8e6}
+:root body .rx-rs .rx-k4:not(.rx-k4-prod)>button:nth-of-type(1){--c:#e98484;--g:#cf2b2b;--t:#fdecec}
+:root body .rx-rs .rx-k4:not(.rx-k4-prod)>button:nth-of-type(2){--c:#55bd7d;--g:#16934c;--t:#e9f8ee}
+:root body .rx-rs .rx-k4:not(.rx-k4-prod)>button:nth-of-type(3){--c:#5b85d6;--g:#2a5cc0;--t:#eaf0ff}
+:root body .rx-rs .rx-k4:not(.rx-k4-prod)>button:nth-of-type(4){--c:#d9a441;--g:#b7791f;--t:#fdf3e1}
+:root body .rx-mid .rx-pb:nth-of-type(1){--c:#3fb185;--g:#0e9467;--t:#dcf5e9}
+:root body .rx-mid .rx-pb:nth-of-type(2){--c:#f08a6c;--g:#ea580c;--t:#ffe6d8}
+:root body .rx-mid .rx-pb:nth-of-type(3){--c:#5b82e0;--g:#2f63d6;--t:#e0eaff}
+:root body .rx-mid .rx-pb:nth-of-type(4){--c:#a78bdb;--g:#6d28d9;--t:#eee6ff}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(1){--c:#c9764f;--g:#ea580c;--t:#ffe9dc}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(2){--c:#55bd9a;--g:#0f9467;--t:#ddf5e9}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(3){--c:#ee8378;--g:#dc2626;--t:#ffe4e1}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(4){--c:#6d6fd6;--g:#4f46e5;--t:#e8e8ff}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(5){--c:#efac55;--g:#ea8a0c;--t:#fff0da}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(6){--c:#55bd9a;--g:#0f9467;--t:#ddf5e9}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(7){--c:#6aa5da;--g:#1d5fd1;--t:#e1edff}
+:root body .rx-pn .rx-pg>.rx-pb:nth-of-type(8){--c:#3d4f8f;--g:#1d4ed8;--t:#e1e9ff}
+</style>
+<style id="side-shot">
+.rx-dr{width:264px!important;border-radius:0 16px 16px 0!important}
+.rx-dr .rx-dh{background:#222f45!important;padding:20px 14px 14px!important}
+.rx-dr .rx-av{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fb7a3c,#ee4444)}
+.rx-dr .rx-dp{gap:12px}.rx-dr .rx-dp h3{font-size:14px}.rx-dr .rx-dp p{font-size:11.5px;font-family:inherit;color:#b6bfce}
+.rx-dr .rx-vf{color:#e5e7eb;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.rx-dr .rx-dn{padding:6px 10px!important;display:block!important}
+.rx-dr .rsl-g{padding:9px 0 7px;border-bottom:1px solid #eceef1}.rx-dr .rsl-g:last-child{border:0}
+.rx-dr .rsl-h{font-size:10.5px;color:#8b93a1;margin:0 6px 4px!important}
+.rx-dr .rsl-it{min-height:35px!important;padding:3px 6px!important;gap:10px!important;border:0!important;border-radius:9px!important;background:transparent}
+.rx-dr .rsl-ic{width:26px!important;height:26px!important;border-radius:8px!important;font-size:12.5px!important;background:#eaf4fb;color:#2b86bd}
+.rx-dr .h .rsl-ic{background:#fff0e8;color:#ea580c}
+.rx-dr .rsl-ic.green{background:#e8f7ee;color:#16934c}
+.rx-dr .rsl-ic.amber{background:#fdf3e0;color:#dd8a0b}
+.rx-dr .o .rsl-ic{background:#eaf0fd;color:#3a63c8}
+.rx-dr .rsl-lb{font-size:12.5px!important}
+.rx-dr .rsl-it.on{background:#fff0e8!important;color:#ea580c}
+.rx-dr .rsl-it.on .rsl-ic{background:transparent}
+.rx-dr .rsl-it.rsl-out,.rx-dr .rsl-it.rsl-out .rsl-lb{color:#c0262d}
+.rx-dr .rsl-it.rsl-out .rsl-ic{background:#fde8e8;color:#c0262d}
+.rx-dr .rsl-tag{padding:8px 10px!important;font-size:10.5px}
+</style>
+<style id="ecom-shot">
+.ec>*{margin-bottom:12px}.ec h3{margin:8px 0 5px;font-size:16px;font-weight:800;color:#1f2937;line-height:1.4}
+.ec-hero{background:linear-gradient(160deg,#fff 40%,#fff0f1);border-radius:14px;padding:14px;border-top:4px solid #ee5a5f;box-shadow:0 3px 14px rgba(0,0,0,.08)}
+.ec-hero p{margin:0;font-size:12.5px;line-height:1.65;color:#374151}
+.ec-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:#dcf3ea;color:#0f6b50}
+.ec-help{background:#eefbf3;border:1.5px solid #a7e3bd;border-radius:14px;padding:14px}
+.ec-wa{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:11px;margin:6px 0 9px;background:#22c55e;color:#fff;font:700 14px/1.3 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 14px -7px #16a34a}
+.ec-help small{display:block;font-size:11px;line-height:1.6;color:#6b7280}
+.ec h3.ec-q{margin:4px 0 10px;font-size:15px}
+.ec-f{background:#fff;border-left:4px solid var(--c);border-radius:11px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.ec-f h4{margin:0 0 3px;font-size:13px;font-weight:800;color:var(--c)}.ec-f p{margin:0;font-size:12px;line-height:1.55;color:#1f2937}
+.ec-req{font-size:12.5px;color:#6b7280}.ec-req summary{cursor:pointer;text-align:center;padding:6px}.ec-req textarea{margin:8px 0}
+.ec-bar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:30;width:100%;border:0;border-top:1px solid #bbe8cb;background:#effcf3;color:#15803d;padding:10px 6px;font-size:12.5px;font-family:inherit;cursor:pointer}
+.ec-bar span{color:#4b6b57;font-size:11.5px}
 </style>
 </body>
 </html>
