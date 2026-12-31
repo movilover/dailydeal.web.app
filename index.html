@@ -7016,7 +7016,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <button type="button" class="rxn rx-tap" @click="markNotifsSeen()" aria-label="নোটিফিকেশন দেখুন">
   <span class="rxn-bell"><i class="fa-solid fa-bell"></i><b class="rxn-dot" x-show="unreadNotifs>0"></b></span>
   <span class="rh-clip"><span class="rh-run" x-text="emoTx(rhMarquee||'স্বাগতম! নতুন নোটিস ও আপডেট এখানে দেখুন')"></span></span>
-  <span class="rxn-go">চলছে <i class="fa-solid fa-chevron-right"></i></span>
+  <span class="rxn-go dd-gift" aria-label="অফার দেখুন">🎁 অফার <i class="fa-solid fa-chevron-right"></i></span>
 </button>
 <!-- ══ হেল্প সেন্টার আইকন (কল সেন্টার · ফেইসবুক · ইউটিউব · টেলিগ্রাম) ══ -->
 <div class="rxhub" role="group" aria-label="হেল্প সেন্টার">
@@ -16758,5 +16758,37 @@ main .bf-card .bf-add{width:32px;height:32px;border-radius:10px;font-size:14px}
   scan(document.documentElement);
 })();
 </script>
+<!-- ══ অফার (settings/offers) ══ -->
+<style>.rxn-go.dd-gift{background:linear-gradient(135deg,#ffcf33,#ff5a00);color:#fff;font-weight:700;box-shadow:0 3px 9px #ff5a0066;animation:ddw 3.5s ease-in-out infinite}
+@keyframes ddw{0%,62%,100%{transform:none}68%{transform:scale(1.12) rotate(-7deg)}74%{transform:scale(1.12) rotate(7deg)}80%{transform:scale(1.08) rotate(-5deg)}86%{transform:scale(1.04) rotate(3deg)}92%{transform:none}}
+#ddo{position:fixed;inset:0;z-index:2147483000;background:#f4f7fe;color:#222;overflow:auto;text-align:center;line-height:1.7}
+#ddo header{position:sticky;top:0;background:linear-gradient(135deg,#e3101c,#f04a23);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+#ddo header button{background:#fff;color:#c4101a;border:0;border-radius:20px;padding:6px 14px;font:inherit}
+#ddo .c{background:#fff;border-radius:10px;padding:18px 14px;margin:14px auto;max-width:520px;width:calc(100% - 56px);box-shadow:0 1px 8px #0001}#ddo h3{margin:0 0 10px;color:#ec2f86;font-size:18px;font-weight:700}#ddo p{margin:8px 0;white-space:pre-line}
+#ddo .go{background:#0a7d12;color:#fff;border:0;border-radius:6px;padding:9px 20px;font:inherit;font-weight:700;margin-top:6px}
+#ddo table{width:100%;border-collapse:collapse;font-size:13px}#ddo th,#ddo td{border:1px solid #e6e8ee;padding:10px 3px}</style>
+<script>(function(){var DEF=[{title:'টপ ১০ রিসেলার ডেলিভারি বোনাস',details:'যারা সবচেয়ে বেশি পণ্য ডেলিভারি করবেন, সর্বোচ্চ ১০ জন পাবেন নগদ বোনাস। শুধু ডেলিভার্ড পণ্য গোনা হবে, অর্ডার করলেই হবে না।',start:'2027-01-01',end:'2027-02-15',count:10,levels:[{name:'৫০টি পণ্য ডেলিভারি',amount:5000},{name:'৩০টি পণ্য ডেলিভারি',amount:3000},{name:'২০টি পণ্য ডেলিভারি',amount:1500}]},
+{title:'টপ ৩০ লিডারের ৳৩০,০০০ টিম সেলস বোনাস',details:'উইন্টার অফার: টোটাল টিম সেলস এর উপর ভিত্তি করে সেরা ৩০ জন লিডার পাবেন মোট ৳৩০,০০০ বোনাস। (শীতের তীব্রতা ও অর্ডারের রেশিও অনুযায়ী অফার ২০ তারিখ পর্যন্ত চলতে পারে)',start:'2026-11-01',end:'2027-01-10',count:30,levels:Array.from({length:30},function(_,i){return{name:(i+1).toLocaleString('bn-BD')+' নম্বর',amount:1000}})}];
+var list=DEF;
+function today(){return new Date(Date.now()+216e5).toISOString().slice(0,10)}
+function live(a){return a.filter(function(o){return o&&o.title})}
+list=live(DEF);
+function load(){return window.$db&&window.$db.getOnce?window.$db.getOnce('settings/offers').then(function(v){list=live(v?Object.values(v):DEF)}).catch(function(){}):Promise.resolve()}
+function d(s){return new Date(s+'T00:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}
+function el(p,t,x){var e=document.createElement(t);if(x!=null)e.textContent=x;p.appendChild(e);return e}
+function show(sel){var b=document.getElementById('ddo');if(!b){b=el(document.body,'div');b.id='ddo'}b.textContent='';b.scrollTop=0;
+ var h=el(b,'header');el(h,'span','🎁 Daily Deal অফার');el(h,'button',sel?'‹ সব অফার':'✕ বন্ধ').onclick=function(){sel?show():b.remove()};
+ (sel?[sel]:list).forEach(function(o){var c=el(b,'div');c.className='c';el(c,'h3',o.title);if(o.details&&!sel)el(c,'p',o.details);el(c,'p','📅 '+d(o.start)+' থেকে '+d(o.end)+' পর্যন্ত');
+  if(!sel){var g=el(c,'button','অফারের বিস্তারিত দেখুন »');g.className='go';g.onclick=function(){show(o)};return}
+  var L=o.levels||[],W=o.winners||[],N=o.count||L.length,ranked=N===L.length,bn=function(n){return Number(n).toLocaleString('bn-BD')};
+  el(c,'p','সর্বোচ্চ '+bn(N)+' জন পাবেন'+(today()>o.end?(W.length?' · অফার শেষ, ফলাফল প্রকাশিত':' · অফার শেষ, ফলাফল শিগগিরই'):''));
+  function table(head,rows){var t=el(c,'table'),r=el(t,'tr');head.forEach(function(x){el(r,'th',x)});rows.forEach(function(v){var r=el(t,'tr');v.forEach(function(x){el(r,'td',x)})})}
+  function win(i,k){return (W[i]&&W[i][k])||'-----'}
+  if(ranked){table(['#','সেলার নেম','মোবাইল','টাকা'],L.map(function(l,i){return[bn(i+1),win(i,'name'),win(i,'phone'),'৳'+bn((W[i]&&W[i].amount)||l.amount)]}))}
+  else{table(['লেভেল','টাকা'],L.map(function(l){return[l.name,'৳'+bn(l.amount)]}));
+   if(W.length){el(c,'h3','বিজয়ী তালিকা');table(['#','সেলার নেম','মোবাইল','টাকা'],W.map(function(w,i){return[bn(i+1),w.name,w.phone,w.amount?'৳'+bn(w.amount):'-----']}))}}});
+ if(!list.length)el(b,'p','এখন কোনো অফার চলছে না।')}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.dd-gift')){e.preventDefault();e.stopPropagation();load().then(function(){show()})}},true);
+})();</script>
 </body>
 </html>
