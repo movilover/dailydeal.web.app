@@ -6929,13 +6929,15 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
           </div>
         </template>
         <!-- ═══ নতুন অ্যাকাউন্টের অ্যাক্টিভেশন পেজ ═══ -->
-<template x-if="actNeeded"><div class="act-pg">
+<template x-if="actNeeded&&actPayOn"><div class="act-pg">
 <div class="act-top"><button type="button" class="act-back" @click="actLater()" aria-label="সাইটে ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><b>অ্যাকাউন্ট ভেরিফিকেশন</b></div>
 <div class="act-head"><div class="act-badge"><i class="fa-solid" :class="actDone?'fa-hourglass-half':'fa-shield-halved'"></i></div>
 <h3 x-text="actDone?'পেমেন্ট যাচাই চলছে':'আপনার অ্যাকাউন্টটি অ্যাক্টিভেট করুন'"></h3>
-<p x-text="actDone?'আধা ঘণ্টা থেকে ৪০ মিনিটের মধ্যে অ্যাকাউন্ট প্রসেস করে দেওয়া হবে।':'একবার ৳৩৫ পেমেন্ট করে নিচে তথ্য জমা দিন'"></p></div>
+<p x-text="actDone?'আধা ঘণ্টা থেকে ৪০ মিনিটের মধ্যে অ্যাকাউন্ট প্রসেস করে দেওয়া হবে।':'অ্যাকাউন্ট অ্যাক্টিভ করতে ৳৩৫ পেমেন্ট করতে হবে। পেমেন্টের পর নিচের তথ্য জমা দিন'"></p></div>
 <template x-if="!actDone"><div class="act-card">
-<div class="act-note"><i class="fa-solid fa-shield-halved"></i><span><span x-text="reseller&&reseller.reActivate?'৳৩৫ অ্যাক্টিভেশন ফি যাচাই হলে আপনার অ্যাকাউন্ট আবার চালু হবে।':'অ্যাকাউন্ট অ্যাক্টিভ হলে আপনার ওয়ালেটে ৳১০ বোনাস যোগ হবে।'"></span></span></div>
+<div class="act-guide"><p class="act-guide-h"><i class="fa-solid fa-list-check"></i> কীভাবে অ্যাক্টিভ করবেন</p>
+<ol class="act-steps"><li><span class="n">১</span><span>যেকোনো একটি মাধ্যমে <b>৳৩৫</b> Send Money করুন</span></li><li><span class="n">২</span><span>যে নম্বর থেকে পাঠিয়েছেন সেটি এবং ট্রানজেকশন ID দিন</span></li><li><span class="n">৩</span><span>“পেমেন্ট জমা দিন” চাপুন। যাচাই হলে অ্যাকাউন্ট অ্যাক্টিভ হবে</span></li></ol></div>
+<div class="act-note"><i class="fa-solid fa-shield-halved"></i><span><span x-text="reseller&&reseller.reActivate?'৳৩৫ অ্যাক্টিভেশন ফি যাচাই হলে আপনার অ্যাকাউন্ট আবার চালু হবে।':'অ্যাকাউন্ট অ্যাক্টিভ করার পরে আপনার ওয়ালেটে ৳১০ বোনাস জমা থাকবে।'"></span></span></div>
 <div class="act-pms"><template x-for="m in actMethods" :key="m.id"><button type="button" class="act-pm" :class="actForm.pm===m.id&&'on'" :aria-pressed="actForm.pm===m.id" :style="'--pmc:'+m.c" @click="actForm.pm=m.id"><img x-show="m.logo" :src="m.logo" alt=""><span x-text="m.label"></span></button></template></div>
 <p x-show="!actPm">নম্বর দেখতে উপরের একটি মাধ্যমে ট্যাপ করুন</p>
 <template x-if="actPm"><div class="act-num" :style="'--pmc:'+actPm.c">
@@ -6957,6 +6959,33 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <button type="button" class="act-link" @click="resellLogout()">লগআউট</button>
 <button type="button" class="act-fab" x-show="contactLinks.some(l=>l.label==='অ্যাপ ডাউনলোড')" @click="openExt((contactLinks.find(l=>l.label==='অ্যাপ ডাউনলোড')||{}).url)" aria-label="রিসেলিং অ্যাপ ডাউনলোড করুন"><img x-show="window.DD_LOGO" :src="window.DD_LOGO||''" alt=""><i class="fa-solid fa-bag-shopping" x-show="!window.DD_LOGO"></i><span><i class="fa-solid fa-download"></i></span></button>
 </div></template>
+<template x-if="actNeeded&&!actPayOn"><div class="act-pg act-rv" x-init="try{if(!(reseller&&reseller.reActivate)&&!localStorage.getItem(actRegKey))actWelcome=true}catch(e){}">
+<div class="pnd-hero"><span class="pnd-ring"></span><span class="pnd-ring r2"></span><div class="pnd-ic"><i class="fa-solid fa-hourglass-half"></i></div></div>
+<p class="pnd-title" x-text="reseller&&reseller.reActivate?'অ্যাকাউন্ট রিভিউ চলছে':'অ্যাকাউন্ট খোলা সম্পন্ন হয়েছে'"></p>
+<p class="pnd-sub" x-text="reseller&&reseller.reActivate?'আপনার অ্যাকাউন্ট পুনরায় চালুর আবেদন অ্যাডমিন রিভিউ করছেন। রিভিউ শেষ হলে অ্যাকাউন্ট আবার চালু হবে।':'আপনার রিসেলার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে। অ্যাডমিন আপনার তথ্য রিভিউ করে অ্যাকাউন্টটি অ্যাক্টিভেট করে দেবেন।'"></p>
+<div class="dd-card pnd-steps">
+  <div class="pnd-st done"><span class="pnd-dot"><i class="fa-solid fa-check"></i></span><span class="pnd-tx"><b x-text="reseller&&reseller.reActivate?'আবেদন জমা হয়েছে':'অ্যাকাউন্ট খোলা সম্পন্ন'"></b><small>আপনার তথ্য সফলভাবে জমা হয়েছে</small></span></div>
+  <div class="pnd-st now"><span class="pnd-dot"><i class="fa-solid fa-spinner fa-spin"></i></span><span class="pnd-tx"><b>অ্যাডমিন রিভিউ চলছে</b><small>রিভিউ শেষ হলে অ্যাকাউন্ট অ্যাক্টিভ করা হবে</small></span></div>
+  <div class="pnd-st"><span class="pnd-dot"><i class="fa-solid fa-store"></i></span><span class="pnd-tx"><b>অ্যাকাউন্ট চালু</b><small>অ্যাক্টিভ হলে রিসেলিং শুরু করতে পারবেন</small></span></div>
+</div>
+<p class="pnd-auto"><i class="fa-solid fa-rotate"></i> স্ট্যাটাস নিজে থেকেই আপডেট হচ্ছে — অ্যাক্টিভ হলে এখানেই জানানো হবে</p>
+<button type="button" class="btn-primary pnd-btn" :disabled="busy" @click="busy=true;resellRefreshStatus().finally(()=>{busy=false})"><i class="fa-solid fa-rotate-right mr-2" :class="busy?'fa-spin':''"></i>স্ট্যাটাস দেখুন</button>
+<div class="act-row" style="max-width:300px;margin:12px auto 0">
+<button type="button" class="act-btn" @click="actLater()"><i class="fa-solid fa-arrow-right"></i> অ্যাকাউন্টে ঢুকুন</button>
+<a class="act-btn" x-show="settings.wa" :href="'https://wa.me/'+(settings.wa||'')" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" style="color:#15803D"></i> সাপোর্ট</a>
+</div>
+<div class="act-rv-lock" role="note">
+<div class="act-rv-lock-h"><span class="act-rv-lock-ic"><i class="fa-solid fa-lock"></i></span><div><b>অ্যাকাউন্ট অ্যাক্টিভ না হওয়া পর্যন্ত সীমিত</b><small>রিভিউ শেষ না হওয়া পর্যন্ত নিচের কাজগুলো বন্ধ থাকবে</small></div></div>
+<div class="act-rv-chips"><span><i class="fa-solid fa-bag-shopping"></i> অর্ডার</span><span><i class="fa-solid fa-store"></i> সেল</span><span><i class="fa-solid fa-wallet"></i> উইথড্র</span></div>
+</div>
+<button type="button" @click="resellLogout()" class="pnd-out">লগআউট</button>
+</div></template>
+<template x-if="actNeeded&&!actPayOn&&!actBrowse&&actWelcome"><div class="act-mo" @click.self="actWelcomeDone()"><div class="act-box" role="dialog" aria-modal="true" aria-label="অ্যাকাউন্ট খোলা সম্পন্ন">
+<i class="fa-solid fa-circle-check" style="color:#16A34A"></i>
+<b>অ্যাকাউন্ট সফলভাবে খোলা হয়েছে</b>
+<p>আপনার রিসেলার অ্যাকাউন্ট তৈরি হয়েছে। এখন অ্যাডমিন আপনার তথ্য রিভিউ করে অ্যাকাউন্টটি অ্যাক্টিভেট করে দেবেন।</p>
+<button type="button" class="act-go" @click="actWelcomeDone()">ঠিক আছে</button>
+</div></div></template>
 <div class="act-old" x-show="!actNeeded">
 <div class="pnd-hero"><span class="pnd-ring"></span><span class="pnd-ring r2"></span><div class="pnd-ic"><i class="fa-solid fa-hourglass-half"></i></div></div>
         <p class="pnd-title">আবেদন পর্যালোচনাধীন</p>
@@ -7965,7 +7994,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
 <div class="pp-card"><div class="pp-h"><i class="fa-solid fa-id-card"></i><h4>অ্যাকাউন্টের তথ্য</h4></div><div class="pp-grid">
 <div class="pp-t "><i class="fa-solid fa-user"></i><div><small>ব্যক্তিগত নাম</small><b x-text="reseller?.name||'—'"></b></div></div>
 <div class="pp-t "><i class="fa-solid fa-phone"></i><div><small>মোবাইল নম্বর</small><b x-text="resellSession"></b></div><i class="fa-solid fa-lock pp-lk" title="স্থায়ী"></i></div>
-<div class="pp-t "><i class="fa-solid fa-gift"></i><div><small>রেফার কোড</small><b x-text="reseller?.myReferralCode||'—'"></b></div></div>
+<div class="pp-t "><i class="fa-solid fa-gift"></i><div><small>রেফার কোড</small><b x-text="reseller?.myReferralCode||'—'"></b></div><button type="button" class="pp-cp" x-show="reseller?.myReferralCode" @click="_copyText(reseller.myReferralCode).then(ok=>showToast(ok?'রেফার কোড কপি হয়েছে! 📋':'কপি করা যায়নি',ok?'success':'error'))" aria-label="রেফার কোড কপি করুন" title="কপি করুন"><i class="fa-regular fa-copy"></i></button></div>
 <div class="pp-t "><i class="fa-solid fa-calendar-check"></i><div><small>অ্যাকাউন্ট খোলার তারিখ</small><b x-text="reseller?.createdAt?rsJoin(reseller.createdAt):'—'"></b></div></div>
 <div class="pp-t wide"><i class="fa-solid fa-location-dot"></i><div><small>ঠিকানা</small><b x-text="[reseller?.address,reseller?.district].filter(Boolean).join(', ')||'—'"></b></div></div>
 </div></div>
@@ -7984,7 +8013,9 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
               <div class="pfx-pin-f"><label class="dd-label">নতুন পিন আবার লিখুন</label><div class="pfx-in"><i class="fa-solid fa-check"></i><input class="dd-input" type="password" inputmode="numeric" x-model="resellPinForm.cf" autocomplete="new-password" @keydown.enter="resellChangePin()"/></div></div>
               <p class="pfx-err" x-show="resellPinForm.err" x-text="resellPinForm.err"></p>
               <button type="button" class="pfx-btn" @click="resellChangePin()" :disabled="resellPinForm.busy"><i class="fa-solid" :class="resellPinForm.busy?'fa-spinner fa-spin':'fa-shield-halved'"></i>পিন আপডেট করুন</button>
-            </div>          </div>
+            </div>
+            <button type="button" class="pp-logout" @click="resellLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> লগ আউট</button>
+          </div>
         </template>
 
         <!-- ══ SUPPORT TICKET (matches shopbasebd's support page) ══ -->
@@ -9084,7 +9115,7 @@ article.rsx .rsx-view span{width:20px;height:20px;font-size:10px}
   <div class="flex gap-2"><button @click="sellTermsOpen=false" class="dlg-b2">বাতিল</button><button @click="sellTermsOpen=false;placeSellOrder(true)" class="dlg-b1"><i class="fa-solid fa-check"></i> হ্যাঁ, রাজি আছি</button></div>
 </div></div>
 
-<div x-init="$watch('actNeeded',()=>actSync());$watch('resellSession',()=>actSync());$watch('resellSubTab',v=>{if(actNeeded&&actBrowse&&v==='shop'&&!actDone){resellSubTab='home';actNotice=true}});$watch('activeTab',v=>{if(actNeeded&&(v==='profile'||v==='orders')){activeTab='resell';if(actDone){actBrowse=true;resellSubTab='shop'}else actNotice=true}});$nextTick(()=>actSync())" x-effect="document.body.classList.toggle('dd-noact',actNeeded);document.body.classList.toggle('dd-actpg',actNeeded&&!actBrowse&&activeTab==='resell')"></div>
+<div x-init="$watch('actNeeded',()=>actSync());$watch('resellSession',()=>actSync());$watch('resellSubTab',v=>{if(actNeeded&&actBrowse&&v==='shop'&&!actDone){resellSubTab='home';actNotice=true}});$nextTick(()=>actSync())" x-effect="document.body.classList.toggle('dd-noact',actNeeded);document.body.classList.toggle('dd-actpg',actNeeded&&!actBrowse&&activeTab==='resell')"></div>
 <style>
 body.dd-actpg header.sticky,body.dd-actpg #ddPendApk,body.dd-actpg .help-fab{display:none!important}
 .act-old{display:contents}
@@ -9096,6 +9127,10 @@ body.dd-actpg header.sticky,body.dd-actpg #ddPendApk,body.dd-actpg .help-fab{dis
 .act-back{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--fg);font-size:16px}
 .act-badge{width:48px;height:48px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:20px;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 .act-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.act-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.act-steps li{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--fg)}
+.act-steps .n{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--accent)}
+.act-steps b{color:var(--accent)}
 .act-pms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .act-pm{height:44px;padding:0 4px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .act-pm img{width:20px;height:20px;object-fit:contain}
@@ -9126,11 +9161,11 @@ body.dd-actpg header.sticky,body.dd-actpg #ddPendApk,body.dd-actpg .help-fab{dis
 <div class="act-mo" x-show="actNotice&&actNeeded" x-cloak @click.self="actNotice=false">
 <div class="act-box" role="alertdialog" aria-modal="true" aria-label="অ্যাকাউন্ট ভেরিফিকেশন">
 <i class="fa-solid" :class="actDone?'fa-hourglass-half':'fa-user-lock'"></i>
-<b x-text="actDone?'ভেরিফিকেশন প্রসেসিং চলছে':'আপনার অ্যাকাউন্ট ভেরিফাই করা হয়নি'"></b>
-<p x-text="actDone?'ভেরিফাই হলেই অর্ডার ও সেল করতে পারবেন।':'অর্ডার, সেল ও উইথড্র করতে আগে অ্যাকাউন্ট ভেরিফাই করুন।'"></p>
-<button type="button" class="act-go" x-show="!actDone" @click="actVerify()">ভেরিফাই করুন</button>
+<b x-text="!actPayOn?'অ্যাকাউন্ট এখনো রিভিউ চলছে':(actDone?'ভেরিফিকেশন প্রসেসিং চলছে':'আপনার অ্যাকাউন্ট ভেরিফাই করা হয়নি')"></b>
+<p x-text="!actPayOn?'অ্যাডমিন অ্যাকাউন্ট অ্যাক্টিভ করলে অর্ডার, সেল ও উইথড্র করতে পারবেন।':(actDone?'ভেরিফাই হলেই অর্ডার ও সেল করতে পারবেন।':'অর্ডার, সেল ও উইথড্র করতে আগে অ্যাকাউন্ট ভেরিফাই করুন।')"></p>
+<button type="button" class="act-go" x-show="!actDone&&actPayOn" @click="actVerify()">ভেরিফাই করুন</button>
 <a class="act-link" x-show="settings.wa" :href="'https://wa.me/'+(settings.wa||'')" target="_blank" rel="noopener noreferrer" style="display:block;line-height:44px">আমাদের সাথে যোগাযোগ করুন</a>
-<button type="button" class="act-link" @click="actNotice=false" x-text="actDone?'ঠিক আছে':'বন্ধ করুন'"></button>
+<button type="button" class="act-link" @click="actNotice=false" x-text="(actDone||!actPayOn)?'ঠিক আছে':'বন্ধ করুন'"></button>
 </div></div>
 <style>
 .pp{font-family:'Hind Siliguri',sans-serif;color:var(--fg)}.pp-top{display:flex;align-items:center;gap:12px;padding-top:env(safe-area-inset-top,0px)}
@@ -9147,6 +9182,20 @@ body.dd-actpg header.sticky,body.dd-actpg #ddPendApk,body.dd-actpg .help-fab{dis
 .pp-t{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);min-width:0}.pp-t>i{color:var(--fg2)}.pp-t div{flex:1;min-width:0}.pp-t small{display:block;font-size:10.5px;color:var(--fg2)}.pp-t b{display:block;font-size:13px;overflow-wrap:anywhere}.pp-t .pp-lk{font-size:11px}
 .pp-f span{display:block;font-size:12px;color:var(--fg2);margin-bottom:4px}.pp-f input,.pp-f select,.pp-f textarea{width:100%;min-width:0;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);padding:8px 10px;font-size:14px}
 .pp-f :disabled{opacity:.85}.pp-sw{display:flex;align-items:center;gap:8px;font-size:12.5px}.pp-sw span{flex:1}.pp-sw input{width:22px;height:22px;accent-color:#EA580C}
+.pp-cp{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid color-mix(in srgb,#EA580C 35%,transparent);background:color-mix(in srgb,#EA580C 10%,var(--card));color:#EA580C;display:grid;place-items:center;font-size:13px;cursor:pointer}
+.pp-cp:active{transform:scale(.94)}
+.pp-logout{width:100%;height:50px;margin-top:6px;border-radius:14px;border:1.5px solid color-mix(in srgb,#DC2626 35%,transparent);background:color-mix(in srgb,#DC2626 7%,var(--card));color:#DC2626;font:800 14.5px 'Hind Siliguri',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pp-logout:active{transform:scale(.98)}
+.act-guide{border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:color-mix(in srgb,var(--accent) 5%,var(--card));border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.act-guide-h{margin:0;font-size:13px;font-weight:700;color:var(--fg);display:flex;align-items:center;gap:8px}.act-guide-h i{color:var(--accent)}
+.act-rv-lock{width:100%;max-width:300px;margin:0 auto;box-sizing:border-box;border:1px solid color-mix(in srgb,#F59E0B 40%,transparent);background:color-mix(in srgb,#F59E0B 9%,var(--card));border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.act-rv-lock-h{display:flex;align-items:flex-start;gap:10px}
+.act-rv-lock-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:14px;background:linear-gradient(135deg,#F59E0B,#EA580C);box-shadow:0 4px 10px -4px rgba(234,88,12,.5)}
+.act-rv-lock-h b{display:block;font-size:13px;line-height:1.4;color:var(--fg)}
+.act-rv-lock-h small{display:block;margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--fg2)}
+.act-rv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.act-rv-chips span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;color:#B45309;background:var(--card);border:1px solid color-mix(in srgb,#F59E0B 45%,transparent)}
+.act-rv-chips i{font-size:11px}
 .pp-save{width:100%;margin-top:12px;height:46px;border-radius:12px;background:linear-gradient(90deg,#DC2626,#EA580C);color:#fff;font-weight:700}
 .pp .pfx-pin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}.pp .pfx-pin .pfx-sec-h,.pp .pfx-pin .pfx-err{grid-column:1/-1}.pp .pfx-pin .pfx-btn{width:100%;margin:0;min-height:44px}.pp .pfx-pin .pfx-pin-f{min-width:0;margin:0}
 </style>
@@ -10824,7 +10873,7 @@ get linkDurOpts(){const raw=(this.settings&&Array.isArray(this.settings.linkDura
     fly.style.transform='translate('+x0+'px,'+y0+'px)';
     requestAnimationFrame(step);
   },
-  buyNow(p){if(this.actGuard())return;this.addToCart(p);if(this.cart.length>0)this.activeTab='cart'},
+  buyNow(p){this.addToCart(p);if(this.cart.length>0)this.activeTab='cart'},
   async cancelMyOrder(o){
     if(o.status!=='পেন্ডিং')return;
     try{const _fk=((this.fbMyOrders||[]).find(fo=>String(fo.id)===String(o.id))||o).fbKey;if(_fk){const _lv=await window.$db.getOrderOnce(_fk);if(_lv&&_lv.status&&_lv.status!=='পেন্ডিং'){o.status=this.normSt(_lv.status);try{localStorage.setItem('dd_myorders',JSON.stringify(this.myOrders))}catch(e){}return this.showToast('অ্যাডমিন অর্ডারটি গ্রহণ করেছেন — বাতিল বাটন বন্ধ। বাতিলের জন্য সাপোর্টে যোগাযোগ করুন','error')}}}catch(e){}
@@ -10978,7 +11027,6 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     this.showToast('অনুরোধ নম্বর '+ref+' — হোয়াটসঅ্যাপে ডেলিভারি চার্জ জানানো হবে','success');
   },
   async placeOrder(){
-    if(this.actGuard())return;
     if(this.cartNeedsConfirm){return this.cjRequestQuote()}
     if(this._plBusy)return;this._plBusy=true;
     try{await this._placeOrderCore()}
@@ -12293,7 +12341,7 @@ if(ex){ex.qty+=(it.qty||1)}else{this.cart.push({...live,delivery:this.normDelOf(
     }catch(e){this.showToast('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন, একই অনুরোধ নিরাপদ','error')}
     finally{w.saving=false}
   },
-  async submitCustDeposit(){if(this.actGuard())return;
+  async submitCustDeposit(){
     const w=this.walletModal,amt=Math.floor(this._num(w.amount));
     if(w.saving)return;
     if(amt<50)return this.showToast('সর্বনিম্ন ৳৫০ যোগ করা যাবে','error');
@@ -13122,7 +13170,7 @@ svcMsg(o){if(o.status==='rejected')return 'অর্ডারটি বাতি
   get wvThumb(){const v=this.workVideo;if(!v)return '';return (v.thumb&&this.safeUrl(v.thumb))||this.wvYtThumb},
   get wvEmbed(){const v=this.workVideo;return v?'https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0&modestbranding=1&playsinline=1':''},
   /* ══ নতুন অ্যাকাউন্ট অ্যাক্টিভেশন (৳৩৫) ══ এই সময়ের পরে খোলা pending অ্যাকাউন্টেই প্রযোজ্য; পুরনো অ্যাকাউন্ট আগের মতোই */
-actBusy:false,actDone:false,actBrowse:false,actNotice:false,actErr:'',actForm:{pm:'',sender:'',trx:'',proof:''},
+actBusy:false,actDone:false,actBrowse:false,actNotice:false,actWelcome:false,actErr:'',actForm:{pm:'',sender:'',trx:'',proof:''},
 get actNeeded(){const r=this.reseller;return !!(this.resellSession&&r&&r.status==='pending'&&(Number(r.createdAt)>=Date.parse('2026-12-28T00:00:00Z')||r.reActivate))},
 ppBusy:false,
 get ppEarned(){return (this.myWalletTx||[]).reduce((n,t)=>n+(Number(t.amount)>0&&!/deposit|transfer|refund|adjust/i.test(t.type||'')?Number(t.amount):0),0)},
@@ -13130,6 +13178,9 @@ async ppUpload(e){const f=e.target.files&&e.target.files[0];e.target.value='';if
 const cn=this.settings.cloudinaryCloudName,up=this.settings.cloudinaryUploadPreset;if(!cn||!up)return this.showToast('ছবি আপলোড এখন চালু নেই','error');
 this.ppBusy=true;const ph=this.resellSession;try{const url=await this._cloudinary(f,cn,up,()=>{});await window.$db.saveResellerApp(ph,{photo:url});if(this.resellSession===ph)this.reseller={...this.reseller,photo:url};this.showToast('প্রোফাইল ছবি আপডেট হয়েছে ✅','success')}catch(err){this.showToast('আপলোড ব্যর্থ, আবার চেষ্টা করুন','error')}finally{this.ppBusy=false}},
 get actKey(){return 'dd_act_'+this.resellSession+'_'+((this.reseller&&this.reseller.reActivate)||0)},
+get actPayOn(){return this.settings?.activationPaymentOn===true},
+get actRegKey(){return 'dd_reg_ok_'+this.resellSession+'_'+((this.reseller&&this.reseller.createdAt)||0)},
+actWelcomeDone(){this.actWelcome=false;try{localStorage.setItem(this.actRegKey,'1')}catch(e){}},
 get actMethods(){const m=this.mobilePms||[],f=m.filter(p=>/bkash|nagad|rocket|বিকাশ|নগদ|রকেট/i.test(p.id+' '+p.label));return f.length?f:m},
 get actPm(){return this.actMethods.find(p=>p.id===this.actForm.pm)||null},
 actSync(){this.actForm={pm:'',sender:'',trx:'',proof:''};this.actErr='';this.actDone=false;this.actBrowse=false;this.actNotice=false;if(!this.actNeeded)return;try{this.actDone=!!localStorage.getItem(this.actKey)}catch(e){}},
