@@ -192,7 +192,7 @@ let _authReadyResolve;const authReady=new Promise(r=>{_authReadyResolve=r});
 onAuthStateChanged(auth,async(u)=>{
   if(u){
     { // সব ইউজার (সাধারণ ভিজিটর + রিসেলার) — রুলস শুধু uidMap-এ আগে কিছু না থাকলেই লিখতে দেয়; অ্যানোনিমাস (সাধারণ ভিজিটর) — এই ব্রাউজারের স্থায়ী dd_uid-কে auth.uid-এর সাথে যুক্ত করা হয়
-      try{const mref=ref(db,'uidMap/'+u.uid);await Promise.race([(async()=>{const snap=await get(mref);if(!snap.exists())await set(mref,uid());})(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+      try{const mref=ref(db,'uidMap/'+u.uid);await Promise.race([(async()=>{const snap=await get(mref);if(!snap.exists()){const id=uid();await set(ref(db,'uidClaim/'+id),u.uid).catch(()=>{});await set(mref,id);}})(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
     }
     _authReadyResolve(u);
   }else{
@@ -335,7 +335,7 @@ listenReviews:(cb)=>onValue(ref(db,'reviews'),s=>{const v=s.val();cb(v?Object.en
   listenMySupportTickets:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'supportTickets'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
   listenMySavings:(myUid,cb)=>{if(!myUid)return cb([]);return onValue(query(ref(db,'savingsWallets'),orderByChild('uid'),equalTo(myUid)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
   listenMyInstallments:(myUid,cb)=>{if(!myUid)return cb([]);return onValue(query(ref(db,'installmentOrders'),orderByChild('uid'),equalTo(myUid)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
-  getUidMap:async()=>{await authReady;const cu=auth.currentUser;if(!cu)return null;const mref=ref(db,'uidMap/'+cu.uid);try{let sn=await get(mref);if(!sn.exists()){try{await set(mref,uid())}catch(e){}sn=await get(mref)}return sn.exists()?sn.val():null}catch(e){return null}},
+  getUidMap:async()=>{await authReady;const cu=auth.currentUser;if(!cu)return null;const mref=ref(db,'uidMap/'+cu.uid);try{let sn=await get(mref);if(!sn.exists()){try{const id=uid();await set(ref(db,'uidClaim/'+id),cu.uid).catch(()=>{});await set(mref,id)}catch(e){}sn=await get(mref)}return sn.exists()?sn.val():null}catch(e){return null}},
   saveOrder:async(data,key)=>{window.__ddStep='লগইন অপেক্ষা';await authReady;window.__ddStep='সার্ভারে সেভ (SDK)';if(!auth.currentUser){const e=new Error('no-auth');e.code='no-auth';throw e}const r=key?ref(db,'orders/'+key):push(ref(db,'orders'));
     const _sdk=set(r,data);let _t;const _slow=new Promise(res=>{_t=setTimeout(()=>res('slow'),(window.__ddSdkSlow?1500:6000))});
     const _first=await Promise.race([_sdk.then(()=>'ok'),_slow]);clearTimeout(_t);
@@ -482,31 +482,11 @@ Object.assign(window.$db,{
   getActiveLink:(ph)=>window.$db.getOnce('resellerActiveLink/'+ph),
   setActiveLink:async(ph,d)=>{try{await authReady;await set(ref(db,'resellerActiveLink/'+ph),d)}catch(e){}},
   /* Daily Pay: শুধু মেইন ওয়ালেট → Daily Pay (রেফার ওয়ালেট নয়); ১৫ সেকেন্ডে টাইমআউট */
-  dpTransfer:async(ph,src,amt)=>{
-    if(src!=='main')throw new Error('main_only');
-    const rd=x=>Math.round(x*100)/100,T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
-    for(let i=0;i<2;i++){
-      const r=(await T(get(ref(db,'resellers/'+ph)))).val()||{};
-      const wb=Number(r.walletBalance)||0,due=Number(r.deliveryDue)||0,dp=Number(r.dailyPayBalance)||0;
-      if(amt>wb-due)throw new Error('insufficient');
-      const k=push(ref(db,'resellers/'+ph+'/dpTx')).key;
-      try{await T(update(ref(db,'resellers/'+ph),{walletBalance:rd(wb-amt),dailyPayBalance:rd(dp+amt),['dpTx/'+k]:{type:'wallet_transfer',source:'main',amount:amt,status:'done',at:Date.now()}}));return rd(dp+amt)}
-      catch(e){if(i===1)throw e}
-    }},
-  /* Daily Pay রিচার্জ/অফার: ব্যালেন্স কাটা + কমিশন জমা + লেজার, তারপর রিকোয়েস্ট (ব্যর্থ হলে ফেরত) */
-  dpRecharge:async(ph,amt,comm,rec)=>{
-    const rd=x=>Math.round(x*100)/100,T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
-    const key=window.$db.newKey('rechargeRequests');let done=false;
-    for(let i=0;i<2&&!done;i++){
-      const dp=Number(((await T(get(ref(db,'resellers/'+ph)))).val()||{}).dailyPayBalance)||0;
-      if(amt>dp)throw new Error('insufficient');
-      const k=push(ref(db,'resellers/'+ph+'/dpTx')).key;
-      try{await T(update(ref(db,'resellers/'+ph),{dailyPayBalance:rd(dp-amt+comm),['dpTx/'+k]:{type:'recharge',amount:-amt,commission:comm,number:rec.number,pkg:rec.pkg||'',reqId:key,status:'done',at:Date.now()}}));done=true}
-      catch(e){if(i===1)throw e}
-    }
-    try{await T(set(ref(db,'rechargeRequests/'+key),rec))}
-    catch(e){const dp=Number(((await get(ref(db,'resellers/'+ph))).val()||{}).dailyPayBalance)||0;await update(ref(db,'resellers/'+ph),{dailyPayBalance:rd(dp+amt-comm)});throw e}
-    return key},
+  dpCall:async(op,body)=>{
+      const t=await auth.currentUser.getIdToken(),r=await fetch(DD_CJ_API+'/api/reseller/daily-pay/'+op,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)}),j=await r.json();
+      if(!j.ok)throw new Error(j.code);return j.balance},
+  dpTransfer:async(ph,src,amt)=>{if(src!=='main')throw new Error('main_only');return window.$db.dpCall('transfer',{amount:amt,reqId:window.$db.newKey('dp')})},
+  dpRecharge:async(ph,amt,comm,rec)=>{const id=window.$db.newKey('rechargeRequests');await window.$db.dpCall('recharge',{amount:amt,reqId:id,rec});return id},
   pushRecharge:async(d,key)=>{const r=key?ref(db,'rechargeRequests/'+key):push(ref(db,'rechargeRequests'));await set(r,d);return r.key},
   listenMyRecharges:(phone,cb)=>{if(!phone)return cb([]);return onValue(query(ref(db,'rechargeRequests'),orderByChild('resellerPhone'),equalTo(phone)),s=>{const v=s.val();cb(v?Object.entries(v).map(([k,d])=>({fbKey:k,...d})):[])})},
   pushServiceOrder:async(d)=>{const r=push(ref(db,'serviceOrders'));await set(r,d);return r.key},
